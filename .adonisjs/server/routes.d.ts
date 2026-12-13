@@ -42,6 +42,7 @@ export type ScannedRoutes = {
     'marketplace_publications.marketplace_publications.history': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace_publications.marketplace_publications.set_cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.unpublish': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.approve_boost': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -460,6 +461,7 @@ export type ScannedRoutes = {
     'agencies.agencies.reactivate_admin': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'adminId': ParamValue} }
     'marketplace_publications.marketplace_publications.bulk_approve': { paramsTuple?: []; params?: {} }
     'marketplace_publications.marketplace_publications.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace_publications.marketplace_publications.set_cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.unpublish': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.approve_boost': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

@@ -61,6 +61,11 @@ export default await Env.create(new URL('../', import.meta.url), {
   PLAUSIBLE_DASHBOARD_URL: Env.schema.string.optional(),
   GA_MEASUREMENT_ID: Env.schema.string.optional(),
   GA_DASHBOARD_URL: Env.schema.string.optional(),
+  GOOGLE_TAG_ID: Env.schema.string.optional(),
+  // GA4 Data API (stats inline /super/trafic) — Property ID numérique, pas le G-…
+  GA_PROPERTY_ID: Env.schema.string.optional(),
+  // JSON service account (sinon fallback DOCUMENT_AI_CREDENTIALS)
+  GA_CREDENTIALS: Env.schema.string.optional(),
 
   // Google Document AI — lecture des pièces. Sans ces clés, le scan reste sur Tesseract.
   DOCUMENT_AI_PROJECT_ID: Env.schema.string.optional(),

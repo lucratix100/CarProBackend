@@ -234,6 +234,12 @@ const routes = {
     tokens: [{"old":"/api/v1/marketplace-publications/:id/approve","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace-publications/:id/approve","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace-publications/:id/approve","type":0,"val":"marketplace-publications","end":""},{"old":"/api/v1/marketplace-publications/:id/approve","type":1,"val":"id","end":""},{"old":"/api/v1/marketplace-publications/:id/approve","type":0,"val":"approve","end":""}],
     types: placeholder as Registry['marketplace_publications.marketplace_publications.approve']['types'],
   },
+  'marketplace_publications.marketplace_publications.set_cover': {
+    methods: ["POST"],
+    pattern: '/api/v1/marketplace-publications/:id/cover',
+    tokens: [{"old":"/api/v1/marketplace-publications/:id/cover","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace-publications/:id/cover","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace-publications/:id/cover","type":0,"val":"marketplace-publications","end":""},{"old":"/api/v1/marketplace-publications/:id/cover","type":1,"val":"id","end":""},{"old":"/api/v1/marketplace-publications/:id/cover","type":0,"val":"cover","end":""}],
+    types: placeholder as Registry['marketplace_publications.marketplace_publications.set_cover']['types'],
+  },
   'marketplace_publications.marketplace_publications.reject': {
     methods: ["POST"],
     pattern: '/api/v1/marketplace-publications/:id/reject',

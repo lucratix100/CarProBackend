@@ -463,6 +463,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_publications_controller').default['approve']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'marketplace_publications.marketplace_publications.set_cover': {
+    methods: ["POST"]
+    pattern: '/api/v1/marketplace-publications/:id/cover'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/marketplace_publication').setCoverMarketplacePublicationValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/marketplace_publication').setCoverMarketplacePublicationValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_publications_controller').default['setCover']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_publications_controller').default['setCover']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'marketplace_publications.marketplace_publications.reject': {
     methods: ["POST"]
     pattern: '/api/v1/marketplace-publications/:id/reject'

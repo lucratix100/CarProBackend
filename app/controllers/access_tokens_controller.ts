@@ -75,7 +75,6 @@ export default class AccessTokensController {
         )
       }
     }
-
     if (user.role === 'owner') {
       await user.load('owner')
       if (user.owner && !user.owner.isActive) {
@@ -106,9 +105,7 @@ export default class AccessTokensController {
         }
       }
     }
-
     // super_admin: no agency required
-
     const token = await User.accessTokens.create(user)
 
     await this.#audit.log({

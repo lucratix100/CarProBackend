@@ -66,6 +66,7 @@ export interface ApiDefinition {
       history: typeof routes['marketplace_publications.marketplace_publications.history']
       show: typeof routes['marketplace_publications.marketplace_publications.show']
       approve: typeof routes['marketplace_publications.marketplace_publications.approve']
+      setCover: typeof routes['marketplace_publications.marketplace_publications.set_cover']
       reject: typeof routes['marketplace_publications.marketplace_publications.reject']
       unpublish: typeof routes['marketplace_publications.marketplace_publications.unpublish']
       approveBoost: typeof routes['marketplace_publications.marketplace_publications.approve_boost']

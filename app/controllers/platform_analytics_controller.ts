@@ -2,6 +2,10 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { DateTime } from 'luxon'
 import db from '@adonisjs/lucid/services/db'
 import env from '#start/env'
+import {
+  fetchGaTrafficReport,
+  isGaDataApiConfigured,
+} from '#services/ga_analytics_service'
 
 function countOf(rows: { total?: string | number }[] | Record<string, unknown>[]) {
   const row = rows[0] as { total?: string | number } | undefined
@@ -64,6 +68,9 @@ export default class PlatformAnalyticsController {
     ])
 
     const signupsByDay = this.#fillSignupSeries(signupRows, now)
+    const gaReport = await fetchGaTrafficReport()
+    const gaTagConfigured = Boolean(env.get('GA_MEASUREMENT_ID') || env.get('GOOGLE_TAG_ID'))
+    const gaDataConfigured = isGaDataApiConfigured()
 
     return response.ok({
       generatedAt: now.toISO(),
@@ -93,9 +100,16 @@ export default class PlatformAnalyticsController {
           dashboardUrl: env.get('PLAUSIBLE_DASHBOARD_URL') ?? null,
         },
         ga: {
-          configured: Boolean(env.get('GA_MEASUREMENT_ID')),
-          measurementId: env.get('GA_MEASUREMENT_ID') ?? null,
-          dashboardUrl: env.get('GA_DASHBOARD_URL') ?? null,
+          configured: gaTagConfigured || gaDataConfigured,
+          dataApiConfigured: gaDataConfigured,
+          measurementId: env.get('GA_MEASUREMENT_ID') ?? env.get('GOOGLE_TAG_ID') ?? null,
+          propertyId: env.get('GA_PROPERTY_ID') ?? null,
+          dashboardUrl:
+            env.get('GA_DASHBOARD_URL') ??
+            (gaTagConfigured || gaDataConfigured
+              ? 'https://analytics.google.com/analytics/web/'
+              : null),
+          report: gaReport,
         },
       },
     })
