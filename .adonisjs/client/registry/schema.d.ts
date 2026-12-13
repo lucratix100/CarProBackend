@@ -715,6 +715,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/platform_analytics_controller').default['overview']>>>
     }
   }
+  'platform_analytics.platform_analytics.summary': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/platform-analytics/summary'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/platform_analytics_controller').default['summary']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/platform_analytics_controller').default['summary']>>>
+    }
+  }
   'owners.owners.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/owners'

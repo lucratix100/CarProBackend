@@ -63,6 +63,7 @@ export type ScannedRoutes = {
     'marketplace_accounts.marketplace_accounts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_accounts.marketplace_accounts.update_status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'platform_analytics.platform_analytics.overview': { paramsTuple?: []; params?: {} }
+    'platform_analytics.platform_analytics.summary': { paramsTuple?: []; params?: {} }
     'owners.owners.index': { paramsTuple?: []; params?: {} }
     'owners.owners.store': { paramsTuple?: []; params?: {} }
     'owners.owners.statement': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -251,6 +252,7 @@ export type ScannedRoutes = {
     'marketplace_accounts.marketplace_accounts.index': { paramsTuple?: []; params?: {} }
     'marketplace_accounts.marketplace_accounts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'platform_analytics.platform_analytics.overview': { paramsTuple?: []; params?: {} }
+    'platform_analytics.platform_analytics.summary': { paramsTuple?: []; params?: {} }
     'owners.owners.index': { paramsTuple?: []; params?: {} }
     'owners.owners.statement': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owners.owners.account': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -360,6 +362,7 @@ export type ScannedRoutes = {
     'marketplace_accounts.marketplace_accounts.index': { paramsTuple?: []; params?: {} }
     'marketplace_accounts.marketplace_accounts.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'platform_analytics.platform_analytics.overview': { paramsTuple?: []; params?: {} }
+    'platform_analytics.platform_analytics.summary': { paramsTuple?: []; params?: {} }
     'owners.owners.index': { paramsTuple?: []; params?: {} }
     'owners.owners.statement': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owners.owners.account': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

@@ -360,6 +360,12 @@ const routes = {
     tokens: [{"old":"/api/v1/platform-analytics/overview","type":0,"val":"api","end":""},{"old":"/api/v1/platform-analytics/overview","type":0,"val":"v1","end":""},{"old":"/api/v1/platform-analytics/overview","type":0,"val":"platform-analytics","end":""},{"old":"/api/v1/platform-analytics/overview","type":0,"val":"overview","end":""}],
     types: placeholder as Registry['platform_analytics.platform_analytics.overview']['types'],
   },
+  'platform_analytics.platform_analytics.summary': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/platform-analytics/summary',
+    tokens: [{"old":"/api/v1/platform-analytics/summary","type":0,"val":"api","end":""},{"old":"/api/v1/platform-analytics/summary","type":0,"val":"v1","end":""},{"old":"/api/v1/platform-analytics/summary","type":0,"val":"platform-analytics","end":""},{"old":"/api/v1/platform-analytics/summary","type":0,"val":"summary","end":""}],
+    types: placeholder as Registry['platform_analytics.platform_analytics.summary']['types'],
+  },
   'owners.owners.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/owners',
