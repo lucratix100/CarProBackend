@@ -10,6 +10,11 @@ import AdminNotificationService from '#services/admin_notification_service'
 import { ADMIN_NOTIFICATION_TYPES } from '#constants/admin_notification_types'
 import { daysBetween, rentalFinancials } from '#services/finance_service'
 import {
+  agencyContactPhone,
+  buildWhatsappUrl,
+  webClientBase,
+} from '#services/agency_whatsapp_service'
+import {
   cancelMarketplaceBookingValidator,
   marketplaceBookingValidator,
 } from '#validators/rental'
@@ -125,6 +130,18 @@ export default class MarketplaceBookingsController {
       meta: { rentalId: rental.id, vehicleId: vehicle.id, source: 'marketplace' },
     })
 
+    // Lien WhatsApp vers l'agence, pré-rempli avec le détail de la demande.
+    const agencyPhone = await agencyContactPhone(vehicle.agencyId)
+    const waText = [
+      `Bonjour ${vehicle.agency?.name || 'l’agence'},`,
+      `je viens d’envoyer une demande de location sur Mobiprofil (n° ${rental.id}) :`,
+      `• Véhicule : ${vehicle.label}`,
+      `• Du ${payload.startDate} au ${payload.endDate}${timeHint} — ${days} jour${days > 1 ? 's' : ''}`,
+      `• Nom : ${account.client.fullName}`,
+      `• Téléphone : ${account.client.phone}`,
+      `${webClientBase()}/vehicles/${vehicle.id}`,
+    ].join('\n')
+
     return response.created({
       id: rental.id,
       status: rental.status,
@@ -136,6 +153,8 @@ export default class MarketplaceBookingsController {
         label: vehicle.label,
         agencyName: vehicle.agency?.name ?? null,
       },
+      whatsappUrl: buildWhatsappUrl(agencyPhone, waText),
+      agencyHasWhatsapp: Boolean(agencyPhone),
     })
   }
 

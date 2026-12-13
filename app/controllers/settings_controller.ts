@@ -6,6 +6,7 @@ import SettingTransformer from '#transformers/setting_transformer'
 import AgencyLogoUploadService from '#services/agency_logo_upload_service'
 import AgencySignatureUploadService from '#services/agency_signature_upload_service'
 import { updateSettingsValidator } from '#validators/setting'
+import { toWhatsappDigits } from '#services/agency_whatsapp_service'
 
 export default class SettingsController {
   #logos = new AgencyLogoUploadService()
@@ -26,6 +27,16 @@ export default class SettingsController {
     const settings = await this.#loadSettings(agencyId!)
     const payload = await request.validateUsing(updateSettingsValidator)
 
+    // Champ vidé → null ; sinon le numéro doit pouvoir donner un lien wa.me valide.
+    const whatsappPhone =
+      payload.whatsappPhone === undefined ? undefined : payload.whatsappPhone?.trim() || null
+    if (whatsappPhone && !toWhatsappDigits(whatsappPhone)) {
+      throw new Exception(
+        'Numéro WhatsApp invalide. Exemple : 77 123 45 67 ou +221 77 123 45 67.',
+        { status: 422, code: 'E_INVALID_WHATSAPP_PHONE' }
+      )
+    }
+
     settings.merge({
       companyName: payload.companyName ?? settings.companyName,
       commissionPerDay: payload.commissionPerDay ?? settings.commissionPerDay,
@@ -41,6 +52,7 @@ export default class SettingsController {
           : payload.depositAmount === null
             ? null
             : String(payload.depositAmount),
+      whatsappPhone: whatsappPhone === undefined ? settings.whatsappPhone : whatsappPhone,
       documentHeaderColor: payload.documentHeaderColor
         ? payload.documentHeaderColor.toLowerCase()
         : settings.documentHeaderColor,

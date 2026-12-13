@@ -761,7 +761,7 @@ export class RentalSchema extends BaseModel {
 }
 
 export class SettingSchema extends BaseModel {
-  static $columns = ['agencyId', 'commissionPerDay', 'companyName', 'createdAt', 'depositAmount', 'documentHeaderColor', 'id', 'logoPath', 'logoPendingPath', 'logoRejectionReason', 'rentalConditions', 'signaturePath', 'signaturePendingPath', 'signatureRejectionReason', 'tvaRate', 'updatedAt'] as const
+  static $columns = ['agencyId', 'commissionPerDay', 'companyName', 'createdAt', 'depositAmount', 'documentHeaderColor', 'id', 'logoPath', 'logoPendingPath', 'logoRejectionReason', 'rentalConditions', 'signaturePath', 'signaturePendingPath', 'signatureRejectionReason', 'tvaRate', 'updatedAt', 'whatsappPhone'] as const
   $columns = SettingSchema.$columns
   @column()
   declare agencyId: number
@@ -795,6 +795,8 @@ export class SettingSchema extends BaseModel {
   declare tvaRate: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
+  @column()
+  declare whatsappPhone: string | null
 }
 
 export class StaffRolePermissionSchema extends BaseModel {

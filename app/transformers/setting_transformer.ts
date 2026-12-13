@@ -18,6 +18,7 @@ export default class SettingTransformer extends BaseTransformer<Setting> {
         'tvaRate',
         'rentalConditions',
         'depositAmount',
+        'whatsappPhone',
         'documentHeaderColor',
         'logoRejectionReason',
         'signatureRejectionReason',

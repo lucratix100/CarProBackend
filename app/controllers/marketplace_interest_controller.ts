@@ -1,53 +1,21 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { Exception } from '@adonisjs/core/exceptions'
 import { DateTime } from 'luxon'
-import env from '#start/env'
 import ClientAccount from '#models/client_account'
 import MarketplaceInterest from '#models/marketplace_interest'
-import User from '#models/user'
+import type User from '#models/user'
 import Vehicle from '#models/vehicle'
 import AdminNotificationService from '#services/admin_notification_service'
 import MarketplaceClientService from '#services/marketplace_client_service'
+import {
+  agencyContactPhone,
+  buildWhatsappUrl,
+  isPhoneComplete,
+  webClientBase,
+} from '#services/agency_whatsapp_service'
 import { ADMIN_NOTIFICATION_TYPES } from '#constants/admin_notification_types'
 import { includesSale } from '#constants/offer_types'
 import { marketplaceInterestValidator } from '#validators/marketplace'
-
-function isPhoneComplete(phone?: string | null) {
-  if (!phone) return false
-  const n = phone.trim().toLowerCase()
-  return n.length >= 5 && n !== 'à compléter' && n !== 'a completer'
-}
-
-/** Digits only E.164-ish for wa.me (Senegal-friendly). */
-export function toWhatsappDigits(phone: string): string | null {
-  const digits = phone.replace(/\D/g, '')
-  if (!digits) return null
-
-  let local = digits
-  if (local.startsWith('00221')) local = local.slice(5)
-  else if (local.startsWith('221') && local.length > 9) local = local.slice(3)
-  if (local.startsWith('0') && local.length > 8) local = local.slice(1)
-
-  if (local.length === 9) return `221${local}`
-  if (digits.startsWith('00') && digits.length >= 11) return digits.slice(2)
-  if (digits.length >= 10) return digits
-  return null
-}
-
-function buildWhatsappUrl(phone: string | null | undefined, text: string) {
-  if (!phone) return null
-  const digits = toWhatsappDigits(phone)
-  if (!digits) return null
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
-}
-
-function webClientBase() {
-  return (
-    env.get('WEB_CLIENT_URL') ||
-    env.get('FRONTEND_URL') ||
-    'http://localhost:3001'
-  ).replace(/\/$/, '')
-}
 
 export default class MarketplaceInterestController {
   #notifications = new AdminNotificationService()
@@ -55,17 +23,6 @@ export default class MarketplaceInterestController {
 
   async #account(auth: HttpContext['auth']) {
     return auth.use('marketplace').getUserOrFail() as ClientAccount
-  }
-
-  async #agencyContactPhone(agencyId: number) {
-    const admin = await User.query()
-      .where('agencyId', agencyId)
-      .where('role', 'admin')
-      .where('status', 'active')
-      .whereNotNull('phone')
-      .orderBy('id', 'asc')
-      .first()
-    return isPhoneComplete(admin?.phone) ? admin!.phone!.trim() : null
   }
 
   async ids({ auth, response }: HttpContext) {
@@ -266,7 +223,7 @@ export default class MarketplaceInterestController {
       }
     }
 
-    const agencyPhone = await this.#agencyContactPhone(vehicle.agencyId)
+    const agencyPhone = await agencyContactPhone(vehicle.agencyId)
     const vehicleUrl = `${webClientBase()}/vehicles/${vehicle.id}`
     const waText = [
       `Bonjour ${vehicle.agency?.name || 'l’agence'},`,
