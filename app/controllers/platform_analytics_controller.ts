@@ -6,6 +6,7 @@ import {
   fetchGaTrafficReport,
   isGaDataApiConfigured,
 } from '#services/ga_analytics_service'
+import { loadPlatformSummary } from '#services/platform_summary_service'
 
 function countOf(rows: { total?: string | number }[] | Record<string, unknown>[]) {
   const row = rows[0] as { total?: string | number } | undefined
@@ -17,6 +18,11 @@ function countOf(rows: { total?: string | number }[] | Record<string, unknown>[]
  * Agrégats COUNT parallèles + série d’inscriptions — pas de pageviews en DB.
  */
 export default class PlatformAnalyticsController {
+  /** Compteurs légers : vue d’ensemble et badges du menu super admin. */
+  async summary({ response }: HttpContext) {
+    return response.ok(await loadPlatformSummary())
+  }
+
   async overview({ response }: HttpContext) {
     const now = DateTime.utc()
     const since7 = now.minus({ days: 7 }).toSQL()!

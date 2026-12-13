@@ -182,6 +182,7 @@ router
     router
       .group(() => {
         router.get('/overview', [controllers.PlatformAnalytics, 'overview'])
+        router.get('/summary', [controllers.PlatformAnalytics, 'summary'])
       })
       .prefix('platform-analytics')
       .as('platform_analytics')
