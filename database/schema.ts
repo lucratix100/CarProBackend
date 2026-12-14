@@ -718,7 +718,7 @@ export class RentalExtensionSchema extends BaseModel {
 }
 
 export class RentalSchema extends BaseModel {
-  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'endDate', 'id', 'notes', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
+  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'endDate', 'id', 'notes', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
   $columns = RentalSchema.$columns
   @column()
   declare agencyId: number
@@ -730,6 +730,8 @@ export class RentalSchema extends BaseModel {
   declare cancelledAt: DateTime | null
   @column()
   declare cancelledBy: string | null
+  @column()
+  declare chauffeurDailyPrice: number
   @column()
   declare clientId: number
   @column()

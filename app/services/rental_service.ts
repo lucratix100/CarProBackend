@@ -266,6 +266,8 @@ export default class RentalService {
     startDate: string
     endDate: string
     dailyPrice: number
+    /** Part chauffeur incluse dans dailyPrice (réservation marketplace). */
+    chauffeurDailyPrice?: number
     amountPaid?: number
     status: string
     notes?: string | null
@@ -302,6 +304,7 @@ export default class RentalService {
       endDate: DateTime.fromISO(payload.endDate),
       dailyPrice: payload.dailyPrice,
       commissionPerDay: Number(vehicle.commissionPerDay),
+      chauffeurDailyPrice: payload.chauffeurDailyPrice ?? 0,
       amountPaid: payload.amountPaid ?? 0,
       status,
       notes: payload.notes ?? null,

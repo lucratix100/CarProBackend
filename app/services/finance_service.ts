@@ -7,6 +7,8 @@ export type RentalFinancials = {
   /** Total HT (prix/jour × jours) */
   grossTotal: number
   commission: number
+  /** Supplément chauffeur (prix/jour × jours) : revient à l’agence. */
+  chauffeurTotal: number
   netTotal: number
   netDailyPrice: number
   tvaRate: number
@@ -72,6 +74,8 @@ export async function rentalFinancials(
     agencyId?: number
     /** Commission figée à la création de la location. */
     commissionPerDay?: number | null
+    /** Supplément chauffeur inclus dans dailyPrice ; fourni par l’agence. */
+    chauffeurDailyPrice?: number | null
   },
   commissionPerDay?: number,
   tvaRate?: number
@@ -101,14 +105,18 @@ export async function rentalFinancials(
   const days = daysBetween(rental.startDate, rental.endDate)
   const grossTotal = rental.dailyPrice * days
   const commission = Number(commissionDay) * days
-  const netTotal = Math.max(0, grossTotal - commission)
-  const netDailyPrice = Math.max(0, rental.dailyPrice - Number(commissionDay))
+  const chauffeurDay = Number(rental.chauffeurDailyPrice ?? 0)
+  const chauffeurTotal = chauffeurDay * days
+  // Le propriétaire touche le loyer hors chauffeur, moins la commission.
+  const netTotal = Math.max(0, grossTotal - chauffeurTotal - commission)
+  const netDailyPrice = Math.max(0, rental.dailyPrice - chauffeurDay - Number(commissionDay))
   const tax = invoiceAmounts(grossTotal, Number(rate))
 
   return {
     days,
     grossTotal,
     commission,
+    chauffeurTotal,
     netTotal,
     netDailyPrice,
     tvaRate: tax.tvaRate,

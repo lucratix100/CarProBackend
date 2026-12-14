@@ -54,3 +54,26 @@ test.group('vehicle plate validation', () => {
     assert.isUndefined(without.plate)
   })
 })
+
+test.group('chauffeur revenue', () => {
+  test('le supplément chauffeur revient à l’agence, pas au propriétaire', async ({ assert }) => {
+    const { DateTime } = await import('luxon')
+    const { rentalFinancials } = await import('#services/finance_service')
+    const finance = await rentalFinancials(
+      {
+        startDate: DateTime.fromISO('2026-12-01'),
+        endDate: DateTime.fromISO('2026-12-03'),
+        dailyPrice: 40000,
+        chauffeurDailyPrice: 15000,
+      },
+      5000,
+      0
+    )
+    assert.equal(finance.days, 2)
+    assert.equal(finance.grossTotal, 80000)
+    assert.equal(finance.chauffeurTotal, 30000)
+    // (40 000 − 15 000 − 5 000) × 2
+    assert.equal(finance.netTotal, 40000)
+    assert.equal(finance.netDailyPrice, 20000)
+  })
+})

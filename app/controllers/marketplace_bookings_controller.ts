@@ -118,6 +118,7 @@ export default class MarketplaceBookingsController {
       startDate: payload.startDate,
       endDate: payload.endDate,
       dailyPrice,
+      chauffeurDailyPrice: withChauffeur ? Number(vehicle.chauffeurDailyPrice ?? 0) : 0,
       amountPaid: 0,
       status: 'En attente',
       notes: notes || null,
