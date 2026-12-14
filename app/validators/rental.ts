@@ -41,6 +41,8 @@ export const marketplaceBookingValidator = vine.create({
   notes: vine.string().trim().maxLength(2000).optional(),
   /** Chauffeur en option, facturé en supplément par jour. */
   withChauffeur: vine.boolean().optional(),
+  /** Nom saisi à la réservation (comptes créés par code e-mail, sans nom). */
+  fullName: vine.string().trim().minLength(2).maxLength(160).optional(),
   phone: vine.string().trim().minLength(5).maxLength(40).optional(),
   licenseNumber: vine.string().trim().minLength(2).maxLength(80).optional(),
   licenseExpiresAt: isoDate().optional(),

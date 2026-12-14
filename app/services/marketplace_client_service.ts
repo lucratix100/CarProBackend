@@ -137,12 +137,16 @@ export default class MarketplaceClientService {
   async applyBookingIdentity(
     client: Client,
     payload: {
+      fullName?: string
       phone?: string
       licenseNumber?: string
       licenseExpiresAt?: string
       idCardNumber?: string
     }
   ) {
+    if (payload.fullName?.trim()) {
+      client.fullName = payload.fullName.trim()
+    }
     if (payload.phone) {
       const match = await this.findMatch({ phone: payload.phone })
       if (match && match.id !== client.id) {

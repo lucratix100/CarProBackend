@@ -80,6 +80,7 @@ export default class MarketplaceBookingsController {
     const vehicle = await this.#publishedVehicle(payload.vehicleId)
 
     await this.#clients.applyBookingIdentity(account.client, {
+      fullName: payload.fullName,
       phone: payload.phone,
       licenseNumber: payload.licenseNumber,
       licenseExpiresAt: payload.licenseExpiresAt,
