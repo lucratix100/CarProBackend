@@ -113,6 +113,9 @@ export default class MarketplaceCatalogController {
       color: vehicle.color,
       fuel: vehicle.fuel,
       vehicleType: vehicle.vehicleType,
+      transmission: vehicle.transmission,
+      seats: vehicle.seats,
+      chauffeurDailyPrice: vehicle.chauffeurDailyPrice,
       dailyPrice: vehicle.dailyPrice,
       salePrice: vehicle.salePrice,
       saleNegotiable: vehicle.saleNegotiable,
@@ -136,6 +139,9 @@ export default class MarketplaceCatalogController {
     const endDate = request.input('endDate')
     const fuel = request.input('fuel')
     const vehicleType = request.input('vehicleType')
+    const transmission = request.input('transmission')
+    const minSeats = Number(request.input('minSeats')) || null
+    const chauffeur = ['1', 'true'].includes(String(request.input('chauffeur') ?? ''))
     const agencyId = request.input('agencyId')
     const minPrice = request.input('minPrice')
     const maxPrice = request.input('maxPrice')
@@ -177,6 +183,11 @@ export default class MarketplaceCatalogController {
     }
     if (fuel) query.where('fuel', fuel)
     if (vehicleType) query.where('vehicleType', vehicleType)
+    if (transmission === 'Manuelle' || transmission === 'Automatique') {
+      query.where('transmission', transmission)
+    }
+    if (minSeats) query.where('seats', '>=', minSeats)
+    if (chauffeur) query.whereNotNull('chauffeurDailyPrice')
     if (agencyId) query.where('agencyId', Number(agencyId))
     const priceColumn = isSaleCatalog ? 'salePrice' : 'dailyPrice'
     if (minPrice !== undefined && minPrice !== null && minPrice !== '') {

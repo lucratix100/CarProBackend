@@ -390,6 +390,9 @@ export default class VehiclesController {
       status: payload.status,
       offerType,
       mileage: payload.mileage ?? 0,
+      transmission: payload.transmission ?? null,
+      seats: payload.seats ?? null,
+      chauffeurDailyPrice: payload.chauffeurDailyPrice ?? null,
       dailyPrice: payload.dailyPrice,
       salePrice: payload.salePrice ?? null,
       saleNegotiable: payload.saleNegotiable ?? true,
@@ -785,6 +788,13 @@ export default class VehiclesController {
       status: payload.status ?? vehicle.status,
       offerType: nextOfferType,
       mileage: payload.mileage ?? vehicle.mileage,
+      transmission:
+        payload.transmission === undefined ? vehicle.transmission : payload.transmission,
+      seats: payload.seats === undefined ? vehicle.seats : payload.seats,
+      chauffeurDailyPrice:
+        payload.chauffeurDailyPrice === undefined
+          ? vehicle.chauffeurDailyPrice
+          : payload.chauffeurDailyPrice,
       dailyPrice: payload.dailyPrice ?? vehicle.dailyPrice,
       salePrice: nextSalePrice,
       saleNegotiable:

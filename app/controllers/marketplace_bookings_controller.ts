@@ -9,6 +9,7 @@ import MarketplaceReviewService from '#services/marketplace_review_service'
 import AdminNotificationService from '#services/admin_notification_service'
 import { ADMIN_NOTIFICATION_TYPES } from '#constants/admin_notification_types'
 import { daysBetween, rentalFinancials } from '#services/finance_service'
+import { bookingDailyPrice } from '#services/vehicle_features_service'
 import {
   agencyContactPhone,
   buildWhatsappUrl,
@@ -100,7 +101,13 @@ export default class MarketplaceBookingsController {
     ].filter(Boolean)
     const scheduleNote =
       scheduleParts.length > 0 ? `Horaires : ${scheduleParts.join(' · ')}` : null
-    const notes = [payload.notes?.trim() || null, scheduleNote]
+    const withChauffeur = payload.withChauffeur === true
+    // Lève une 422 si le chauffeur est demandé mais non proposé.
+    const dailyPrice = bookingDailyPrice(vehicle, withChauffeur)
+    const chauffeurNote = withChauffeur
+      ? `Avec chauffeur (+${vehicle.chauffeurDailyPrice} FCFA/jour)`
+      : null
+    const notes = [payload.notes?.trim() || null, scheduleNote, chauffeurNote]
       .filter(Boolean)
       .join('\n')
 
@@ -110,7 +117,7 @@ export default class MarketplaceBookingsController {
       clientId: account.client.id,
       startDate: payload.startDate,
       endDate: payload.endDate,
-      dailyPrice: vehicle.dailyPrice,
+      dailyPrice,
       amountPaid: 0,
       status: 'En attente',
       notes: notes || null,
@@ -125,7 +132,7 @@ export default class MarketplaceBookingsController {
     await this.#notifications.notifyAgencyAdmins(vehicle.agencyId, {
       type: ADMIN_NOTIFICATION_TYPES.MARKETPLACE_BOOKING_REQUEST,
       title: 'Nouvelle demande de réservation',
-      body: `${account.client.fullName} demande ${vehicle.label} du ${payload.startDate} au ${payload.endDate}${timeHint} (${days} j).`,
+      body: `${account.client.fullName} demande ${vehicle.label} du ${payload.startDate} au ${payload.endDate}${timeHint} (${days} j)${withChauffeur ? ', avec chauffeur' : ''}.`,
       href: '/admin/rentals',
       meta: { rentalId: rental.id, vehicleId: vehicle.id, source: 'marketplace' },
     })
@@ -135,7 +142,7 @@ export default class MarketplaceBookingsController {
     const waText = [
       `Bonjour ${vehicle.agency?.name || 'l’agence'},`,
       `je viens d’envoyer une demande de location sur Mobiprofil (n° ${rental.id}) :`,
-      `• Véhicule : ${vehicle.label}`,
+      `• Véhicule : ${vehicle.label}${withChauffeur ? ' — avec chauffeur' : ''}`,
       `• Du ${payload.startDate} au ${payload.endDate}${timeHint} — ${days} jour${days > 1 ? 's' : ''}`,
       `• Nom : ${account.client.fullName}`,
       `• Téléphone : ${account.client.phone}`,

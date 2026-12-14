@@ -1065,7 +1065,7 @@ export class VehicleSaleSchema extends BaseModel {
 }
 
 export class VehicleSchema extends BaseModel {
-  static $columns = ['agencyId', 'boostEndsAt', 'boostRejectionReason', 'boostReviewedAt', 'boostReviewedByUserId', 'boostStartsAt', 'boostStatus', 'boostSubmittedAt', 'brand', 'color', 'commissionPerDay', 'complianceHold', 'createdAt', 'createdByUserId', 'dailyPrice', 'fuel', 'id', 'insuranceAlertStage', 'insuranceCompany', 'insuranceExpiresAt', 'marketplaceIsRereview', 'marketplacePublicationStatus', 'marketplaceRejectionReason', 'marketplaceReviewedAt', 'marketplaceReviewedByUserId', 'marketplaceSubmittedAt', 'marqueId', 'mileage', 'model', 'modeleId', 'notes', 'offerType', 'ownerId', 'photoUrl', 'plate', 'saleNegotiable', 'salePrice', 'status', 'technicalVisitAlertStage', 'technicalVisitAt', 'updatedAt', 'updatedByUserId', 'vehicleType', 'year'] as const
+  static $columns = ['agencyId', 'boostEndsAt', 'boostRejectionReason', 'boostReviewedAt', 'boostReviewedByUserId', 'boostStartsAt', 'boostStatus', 'boostSubmittedAt', 'brand', 'chauffeurDailyPrice', 'color', 'commissionPerDay', 'complianceHold', 'createdAt', 'createdByUserId', 'dailyPrice', 'fuel', 'id', 'insuranceAlertStage', 'insuranceCompany', 'insuranceExpiresAt', 'marketplaceIsRereview', 'marketplacePublicationStatus', 'marketplaceRejectionReason', 'marketplaceReviewedAt', 'marketplaceReviewedByUserId', 'marketplaceSubmittedAt', 'marqueId', 'mileage', 'model', 'modeleId', 'notes', 'offerType', 'ownerId', 'photoUrl', 'plate', 'saleNegotiable', 'salePrice', 'seats', 'status', 'technicalVisitAlertStage', 'technicalVisitAt', 'transmission', 'updatedAt', 'updatedByUserId', 'vehicleType', 'year'] as const
   $columns = VehicleSchema.$columns
   @column()
   declare agencyId: number
@@ -1085,6 +1085,8 @@ export class VehicleSchema extends BaseModel {
   declare boostSubmittedAt: DateTime | null
   @column()
   declare brand: string
+  @column()
+  declare chauffeurDailyPrice: number | null
   @column()
   declare color: string | null
   @column()
@@ -1142,11 +1144,15 @@ export class VehicleSchema extends BaseModel {
   @column()
   declare salePrice: number | null
   @column()
+  declare seats: number | null
+  @column()
   declare status: string
   @column()
   declare technicalVisitAlertStage: string | null
   @column.date()
   declare technicalVisitAt: DateTime | null
+  @column()
+  declare transmission: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
   @column()

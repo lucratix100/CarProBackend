@@ -1,6 +1,7 @@
 import vine from '@vinejs/vine'
 import { VEHICLE_TYPES } from '#constants/vehicle_types'
 import { OFFER_TYPES, VEHICLE_STATUSES } from '#constants/offer_types'
+import { TRANSMISSIONS } from '#services/vehicle_features_service'
 
 const isoDate = () => vine.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 const fuels = ['Essence', 'Diesel', 'Hybride', 'Électrique'] as const
@@ -20,6 +21,10 @@ export const createVehicleValidator = vine.create({
   status: vine.enum(VEHICLE_STATUSES),
   offerType: vine.enum(OFFER_TYPES).optional(),
   mileage: vine.number().min(0).optional(),
+  transmission: vine.enum(TRANSMISSIONS).nullable().optional(),
+  seats: vine.number().withoutDecimals().min(2).max(9).nullable().optional(),
+  /** Supplément chauffeur par jour ; null = pas de chauffeur proposé. */
+  chauffeurDailyPrice: vine.number().withoutDecimals().min(0).nullable().optional(),
   dailyPrice: vine.number().min(0),
   salePrice: vine.number().min(0).nullable().optional(),
   saleNegotiable: vine.boolean().optional(),
@@ -49,6 +54,10 @@ export const updateVehicleValidator = vine.create({
   status: vine.enum(VEHICLE_STATUSES).optional(),
   offerType: vine.enum(OFFER_TYPES).optional(),
   mileage: vine.number().min(0).optional(),
+  transmission: vine.enum(TRANSMISSIONS).nullable().optional(),
+  seats: vine.number().withoutDecimals().min(2).max(9).nullable().optional(),
+  /** Supplément chauffeur par jour ; null = pas de chauffeur proposé. */
+  chauffeurDailyPrice: vine.number().withoutDecimals().min(0).nullable().optional(),
   dailyPrice: vine.number().min(0).optional(),
   salePrice: vine.number().min(0).nullable().optional(),
   saleNegotiable: vine.boolean().optional(),
