@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon'
+import { plateSuffix } from '#services/vehicle_features_service'
 import { Exception } from '@adonisjs/core/exceptions'
 import db from '@adonisjs/lucid/services/db'
 import Vehicle from '#models/vehicle'
@@ -244,7 +245,7 @@ export default class VehicleSaleService {
         await this.#ownerNotifications.notify(vehicle.ownerId, {
           type: OWNER_NOTIFICATION_TYPES.VEHICLE_STATUS_CHANGED,
           title: 'Véhicule vendu',
-          body: `${vehicle.label} (${vehicle.plate}) a été vendu par l’agence. Net propriétaire : ${ownerNet} FCFA.`,
+          body: `${vehicle.label}${plateSuffix(vehicle.plate)} a été vendu par l’agence. Net propriétaire : ${ownerNet} FCFA.`,
           meta: {
             vehicleId: vehicle.id,
             saleId: sale.id,

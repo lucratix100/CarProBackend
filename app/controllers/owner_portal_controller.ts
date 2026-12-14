@@ -24,7 +24,7 @@ import OwnerNotificationTransformer from '#transformers/owner_notification_trans
 type VehicleMoneyRow = {
   vehicleId: number
   label: string
-  plate: string
+  plate: string | null
   netTotal: number
   expenses: number
   balance: number

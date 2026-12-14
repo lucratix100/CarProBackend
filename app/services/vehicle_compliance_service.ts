@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon'
+import { plateSuffix } from '#services/vehicle_features_service'
 import Vehicle from '#models/vehicle'
 import AdminNotificationService from '#services/admin_notification_service'
 import OwnerNotificationService from '#services/owner_notification_service'
@@ -126,8 +127,8 @@ export default class VehicleComplianceService {
       ? `Assurance bientôt expirée · ${label}`
       : `Visite technique bientôt · ${label}`
     const body = isInsurance
-      ? `${label} (${vehicle.plate}) : l’assurance expire le ${iso}. Renouvelez avant échéance.`
-      : `${label} (${vehicle.plate}) : la visite technique expire le ${iso}. Renouvelez avant échéance.`
+      ? `${label}${plateSuffix(vehicle.plate)} : l’assurance expire le ${iso}. Renouvelez avant échéance.`
+      : `${label}${plateSuffix(vehicle.plate)} : la visite technique expire le ${iso}. Renouvelez avant échéance.`
 
     await this.#admins.notifyAgencyAdmins(vehicle.agencyId, {
       type: isInsurance
@@ -160,8 +161,8 @@ export default class VehicleComplianceService {
       ? `Assurance expirée · ${label}`
       : `Visite technique expirée · ${label}`
     const body = isInsurance
-      ? `${label} (${vehicle.plate}) : assurance expirée depuis le ${iso}. Véhicule placé hors service jusqu’au renouvellement.`
-      : `${label} (${vehicle.plate}) : visite technique expirée depuis le ${iso}. Véhicule placé hors service jusqu’au renouvellement.`
+      ? `${label}${plateSuffix(vehicle.plate)} : assurance expirée depuis le ${iso}. Véhicule placé hors service jusqu’au renouvellement.`
+      : `${label}${plateSuffix(vehicle.plate)} : visite technique expirée depuis le ${iso}. Véhicule placé hors service jusqu’au renouvellement.`
 
     await this.#admins.notifyAgencyAdmins(vehicle.agencyId, {
       type: isInsurance

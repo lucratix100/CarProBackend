@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit'
+import { plateSuffix } from '#services/vehicle_features_service'
 import { DateTime } from 'luxon'
 import app from '@adonisjs/core/services/app'
 import { Exception } from '@adonisjs/core/exceptions'
@@ -48,7 +49,7 @@ export type OwnerStatementLine = {
   rentalId: number
   vehicleId: number
   label: string
-  plate: string
+  plate: string | null
   startDate: string
   endDate: string
   status: string
@@ -62,7 +63,7 @@ export type OwnerStatementExpense = {
   documentId?: number
   vehicleId: number
   label: string
-  plate: string
+  plate: string | null
   type: string
   performedOn: string
   cost: number
@@ -72,7 +73,7 @@ export type OwnerStatementExpense = {
 export type OwnerStatementVehicleRow = {
   vehicleId: number
   label: string
-  plate: string
+  plate: string | null
   netTotal: number
   expenses: number
   balance: number
@@ -330,7 +331,7 @@ function drawRentals(doc: Doc, data: OwnerStatementData, y: number, theme: Docum
 
   for (const line of data.lines) {
     cy = ensureSpace(doc, cy, 28)
-    const vehicle = `${line.label} · ${line.plate}`
+    const vehicle = `${line.label}${plateSuffix(line.plate, 'dot')}`
     const period = `${formatDateShort(line.startDate)} → ${formatDateShort(line.endDate)}`
 
     doc.font('Helvetica').fontSize(7.5).fillColor(C.ink)
@@ -376,7 +377,7 @@ function drawExpenses(doc: Doc, data: OwnerStatementData, y: number, theme: Docu
 
   for (const row of data.expenses) {
     cy = ensureSpace(doc, cy, 28)
-    const vehicle = `${row.label} · ${row.plate}`
+    const vehicle = `${row.label}${plateSuffix(row.plate, 'dot')}`
     const typeDate = `${row.type} · ${formatDateShort(row.performedOn)}`
     const detail = (row.description || '—').slice(0, 42)
 
@@ -420,7 +421,7 @@ function drawByVehicle(doc: Doc, data: OwnerStatementData, y: number, theme: Doc
 
   for (const row of data.byVehicle) {
     cy = ensureSpace(doc, cy, 28)
-    const vehicle = `${row.label} · ${row.plate}`
+    const vehicle = `${row.label}${plateSuffix(row.plate, 'dot')}`
     doc.font('Helvetica').fontSize(7.5).fillColor(C.ink)
     text(doc, vehicle, cols[0].x, cy, { width: cols[0].w })
     text(doc, `${row.rentalCount} / ${row.maintenanceCount}`, cols[1].x, cy, {

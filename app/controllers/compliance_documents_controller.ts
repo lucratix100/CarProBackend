@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon'
+import { plateSuffix } from '#services/vehicle_features_service'
 import type { HttpContext } from '@adonisjs/core/http'
 import { Exception } from '@adonisjs/core/exceptions'
 import Vehicle from '#models/vehicle'
@@ -64,9 +65,9 @@ async function notifyCost(
       removed: 'Dépense annulée',
     } as const
     const bodies = {
-      created: `${vehicle.label} (${vehicle.plate}) — ${label} : ${costLabel}.`,
-      updated: `${vehicle.label} (${vehicle.plate}) — ${label} : montant ${costLabel}.`,
-      removed: `${vehicle.label} (${vehicle.plate}) — ${label} (${costLabel}) a été retiré de vos dépenses.`,
+      created: `${vehicle.label}${plateSuffix(vehicle.plate)} — ${label} : ${costLabel}.`,
+      updated: `${vehicle.label}${plateSuffix(vehicle.plate)} — ${label} : montant ${costLabel}.`,
+      removed: `${vehicle.label}${plateSuffix(vehicle.plate)} — ${label} (${costLabel}) a été retiré de vos dépenses.`,
     } as const
     const types = {
       created: OWNER_NOTIFICATION_TYPES.EXPENSE_RECORDED,

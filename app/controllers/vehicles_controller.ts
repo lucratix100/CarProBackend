@@ -1,4 +1,5 @@
 import { createReadStream } from 'node:fs'
+import { assertPlateForRent, plateSuffix } from '#services/vehicle_features_service'
 import { access } from 'node:fs/promises'
 import { DateTime } from 'luxon'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -359,15 +360,16 @@ export default class VehiclesController {
       agencyId!
     )
 
-    const existing = await Vehicle.query()
-      .where('agencyId', agencyId!)
-      .where('plate', payload.plate)
-      .first()
+    const plate = payload.plate?.trim() || null
+    const existing = plate
+      ? await Vehicle.query().where('agencyId', agencyId!).where('plate', plate).first()
+      : null
     if (existing) {
       throw new Exception('Cette immatriculation existe déjà.', { status: 422, code: 'E_PLATE_TAKEN' })
     }
 
     const offerType = payload.offerType ?? 'rent'
+    assertPlateForRent(offerType, plate)
     if (includesSale(offerType) && (!payload.salePrice || Number(payload.salePrice) <= 0)) {
       throw new Exception('Indiquez un prix de vente valide.', {
         status: 422,
@@ -382,7 +384,7 @@ export default class VehiclesController {
       modeleId: modele.id,
       brand: marque.name,
       model: modele.name,
-      plate: payload.plate,
+      plate,
       year: payload.year ?? null,
       color: payload.color ?? null,
       fuel: payload.fuel,
@@ -433,7 +435,7 @@ export default class VehiclesController {
         dailyPrice: vehicle.dailyPrice,
         commissionPerDay: vehicle.commissionPerDay,
       },
-      summary: `Création du véhicule ${vehicle.brand} ${vehicle.model} (${vehicle.plate})`,
+      summary: `Création du véhicule ${vehicle.brand} ${vehicle.model}${plateSuffix(vehicle.plate)}`,
       ip: request.ip(),
     })
 
@@ -475,7 +477,7 @@ export default class VehiclesController {
     await safeNotify(vehicle.ownerId, {
       type: OWNER_NOTIFICATION_TYPES.VEHICLE_ADDED,
       title: 'Véhicule ajouté à votre flotte',
-      body: `${vehicle.label} (${vehicle.plate}) a été enregistré sous votre mandat.`,
+      body: `${vehicle.label}${plateSuffix(vehicle.plate)} a été enregistré sous votre mandat.`,
       href: `/portal/vehicles/${vehicle.id}`,
       meta: { vehicleId: vehicle.id },
     })
@@ -727,7 +729,7 @@ export default class VehiclesController {
         oldValues: { ownerId: vehicle.ownerId },
         newValues: { ownerId: payload.ownerId },
         payload: { ownerId: payload.ownerId },
-        summary: `Changement de propriétaire — ${vehicle.brand} ${vehicle.model} (${vehicle.plate})`,
+        summary: `Changement de propriétaire — ${vehicle.brand} ${vehicle.model}${plateSuffix(vehicle.plate)}`,
         ip: request.ip(),
       })
       if (gate.outcome === 'pending') {
@@ -769,6 +771,8 @@ export default class VehiclesController {
     }
 
     const nextOfferType = payload.offerType ?? vehicle.offerType
+    const nextPlate = payload.plate === undefined ? vehicle.plate : payload.plate?.trim() || null
+    assertPlateForRent(nextOfferType, nextPlate)
     const nextSalePrice =
       payload.salePrice === undefined ? vehicle.salePrice : payload.salePrice
     if (includesSale(nextOfferType) && (!nextSalePrice || Number(nextSalePrice) <= 0)) {
@@ -780,7 +784,7 @@ export default class VehiclesController {
 
     vehicle.merge({
       ownerId: payload.ownerId === undefined ? vehicle.ownerId : payload.ownerId,
-      plate: payload.plate ?? vehicle.plate,
+      plate: nextPlate,
       year: payload.year === undefined ? vehicle.year : payload.year,
       color: payload.color === undefined ? vehicle.color : payload.color,
       fuel: payload.fuel ?? vehicle.fuel,
@@ -853,7 +857,7 @@ export default class VehiclesController {
         ownerId: vehicle.ownerId,
         mileage: vehicle.mileage,
       },
-      summary: `Modification du véhicule ${vehicle.brand} ${vehicle.model} (${vehicle.plate})`,
+      summary: `Modification du véhicule ${vehicle.brand} ${vehicle.model}${plateSuffix(vehicle.plate)}`,
       ip: request.ip(),
     })
 
@@ -881,14 +885,14 @@ export default class VehiclesController {
       await safeNotify(previousOwnerId, {
         type: OWNER_NOTIFICATION_TYPES.VEHICLE_REMOVED,
         title: 'Véhicule retiré de votre flotte',
-        body: `${label} (${vehicle.plate}) n’est plus rattaché à votre mandat.`,
+        body: `${label}${plateSuffix(vehicle.plate)} n’est plus rattaché à votre mandat.`,
         href: '/portal/vehicles',
         meta: { vehicleId: vehicle.id },
       })
       await safeNotify(vehicle.ownerId, {
         type: OWNER_NOTIFICATION_TYPES.VEHICLE_ADDED,
         title: 'Véhicule ajouté à votre flotte',
-        body: `${label} (${vehicle.plate}) a été rattaché à votre mandat.`,
+        body: `${label}${plateSuffix(vehicle.plate)} a été rattaché à votre mandat.`,
         href: `/portal/vehicles/${vehicle.id}`,
         meta: { vehicleId: vehicle.id },
       })
@@ -897,7 +901,7 @@ export default class VehiclesController {
         await safeNotify(vehicle.ownerId, {
           type: OWNER_NOTIFICATION_TYPES.VEHICLE_STATUS_CHANGED,
           title: 'Statut véhicule modifié',
-          body: `${label} (${vehicle.plate}) : ${previousStatus} → ${vehicle.status}.`,
+          body: `${label}${plateSuffix(vehicle.plate)} : ${previousStatus} → ${vehicle.status}.`,
           href: `/portal/vehicles/${vehicle.id}`,
           meta: { vehicleId: vehicle.id, previousStatus, status: vehicle.status },
         })
@@ -906,7 +910,7 @@ export default class VehiclesController {
         await safeNotify(vehicle.ownerId, {
           type: OWNER_NOTIFICATION_TYPES.VEHICLE_PRICE_CHANGED,
           title: 'Tarif journalier modifié',
-          body: `${label} (${vehicle.plate}) : tarif passé de ${previousDailyPrice} à ${vehicle.dailyPrice} FCFA/jour.`,
+          body: `${label}${plateSuffix(vehicle.plate)} : tarif passé de ${previousDailyPrice} à ${vehicle.dailyPrice} FCFA/jour.`,
           href: `/portal/vehicles/${vehicle.id}`,
           meta: {
             vehicleId: vehicle.id,

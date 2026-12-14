@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit'
+import { plateSuffix } from '#services/vehicle_features_service'
 import { DateTime } from 'luxon'
 import app from '@adonisjs/core/services/app'
 import type Invoice from '#models/invoice'
@@ -349,7 +350,7 @@ export default class InvoicePdfService {
     const client = invoice.client
     const rental = invoice.rental
     const vehicleLabel = rental?.vehicle
-      ? `${rental.vehicle.brand} ${rental.vehicle.model}${rental.vehicle.plate ? ` · ${rental.vehicle.plate}` : ''}`
+      ? `${rental.vehicle.brand} ${rental.vehicle.model}${rental.vehicle.plate ? `${plateSuffix(rental.vehicle.plate, 'dot')}` : ''}`
       : null
 
     const clientRows = [

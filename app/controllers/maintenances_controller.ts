@@ -1,4 +1,5 @@
 import { DateTime } from 'luxon'
+import { plateSuffix } from '#services/vehicle_features_service'
 import type { HttpContext } from '@adonisjs/core/http'
 import { Exception } from '@adonisjs/core/exceptions'
 import Maintenance from '#models/maintenance'
@@ -130,11 +131,11 @@ async function notifyExpense(
     } as const
 
     const bodies = {
-      created: `${vehicle.label} (${vehicle.plate}) — ${maintenanceDisplayType(maintenance.type, maintenance.typeDetail)} : ${costLabel}${
+      created: `${vehicle.label}${plateSuffix(vehicle.plate)} — ${maintenanceDisplayType(maintenance.type, maintenance.typeDetail)} : ${costLabel}${
         performed ? ` (le ${performed})` : ''
       }.${due}`,
-      updated: `${vehicle.label} (${vehicle.plate}) — ${maintenanceDisplayType(maintenance.type, maintenance.typeDetail)} : montant ${costLabel}.${due}`,
-      removed: `${vehicle.label} (${vehicle.plate}) — ${maintenanceDisplayType(maintenance.type, maintenance.typeDetail)} (${costLabel}) a été retiré de vos dépenses.`,
+      updated: `${vehicle.label}${plateSuffix(vehicle.plate)} — ${maintenanceDisplayType(maintenance.type, maintenance.typeDetail)} : montant ${costLabel}.${due}`,
+      removed: `${vehicle.label}${plateSuffix(vehicle.plate)} — ${maintenanceDisplayType(maintenance.type, maintenance.typeDetail)} (${costLabel}) a été retiré de vos dépenses.`,
     } as const
 
     const types = {

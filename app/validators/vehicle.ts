@@ -13,7 +13,8 @@ export const createVehicleValidator = vine.create({
   modeleId: vine.number().positive(),
   brand: vine.string().trim().minLength(1).maxLength(80).optional(),
   model: vine.string().trim().minLength(1).maxLength(80).optional(),
-  plate: vine.string().trim().minLength(2).maxLength(40),
+  /** Facultative pour un véhicule uniquement à vendre. */
+  plate: vine.string().trim().minLength(2).maxLength(40).nullable().optional(),
   year: vine.number().min(1980).max(2100).optional(),
   color: vine.string().trim().maxLength(40).optional(),
   fuel: vine.enum(fuels),
@@ -46,7 +47,7 @@ export const updateVehicleValidator = vine.create({
   modeleId: vine.number().positive().optional(),
   brand: vine.string().trim().minLength(1).maxLength(80).optional(),
   model: vine.string().trim().minLength(1).maxLength(80).optional(),
-  plate: vine.string().trim().minLength(2).maxLength(40).optional(),
+  plate: vine.string().trim().minLength(2).maxLength(40).nullable().optional(),
   year: vine.number().min(1980).max(2100).nullable().optional(),
   color: vine.string().trim().maxLength(40).nullable().optional(),
   fuel: vine.enum(fuels).optional(),

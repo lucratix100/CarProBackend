@@ -1138,7 +1138,7 @@ export class VehicleSchema extends BaseModel {
   @column()
   declare photoUrl: string | null
   @column()
-  declare plate: string
+  declare plate: string | null
   @column()
   declare saleNegotiable: boolean
   @column()

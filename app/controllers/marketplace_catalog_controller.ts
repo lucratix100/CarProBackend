@@ -187,7 +187,10 @@ export default class MarketplaceCatalogController {
       query.where('transmission', transmission)
     }
     if (minSeats) query.where('seats', '>=', minSeats)
-    if (chauffeur) query.whereNotNull('chauffeurDailyPrice')
+    // Le chauffeur n’a de sens qu’en location : ignoré au catalogue vente.
+    if (chauffeur && !isSaleCatalog) {
+      query.whereNotNull('chauffeurDailyPrice').whereIn('offerType', ['rent', 'both'])
+    }
     if (agencyId) query.where('agencyId', Number(agencyId))
     const priceColumn = isSaleCatalog ? 'salePrice' : 'dailyPrice'
     if (minPrice !== undefined && minPrice !== null && minPrice !== '') {
