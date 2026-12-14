@@ -254,6 +254,9 @@ export default class VehicleSummaryService {
         year: vehicle.year,
         color: vehicle.color,
         mileage: vehicle.mileage,
+        transmission: vehicle.transmission,
+        seats: vehicle.seats,
+        chauffeurDailyPrice: vehicle.chauffeurDailyPrice,
         dailyPrice: options.ownerView
           ? Math.max(0, vehicle.dailyPrice - Number(vehicle.commissionPerDay))
           : vehicle.dailyPrice,
