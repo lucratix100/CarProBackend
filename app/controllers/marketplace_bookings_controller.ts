@@ -12,6 +12,7 @@ import { daysBetween, rentalFinancials } from '#services/finance_service'
 import { bookingDailyPrice } from '#services/vehicle_features_service'
 import {
   agencyContactPhone,
+  bookingWhatsappText,
   buildWhatsappUrl,
   webClientBase,
 } from '#services/agency_whatsapp_service'
@@ -141,15 +142,28 @@ export default class MarketplaceBookingsController {
 
     // Lien WhatsApp vers l'agence, pré-rempli avec le détail de la demande.
     const agencyPhone = await agencyContactPhone(vehicle.agencyId)
-    const waText = [
-      `Bonjour ${vehicle.agency?.name || 'l’agence'},`,
-      `je viens d’envoyer une demande de location sur Mobiprofil (n° ${rental.id}) :`,
-      `• Véhicule : ${vehicle.label}${withChauffeur ? ' — avec chauffeur' : ''}`,
-      `• Du ${payload.startDate} au ${payload.endDate}${timeHint} — ${days} jour${days > 1 ? 's' : ''}`,
-      `• Nom : ${account.client.fullName}`,
-      `• Téléphone : ${account.client.phone}`,
-      `${webClientBase()}/vehicles/${vehicle.id}`,
-    ].join('\n')
+    const client = account.client
+    const waText = bookingWhatsappText({
+      agencyName: vehicle.agency?.name ?? null,
+      rentalId: rental.id,
+      vehicleLabel: vehicle.label,
+      plate: vehicle.plate,
+      startDate: payload.startDate,
+      endDate: payload.endDate,
+      pickupTime: payload.pickupTime,
+      returnTime: payload.returnTime,
+      days,
+      dailyPrice,
+      chauffeurDailyPrice: withChauffeur ? Number(vehicle.chauffeurDailyPrice ?? 0) : null,
+      clientName: client.fullName,
+      phone: client.phone,
+      email: client.email ?? account.email,
+      licenseNumber: client.licenseNumber,
+      licenseExpiresAt: client.licenseExpiresAt?.toISODate() ?? null,
+      idCardNumber: client.idCardNumber,
+      notes: payload.notes,
+      link: `${webClientBase()}/vehicles/${vehicle.id}`,
+    })
 
     return response.created({
       id: rental.id,

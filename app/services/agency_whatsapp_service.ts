@@ -57,3 +57,64 @@ export async function agencyContactPhone(agencyId: number) {
     .first()
   return isPhoneComplete(admin?.phone) ? admin!.phone!.trim() : null
 }
+
+const fcfa = (amount: number) =>
+  `${String(Math.round(amount)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} FCFA`
+
+/** 2026-12-20 → 20/12/2026 */
+const frDate = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/')
+
+const at = (date: string, time?: string | null) =>
+  time ? `${frDate(date)} à ${time}` : frDate(date)
+
+/** Message pré-rempli envoyé par le client à l’agence après sa demande de location. */
+export function bookingWhatsappText(input: {
+  agencyName: string | null
+  rentalId: number
+  vehicleLabel: string
+  plate: string | null
+  startDate: string
+  endDate: string
+  pickupTime?: string | null
+  returnTime?: string | null
+  days: number
+  /** Prix/jour facturé, supplément chauffeur compris. */
+  dailyPrice: number
+  /** Supplément chauffeur/jour, null si sans chauffeur. */
+  chauffeurDailyPrice: number | null
+  clientName: string
+  phone: string
+  email?: string | null
+  licenseNumber?: string | null
+  licenseExpiresAt?: string | null
+  idCardNumber?: string | null
+  notes?: string | null
+  link: string
+}) {
+  const lines: (string | null)[] = [
+    `Bonjour ${input.agencyName || 'l’agence'},`,
+    `je viens d’envoyer une demande de location sur Mobiprofil (n° ${input.rentalId}).`,
+    '',
+    '*Location*',
+    `• Véhicule : ${input.vehicleLabel}${input.plate ? ` (${input.plate})` : ''}`,
+    `• Du ${at(input.startDate, input.pickupTime)} au ${at(input.endDate, input.returnTime)} (${input.days} jour${input.days > 1 ? 's' : ''})`,
+    input.chauffeurDailyPrice
+      ? `• Chauffeur : oui (+${fcfa(input.chauffeurDailyPrice)}/jour)`
+      : '• Chauffeur : non',
+    `• Prix : ${fcfa(input.dailyPrice)}/jour`,
+    `• Total estimé : ${fcfa(input.dailyPrice * input.days)}`,
+    '',
+    '*Client*',
+    `• Nom : ${input.clientName}`,
+    `• Téléphone : ${input.phone}`,
+    input.email ? `• E-mail : ${input.email}` : null,
+    input.licenseNumber
+      ? `• Permis : ${input.licenseNumber}${input.licenseExpiresAt ? ` (valable jusqu’au ${frDate(input.licenseExpiresAt)})` : ''}`
+      : null,
+    input.idCardNumber ? `• Pièce d’identité : ${input.idCardNumber}` : null,
+    input.notes?.trim() ? `• Message : ${input.notes.trim()}` : null,
+    '',
+    input.link,
+  ]
+  return lines.filter((line) => line !== null).join('\n')
+}
