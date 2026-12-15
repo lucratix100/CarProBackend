@@ -439,6 +439,10 @@ export default class MarketplaceCatalogController {
     if (lower.endsWith('.png')) response.header('Content-Type', 'image/png')
     else if (lower.endsWith('.webp')) response.header('Content-Type', 'image/webp')
     else response.header('Content-Type', 'image/jpeg')
+    // Une photo ne change jamais sous le même identifiant : le navigateur et
+    // l’optimiseur d’images du site peuvent la garder un jour, puis une semaine
+    // en se revalidant en arrière-plan.
+    response.header('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
 
     return response.stream(createReadStream(absolutePath))
   }

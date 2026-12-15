@@ -1,6 +1,8 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { Exception } from '@adonisjs/core/exceptions'
 import env from '#start/env'
+import db from '@adonisjs/lucid/services/db'
+import { DateTime } from 'luxon'
 import MarketplaceClientService from '#services/marketplace_client_service'
 import Client from '#models/client'
 import ClientAccount from '#models/client_account'
@@ -60,8 +62,28 @@ export default class MarketplaceAuthController {
     }
 
     const token = await ClientAccount.accessTokens.create(account)
+    await this.#purgeStaleTokens(account.id)
 
     return response.ok(this.#sessionPayload(account, client, token.value!.release()))
+  }
+
+  /**
+   * Un jeton est créé à chaque visite du site : on retire ceux de ce compte
+   * qui ont expiré, et les anciens jetons sans date d’expiration de plus de 30 jours.
+   */
+  async #purgeStaleTokens(accountId: number) {
+    const now = DateTime.now()
+    await db
+      .from('client_auth_access_tokens')
+      .where('tokenable_id', accountId)
+      .where((query) => {
+        query
+          .where('expires_at', '<', now.toSQL()!)
+          .orWhere((legacy) =>
+            legacy.whereNull('expires_at').where('created_at', '<', now.minus({ days: 30 }).toSQL()!)
+          )
+      })
+      .delete()
   }
 
   async me({ auth, response }: HttpContext) {

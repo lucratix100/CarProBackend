@@ -13,6 +13,8 @@ export default class ClientAccount extends compose(ClientAccountSchema, withAuth
     table: 'client_auth_access_tokens',
     type: 'client_auth_token',
     prefix: 'oat_cli_',
+    // Le site redemande un jeton à chaque visite : inutile qu’ils vivent pour toujours.
+    expiresIn: '30 days',
   })
   declare currentAccessToken?: AccessToken
 
