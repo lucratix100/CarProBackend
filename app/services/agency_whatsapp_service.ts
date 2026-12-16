@@ -93,7 +93,7 @@ export function bookingWhatsappText(input: {
 }) {
   const lines: (string | null)[] = [
     `Bonjour ${input.agencyName || 'l’agence'},`,
-    `je viens d’envoyer une demande de location sur Mobiprofil (n° ${input.rentalId}).`,
+    `je viens d’envoyer une demande de location sur mobiprofil (n° ${input.rentalId}).`,
     '',
     '*Location*',
     `• Véhicule : ${input.vehicleLabel}${input.plate ? ` (${input.plate})` : ''}`,

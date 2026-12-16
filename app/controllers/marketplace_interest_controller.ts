@@ -227,7 +227,7 @@ export default class MarketplaceInterestController {
     const vehicleUrl = `${webClientBase()}/vehicles/${vehicle.id}`
     const waText = [
       `Bonjour ${vehicle.agency?.name || 'l’agence'},`,
-      `je suis intéressé(e) par ${vehicle.label} sur Mobiprofil.`,
+      `je suis intéressé(e) par ${vehicle.label} sur mobiprofil.`,
       `Mon numéro : ${clientPhone}`,
       vehicleUrl,
     ].join('\n')
