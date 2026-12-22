@@ -100,3 +100,39 @@ export async function assertAgencySlugAvailable(slug: string, exceptAgencyId?: n
     })
   }
 }
+
+type AccessDenial = { message: string; code: string }
+
+/**
+ * Vérifie, à chaque requête authentifiée, que le compte et son agence sont
+ * toujours autorisés (et pas seulement au moment de la connexion).
+ * `agency` : l’agence du compte, ou null s’il n’en a pas.
+ */
+export function agencyAccessDenial(
+  user: { role: string; canLogin: boolean },
+  agency: { isActive: boolean; staffModuleEnabled: boolean; staffPaused: boolean } | null
+): AccessDenial | null {
+  if (!user.canLogin) {
+    return { message: 'Compte désactivé ou non autorisé.', code: 'E_ACCOUNT_INACTIVE' }
+  }
+  if (user.role === 'super_admin' || !agency) return null
+
+  if (!agency.isActive) {
+    return { message: 'Cette agence est désactivée.', code: 'E_AGENCY_INACTIVE' }
+  }
+  if (user.role === 'staff') {
+    if (!agency.staffModuleEnabled) {
+      return {
+        message: 'L’accès collaborateurs n’est pas autorisé pour cette agence.',
+        code: 'E_STAFF_MODULE_DISABLED',
+      }
+    }
+    if (agency.staffPaused) {
+      return {
+        message: 'L’accès des collaborateurs est en pause. Contactez le gérant de votre agence.',
+        code: 'E_STAFF_PAUSED',
+      }
+    }
+  }
+  return null
+}

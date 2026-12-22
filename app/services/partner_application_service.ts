@@ -30,6 +30,23 @@ export type CreatePartnerApplicationInput = {
   clientAccountId?: number | null
 }
 
+/**
+ * Un gérant d’agence ne traite que les candidatures propriétaires adressées
+ * à sa propre agence ; le super admin les traite toutes.
+ */
+export function canReviewOwnerApplication(
+  reviewer: { role: string; agencyId: number | null },
+  application: { type: string; requestedAgencyId: number | null }
+) {
+  if (reviewer.role === 'super_admin') return true
+  return (
+    reviewer.role === 'admin' &&
+    application.type === 'owner' &&
+    reviewer.agencyId !== null &&
+    application.requestedAgencyId === reviewer.agencyId
+  )
+}
+
 export default class PartnerApplicationService {
   #adminInvites = new AdminInvitationService()
   #ownerInvites = new OwnerInvitationService()
@@ -231,6 +248,12 @@ export default class PartnerApplicationService {
       })
     }
     this.#assertPending(application)
+    if (!canReviewOwnerApplication(reviewer, application)) {
+      throw new Exception('Vous ne pouvez valider que les candidatures de votre agence.', {
+        status: 403,
+        code: 'E_PARTNER_FORBIDDEN',
+      })
+    }
 
     const agencyId = options?.agencyId ?? application.requestedAgencyId
     if (!agencyId) {
@@ -302,7 +325,7 @@ export default class PartnerApplicationService {
     this.#assertPending(application)
 
     if (reviewer.role === 'admin') {
-      if (application.type !== 'owner' || application.requestedAgencyId !== reviewer.agencyId) {
+      if (!canReviewOwnerApplication(reviewer, application)) {
         throw new Exception('Vous ne pouvez refuser que les candidatures de votre agence.', {
           status: 403,
           code: 'E_PARTNER_FORBIDDEN',

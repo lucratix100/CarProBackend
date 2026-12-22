@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { Exception } from '@adonisjs/core/exceptions'
 import PermissionService from '#services/permission_service'
+import AuditService, { diffValues } from '#services/audit_service'
 import { createStaffRoleValidator, updateStaffRoleValidator } from '#validators/staff'
 
 function serializeRole(role: Awaited<ReturnType<PermissionService['findRoleForAgency']>>) {
@@ -20,6 +21,7 @@ function serializeRole(role: Awaited<ReturnType<PermissionService['findRoleForAg
  */
 export default class StaffRolesController {
   #permissions = new PermissionService()
+  #audit = new AuditService()
 
   async catalog({ serialize }: HttpContext) {
     const catalog = await this.#permissions.listCatalog()
@@ -39,7 +41,7 @@ export default class StaffRolesController {
     })
   }
 
-  async store({ request, response, serialize, agencyId }: HttpContext) {
+  async store({ request, response, serialize, agencyId, auth }: HttpContext) {
     const payload = await request.validateUsing(createStaffRoleValidator)
     const slug =
       payload.slug ??
@@ -58,6 +60,17 @@ export default class StaffRolesController {
         description: payload.description,
         permissionCodes: payload.permissionCodes,
       })
+      await this.#audit.log({
+        actor: auth.use('api').getUserOrFail(),
+        agencyId: agencyId!,
+        action: 'staff.role_create',
+        module: 'staff',
+        entityType: 'staff_role',
+        entityId: role.id,
+        newValues: { name: role.name, permissions: serializeRole(role).permissionCodes },
+        summary: `Rôle créé : ${role.name}`,
+        ip: request.ip(),
+      })
       return response.created(await serialize({ data: serializeRole(role) }))
     } catch (error) {
       throw new Exception((error as Error).message, {
@@ -67,7 +80,7 @@ export default class StaffRolesController {
     }
   }
 
-  async update({ params, request, serialize, agencyId }: HttpContext) {
+  async update({ params, request, serialize, agencyId, auth }: HttpContext) {
     const role = await this.#permissions.findRoleForAgency(Number(params.id), agencyId!)
     if (role.agencyId !== agencyId) {
       throw new Exception('Les rôles système ne peuvent pas être modifiés.', {
@@ -76,7 +89,26 @@ export default class StaffRolesController {
       })
     }
     const payload = await request.validateUsing(updateStaffRoleValidator)
+    const before = serializeRole(role)
     const updated = await this.#permissions.updateAgencyRole(role, payload)
+    const after = serializeRole(updated)
+    const changes = diffValues(
+      { name: before.name, permissions: [...before.permissionCodes].sort() },
+      { name: after.name, permissions: [...after.permissionCodes].sort() }
+    )
+    if (changes) {
+      await this.#audit.log({
+        actor: auth.use('api').getUserOrFail(),
+        agencyId: agencyId!,
+        action: 'staff.role_update',
+        module: 'staff',
+        entityType: 'staff_role',
+        entityId: updated.id,
+        ...changes,
+        summary: `Rôle modifié : ${updated.name}`,
+        ip: request.ip(),
+      })
+    }
     return serialize({ data: serializeRole(updated) })
   }
 }

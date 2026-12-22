@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 import { Exception } from '@adonisjs/core/exceptions'
+import Agency from '#models/agency'
 
 /**
  * Restricts a route to authenticated active owners with an owner profile.
@@ -22,6 +23,17 @@ export default class OwnerMiddleware {
         status: 403,
         code: 'E_OWNER_INACTIVE',
       })
+    }
+
+    // Propriétaire rattaché via sa fiche (sans agence sur le compte) : l’agence doit rester active
+    if (!user.agencyId && user.owner.agencyId) {
+      const agency = await Agency.find(user.owner.agencyId)
+      if (!agency?.isActive) {
+        throw new Exception('Cette agence est désactivée.', {
+          status: 403,
+          code: 'E_AGENCY_INACTIVE',
+        })
+      }
     }
 
     return next()

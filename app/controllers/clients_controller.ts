@@ -158,6 +158,25 @@ export default class ClientsController {
   #audit = new AuditService()
   #validation = new ValidationService()
 
+  /** Qui a consulté une pièce d’identité ou un permis, et quand. */
+  async #logIdentityView(
+    client: Client,
+    document: string,
+    ctx: Pick<HttpContext, 'auth' | 'request' | 'agencyId'>
+  ) {
+    await this.#audit.log({
+      actor: ctx.auth.use('api').getUserOrFail(),
+      agencyId: ctx.agencyId!,
+      action: 'client.identity_view',
+      module: 'clients',
+      entityType: 'client',
+      entityId: client.id,
+      clientId: client.id,
+      summary: `Consultation ${document} de ${client.fullName}`,
+      ip: ctx.request.ip(),
+    })
+  }
+
   async #findScoped(id: number | string, agencyId: number) {
     return Client.query().where('id', id).where('agencyId', agencyId).firstOrFail()
   }
@@ -470,12 +489,13 @@ export default class ClientsController {
     return response.ok(await this.#withActors(client, serialized))
   }
 
-  async licenseFile({ params, response, agencyId }: HttpContext) {
+  async licenseFile({ params, request, response, agencyId, auth }: HttpContext) {
     const client = await this.#findScoped(params.id, agencyId!)
     const side = String(params.side)
     if (side !== 'recto' && side !== 'verso') {
       throw new Exception('Côté invalide.', { status: 404, code: 'E_LICENSE_SIDE' })
     }
+    await this.#logIdentityView(client, `permis (${side})`, { auth, request, agencyId })
 
     const relativePath = side === 'recto' ? client.licenseRectoPath : client.licenseVersoPath
     if (!relativePath) {
@@ -542,11 +562,12 @@ export default class ClientsController {
     return response.ok(await this.#withActors(client, serialized))
   }
 
-  async idCardFile({ params, response, agencyId }: HttpContext) {
+  async idCardFile({ params, request, response, agencyId, auth }: HttpContext) {
     const client = await this.#findScoped(params.id, agencyId!)
     if (!client.idCardPath) {
       throw new Exception('Pièce d’identité introuvable.', { status: 404, code: 'E_ID_CARD_MISSING' })
     }
+    await this.#logIdentityView(client, 'pièce d’identité', { auth, request, agencyId })
 
     const absolutePath = this.#uploads.absolutePath(client.idCardPath)
     try {

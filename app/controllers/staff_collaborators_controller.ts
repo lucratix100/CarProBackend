@@ -10,7 +10,7 @@ import {
   updateStaffValidator,
 } from '#validators/staff'
 import UserTransformer from '#transformers/user_transformer'
-import AuditService from '#services/audit_service'
+import AuditService, { diffValues } from '#services/audit_service'
 import { isPaginatedRequest, paginationMeta, readPage } from '#services/pagination'
 
 /**
@@ -122,9 +122,13 @@ export default class StaffCollaboratorsController {
     return this.#serializeStaff(user, serialize)
   }
 
-  async update({ params, request, serialize, agencyId }: HttpContext) {
+  async update({ params, request, serialize, agencyId, auth }: HttpContext) {
     const user = await this.#findStaff(params.id, agencyId!)
     const payload = await request.validateUsing(updateStaffValidator)
+    const accessBefore = {
+      staffRoleId: user.staffRoleId,
+      permissions: [...(await this.#permissions.resolvePermissionCodes(user))].sort(),
+    }
 
     if (payload.firstName || payload.lastName) {
       const parts = (user.fullName ?? '').split(/\s+/)
@@ -146,6 +150,25 @@ export default class StaffCollaboratorsController {
 
     if (payload.permissionCodes) {
       await this.#permissions.setUserPermissionOverrides(user, payload.permissionCodes)
+    }
+
+    const accessAfter = {
+      staffRoleId: user.staffRoleId,
+      permissions: [...(await this.#permissions.resolvePermissionCodes(user))].sort(),
+    }
+    const accessDiff = diffValues(accessBefore, accessAfter)
+    if (accessDiff) {
+      await this.#audit.log({
+        actor: auth.use('api').getUserOrFail(),
+        agencyId: agencyId!,
+        action: 'staff.access_update',
+        module: 'staff',
+        entityType: 'user',
+        entityId: user.id,
+        ...accessDiff,
+        summary: `Droits modifiés pour ${user.fullName ?? user.email}`,
+        ip: request.ip(),
+      })
     }
 
     await user.load('staffRole', (q) => q.preload('permissions'))

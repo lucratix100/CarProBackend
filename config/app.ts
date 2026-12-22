@@ -1,6 +1,7 @@
 import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/core/http'
+import { isTrustedProxy } from '#services/rate_limiter'
 
 /**
  * The app URL can be used in various places where you want to create absolute
@@ -18,6 +19,12 @@ export const http = defineConfig({
    * Useful to correlate logs and debug a request flow.
    */
   generateRequestId: true,
+
+  /**
+   * Derrière le proxy de Dokploy : lire la vraie IP du visiteur dans
+   * X-Forwarded-For, seulement si la requête vient du réseau interne.
+   */
+  trustProxy: (address: string) => isTrustedProxy(address),
 
   /**
    * Allow HTTP method spoofing via the "_method" form/query parameter.

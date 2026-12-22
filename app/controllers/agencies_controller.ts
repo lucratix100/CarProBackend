@@ -27,6 +27,7 @@ import AgencySignatureUploadService, {
   agencySignatureStatus,
 } from '#services/agency_signature_upload_service'
 import AgencyPlanService from '#services/agency_plan_service'
+import AuditService, { diffValues, pickAuditFields } from '#services/audit_service'
 import {
   createAgencyValidator,
   deleteAgencyValidator,
@@ -53,10 +54,27 @@ async function countTotal(query: { count: Function }) {
   return Number(rows[0]?.$extras?.total ?? 0)
 }
 
+/** Réglages d’agence modifiables par le super admin, tracés au journal. */
+const AGENCY_AUDIT_FIELDS = [
+  'name',
+  'isActive',
+  'isVerified',
+  'publishOnMarketplace',
+  'vehicleLimit',
+  'staffLimit',
+  'staffModuleEnabled',
+  'staffPaused',
+  'canUseCustomLogo',
+  'canUseCustomSignature',
+  'acceptOwnerApplications',
+  'cityId',
+]
+
 export default class AgenciesController {
   #logos = new AgencyLogoUploadService()
   #signatures = new AgencySignatureUploadService()
   #plan = new AgencyPlanService()
+  #audit = new AuditService()
 
   #brandingPayload(agency: Agency, settings: Setting) {
     return {
@@ -341,15 +359,17 @@ export default class AgenciesController {
     return response.ok({ message: 'Agence supprimée définitivement.' })
   }
 
-  async update({ params, request, serialize }: HttpContext) {
+  async update({ params, request, serialize, auth }: HttpContext) {
     const agency = await Agency.findOrFail(params.id)
     const payload = await request.validateUsing(updateAgencyValidator)
+    const before = pickAuditFields(agency.$attributes, AGENCY_AUDIT_FIELDS)
 
     let nameKey = agency.nameKey
     if (payload.name !== undefined && payload.name !== agency.name) {
       nameKey = await assertAgencyNameAvailable(payload.name, { exceptAgencyId: agency.id })
     }
 
+    const deactivated = payload.isActive === false && agency.isActive
     const pauseChanged =
       payload.staffPaused !== undefined && payload.staffPaused !== agency.staffPaused
     const nextPaused = payload.staffPaused === undefined ? agency.staffPaused : payload.staffPaused
@@ -413,6 +433,24 @@ export default class AgenciesController {
       if (agency.staffPaused || !agency.staffModuleEnabled) {
         await this.#plan.revokeStaffSessions(agency.id)
       }
+    }
+    if (deactivated) {
+      await this.#plan.revokeAgencySessions(agency.id)
+    }
+
+    const changes = diffValues(before, pickAuditFields(agency.$attributes, AGENCY_AUDIT_FIELDS))
+    if (changes) {
+      await this.#audit.log({
+        actor: auth.use('api').getUserOrFail(),
+        agencyId: agency.id,
+        action: deactivated ? 'agency.deactivate' : 'agency.update',
+        module: 'agencies',
+        entityType: 'agency',
+        entityId: agency.id,
+        ...changes,
+        summary: `${deactivated ? 'Agence désactivée' : 'Agence modifiée'} : ${agency.name}`,
+        ip: request.ip(),
+      })
     }
 
     return serialize(AgencyTransformer.transform(agency))

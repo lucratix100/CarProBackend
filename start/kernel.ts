@@ -52,4 +52,5 @@ export const middleware = router.named({
   superAdmin: () => import('#middleware/super_admin_middleware'),
   owner: () => import('#middleware/owner_middleware'),
   marketplaceAuth: () => import('#middleware/marketplace_auth_middleware'),
+  throttle: () => import('#middleware/throttle_middleware'),
 })

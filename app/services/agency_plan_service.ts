@@ -97,4 +97,12 @@ export default class AgencyPlanService {
     if (ids.length === 0) return
     await db.from('auth_access_tokens').whereIn('tokenable_id', ids).delete()
   }
+
+  /** Agence désactivée : toutes les sessions de ses comptes (gérant, collaborateurs, propriétaires). */
+  async revokeAgencySessions(agencyId: number) {
+    const users = await User.query().where('agencyId', agencyId).select('id')
+    const ids = users.map((user) => user.id)
+    if (ids.length === 0) return
+    await db.from('auth_access_tokens').whereIn('tokenable_id', ids).delete()
+  }
 }

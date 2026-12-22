@@ -3,10 +3,14 @@ import type { NextFn } from '@adonisjs/core/types/http'
 import type { Authenticators } from '@adonisjs/auth/types'
 import { Exception } from '@adonisjs/core/exceptions'
 import Agency from '#models/agency'
+import { agencyAccessDenial } from '#services/agency_context'
 
 /**
  * Auth middleware is used authenticate HTTP requests and deny
  * access to unauthenticated users.
+ *
+ * Revérifie à chaque requête que le compte est actif et que son agence
+ * n’a pas été désactivée : une session ouverte avant le blocage ne sert plus.
  */
 export default class AuthMiddleware {
   async handle(
@@ -18,19 +22,12 @@ export default class AuthMiddleware {
   ) {
     await ctx.auth.authenticateUsing(options.guards ?? ['api'])
     const user = ctx.auth.use('api').user
-    if (user?.role === 'staff' && user.agencyId) {
-      const agency = await Agency.find(user.agencyId)
-      if (!agency?.staffModuleEnabled) {
-        throw new Exception(
-          'L’accès collaborateurs n’est pas autorisé pour cette agence.',
-          { status: 403, code: 'E_STAFF_MODULE_DISABLED' }
-        )
-      }
-      if (agency.staffPaused) {
-        throw new Exception(
-          'L’accès des collaborateurs est en pause. Contactez le gérant de votre agence.',
-          { status: 403, code: 'E_STAFF_PAUSED' }
-        )
+    if (user) {
+      const agency =
+        user.role !== 'super_admin' && user.agencyId ? await Agency.find(user.agencyId) : null
+      const denial = agencyAccessDenial(user, agency)
+      if (denial) {
+        throw new Exception(denial.message, { status: 403, code: denial.code })
       }
     }
     return next()

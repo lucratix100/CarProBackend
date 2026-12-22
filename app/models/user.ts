@@ -12,8 +12,13 @@ import StaffRole from '#models/staff_role'
 export type UserRole = 'super_admin' | 'admin' | 'owner' | 'staff'
 export type UserStatus = 'invited' | 'active' | 'suspended' | 'blocked' | 'revoked'
 
+/** Durée de vie d’une session back-office : au-delà, il faut se reconnecter. */
+export const BACK_OFFICE_TOKEN_TTL = '30 days'
+
 export default class User extends compose(UserSchema, withAuthFinder(hash)) {
-  static accessTokens = DbAccessTokensProvider.forModel(User)
+  static accessTokens = DbAccessTokensProvider.forModel(User, {
+    expiresIn: BACK_OFFICE_TOKEN_TTL,
+  })
   declare currentAccessToken?: AccessToken
 
   @belongsTo(() => Agency)

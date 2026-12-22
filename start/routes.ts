@@ -22,10 +22,18 @@ router
      */
     router
       .group(() => {
-        router.post('login', [controllers.AccessTokens, 'store'])
-        router.post('forgot-password', [controllers.PasswordResets, 'store'])
-        router.get('reset-password/:token', [controllers.PasswordResets, 'show'])
-        router.post('reset-password/:token', [controllers.PasswordResets, 'update'])
+        router
+          .post('login', [controllers.AccessTokens, 'store'])
+          .use(middleware.throttle({ rule: 'loginIp' }))
+        router
+          .post('forgot-password', [controllers.PasswordResets, 'store'])
+          .use(middleware.throttle({ rule: 'passwordReset' }))
+        router
+          .get('reset-password/:token', [controllers.PasswordResets, 'show'])
+          .use(middleware.throttle({ rule: 'passwordReset' }))
+        router
+          .post('reset-password/:token', [controllers.PasswordResets, 'update'])
+          .use(middleware.throttle({ rule: 'passwordReset' }))
       })
       .prefix('auth')
       .as('auth')
@@ -335,7 +343,10 @@ router
           .use(middleware.permission({ permission: 'clients.create' }))
         router
           .post('/scan-identity', [controllers.Clients, 'scanIdentity'])
-          .use(middleware.permission({ permission: 'clients.manage_identity' }))
+          .use([
+            middleware.permission({ permission: 'clients.manage_identity' }),
+            middleware.throttle({ rule: 'identityScan', by: 'user' }),
+          ])
         router
           .get('/lookup', [controllers.Clients, 'lookup'])
           .use(middleware.permission({ permission: 'clients.view' }))

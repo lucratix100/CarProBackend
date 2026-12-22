@@ -5,6 +5,8 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { Exception } from '@adonisjs/core/exceptions'
 import UserTransformer from '#transformers/user_transformer'
 import AuditService from '#services/audit_service'
+import { RATE_RULES, rateLimiter } from '#services/rate_limiter'
+import { tooManyMessage } from '#middleware/throttle_middleware'
 
 export default class AccessTokensController {
   #audit = new AuditService()
@@ -12,10 +14,22 @@ export default class AccessTokensController {
   async store({ request, serialize }: HttpContext) {
     const { email, password } = await request.validateUsing(loginValidator)
 
+    // Essais par couple IP + email : seuls les échecs comptent, une réussite remet à zéro.
+    const attemptsKey = `login:${request.ip()}:${email.toLowerCase()}`
+    const peek = rateLimiter.peek(attemptsKey, RATE_RULES.login)
+    if (!peek.allowed) {
+      throw new Exception(tooManyMessage(peek.retryAfterSeconds), {
+        status: 429,
+        code: 'E_TOO_MANY_REQUESTS',
+      })
+    }
+
     let user: User
     try {
       user = await User.verifyCredentials(email.toLowerCase(), password)
+      rateLimiter.reset(attemptsKey)
     } catch {
+      rateLimiter.hit(attemptsKey, RATE_RULES.login)
       await this.#audit.log({
         action: 'auth.login_failed',
         module: 'auth',
