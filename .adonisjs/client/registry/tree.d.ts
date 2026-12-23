@@ -108,6 +108,7 @@ export interface ApiDefinition {
     platformAnalytics: {
       overview: typeof routes['platform_analytics.platform_analytics.overview']
       summary: typeof routes['platform_analytics.platform_analytics.summary']
+      stats: typeof routes['platform_analytics.platform_analytics.stats']
     }
   }
   owners: {

@@ -7,6 +7,7 @@ import {
   isGaDataApiConfigured,
 } from '#services/ga_analytics_service'
 import { loadPlatformSummary } from '#services/platform_summary_service'
+import { loadPlatformStats } from '#services/platform_stats_service'
 
 function countOf(rows: { total?: string | number }[] | Record<string, unknown>[]) {
   const row = rows[0] as { total?: string | number } | undefined
@@ -21,6 +22,11 @@ export default class PlatformAnalyticsController {
   /** Compteurs légers : vue d’ensemble et badges du menu super admin. */
   async summary({ response }: HttpContext) {
     return response.ok(await loadPlatformSummary())
+  }
+
+  /** Statistiques détaillées : vue d’ensemble super admin. */
+  async stats({ response }: HttpContext) {
+    return response.ok(await loadPlatformStats())
   }
 
   async overview({ response }: HttpContext) {
