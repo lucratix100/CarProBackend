@@ -8,6 +8,7 @@ import Agency from '#models/agency'
 import VehiclePhoto from '#models/vehicle_photo'
 import MarketplaceReport from '#models/marketplace_report'
 import Setting from '#models/setting'
+import { depositRule } from '#services/deposit_service'
 import AdminNotificationService from '#services/admin_notification_service'
 import MarketplacePublicationModerationService from '#services/marketplace_publication_moderation_service'
 import VehiclePhotoUploadService, {
@@ -123,6 +124,7 @@ export default class MarketplacePublicationsController {
     return {
       ...base,
       depositAmount: settings?.depositAmount != null ? Number(settings.depositAmount) : null,
+      deposit: depositRule(vehicle, settings),
       rentalConditions: settings?.rentalConditions ?? null,
       mileage: vehicle.mileage,
       insuranceCompany: vehicle.insuranceCompany,
@@ -184,7 +186,9 @@ export default class MarketplacePublicationsController {
       })
     }
 
-    const photosCount = await VehiclePhoto.query().where('vehicleId', vehicle.id).count('* as total')
+    const photosCount = await VehiclePhoto.query()
+      .where('vehicleId', vehicle.id)
+      .count('* as total')
     if (Number(photosCount[0]?.$extras?.total ?? 0) < VEHICLE_PHOTOS_MIN) {
       throw new Exception(`Au moins ${VEHICLE_PHOTOS_MIN} photos sont requises.`, {
         status: 422,
@@ -298,8 +302,7 @@ export default class MarketplacePublicationsController {
     }
 
     const ext = photo.path.split('.').pop()?.toLowerCase()
-    const contentType =
-      ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
+    const contentType = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
 
     response.header('Content-Type', contentType)
     response.header(
@@ -312,10 +315,7 @@ export default class MarketplacePublicationsController {
   async approve({ params, request, auth, response }: HttpContext) {
     const reviewer = auth.use('api').getUserOrFail()
     const payload = await request.validateUsing(approveMarketplacePublicationValidator)
-    const vehicle = await Vehicle.query()
-      .where('id', params.id)
-      .preload('agency')
-      .firstOrFail()
+    const vehicle = await Vehicle.query().where('id', params.id).preload('agency').firstOrFail()
 
     await this.#approveOne(vehicle, reviewer.id, payload.coverPhotoId)
     await vehicle.load('agency', (aq) => aq.preload('city'))
@@ -330,7 +330,9 @@ export default class MarketplacePublicationsController {
     const payload = await request.validateUsing(setCoverMarketplacePublicationValidator)
     const vehicle = await Vehicle.query().where('id', params.id).firstOrFail()
 
-    const photosCount = await VehiclePhoto.query().where('vehicleId', vehicle.id).count('* as total')
+    const photosCount = await VehiclePhoto.query()
+      .where('vehicleId', vehicle.id)
+      .count('* as total')
     if (Number(photosCount[0]?.$extras?.total ?? 0) === 0) {
       throw new Exception('Aucune photo disponible pour ce véhicule.', {
         status: 422,
@@ -517,7 +519,9 @@ export default class MarketplacePublicationsController {
     }
 
     const paginated = await query.paginate(page, perPage)
-    const rows = await Promise.all(paginated.all().map((vehicle) => this.#serializeVehicle(vehicle)))
+    const rows = await Promise.all(
+      paginated.all().map((vehicle) => this.#serializeVehicle(vehicle))
+    )
 
     return response.ok({
       data: rows,

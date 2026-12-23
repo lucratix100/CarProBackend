@@ -40,8 +40,7 @@ export default class SettingsController {
     settings.merge({
       companyName: payload.companyName ?? settings.companyName,
       commissionPerDay: payload.commissionPerDay ?? settings.commissionPerDay,
-      tvaRate:
-        payload.tvaRate === undefined ? settings.tvaRate : String(payload.tvaRate),
+      tvaRate: payload.tvaRate === undefined ? settings.tvaRate : String(payload.tvaRate),
       rentalConditions:
         payload.rentalConditions === undefined
           ? settings.rentalConditions
@@ -52,6 +51,19 @@ export default class SettingsController {
           : payload.depositAmount === null
             ? null
             : String(payload.depositAmount),
+      depositMode: payload.depositMode ?? settings.depositMode,
+      depositPercent:
+        payload.depositPercent === undefined
+          ? settings.depositPercent
+          : payload.depositPercent === null
+            ? null
+            : String(payload.depositPercent),
+      depositMinimum:
+        payload.depositMinimum === undefined
+          ? settings.depositMinimum
+          : payload.depositMinimum === null
+            ? null
+            : String(payload.depositMinimum),
       whatsappPhone: whatsappPhone === undefined ? settings.whatsappPhone : whatsappPhone,
       documentHeaderColor: payload.documentHeaderColor
         ? payload.documentHeaderColor.toLowerCase()
@@ -147,13 +159,10 @@ export default class SettingsController {
 
     const file = this.#signatures.validateFile(request.file('signature'))
     if (!file) {
-      throw new Exception(
-        'Ajoutez une signature (PNG transparent recommandé, max 400 Ko).',
-        {
-          status: 422,
-          code: 'E_AGENCY_SIGNATURE_REQUIRED',
-        }
-      )
+      throw new Exception('Ajoutez une signature (PNG transparent recommandé, max 400 Ko).', {
+        status: 422,
+        code: 'E_AGENCY_SIGNATURE_REQUIRED',
+      })
     }
 
     const settings = await this.#loadSettings(agencyId!)
