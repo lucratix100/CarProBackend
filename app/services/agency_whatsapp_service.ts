@@ -118,3 +118,66 @@ export function bookingWhatsappText(input: {
   ]
   return lines.filter((line) => line !== null).join('\n')
 }
+
+export type ClientWhatsappKind = 'confirmed' | 'cancelled' | 'review'
+
+/**
+ * Message pré-rempli de l’agence vers le client d’une demande marketplace, selon où en est la
+ * location : confirmation, annulation par l’agence, ou demande d’avis une fois terminée.
+ * null quand il n’y a rien à dire ou pas de numéro utilisable.
+ */
+export function clientWhatsappMessage(input: {
+  source: string
+  status: string
+  cancelledBy?: string | null
+  cancelReason?: string | null
+  reviewed: boolean
+  clientName: string | null
+  clientPhone: string | null
+  agencyName: string | null
+  vehicleLabel: string
+  startDate: string
+  endDate: string
+  reviewUrl: string
+  catalogUrl: string
+}): { kind: ClientWhatsappKind; text: string; url: string } | null {
+  if (input.source !== 'marketplace' || !isPhoneComplete(input.clientPhone)) return null
+
+  const firstName = input.clientName?.trim().split(/\s+/)[0]
+  const hello = `Bonjour${firstName ? ` ${firstName}` : ''},`
+  const from = input.agencyName ? `c’est ${input.agencyName}, via mobiprofil.` : 'c’est votre agence, via mobiprofil.'
+  const period = `du ${frDate(input.startDate)} au ${frDate(input.endDate)}`
+
+  let kind: ClientWhatsappKind
+  let lines: string[]
+  if (input.status === 'Réservée' || input.status === 'En cours') {
+    kind = 'confirmed'
+    lines = [
+      `${hello} ${from}`,
+      `Votre réservation de ${input.vehicleLabel} ${period} est confirmée.`,
+      'Le jour du départ, venez avec votre permis de conduire et votre pièce d’identité.',
+      'Une question ? Répondez simplement à ce message.',
+    ]
+  } else if (input.status === 'Annulée' && input.cancelledBy === 'agency') {
+    kind = 'cancelled'
+    lines = [
+      `${hello} ${from}`,
+      `Nous ne pouvons pas assurer votre location de ${input.vehicleLabel} ${period}.`,
+      input.cancelReason?.trim() ? `Motif : ${input.cancelReason.trim()}` : '',
+      `D’autres voitures sont disponibles sur mobiprofil : ${input.catalogUrl}`,
+    ]
+  } else if (input.status === 'Terminée' && !input.reviewed) {
+    kind = 'review'
+    lines = [
+      `${hello} ${from}`,
+      `Merci d’avoir loué ${input.vehicleLabel} chez nous.`,
+      `Votre avis compte beaucoup pour nous, il ne prend qu’une minute : ${input.reviewUrl}`,
+    ]
+  } else {
+    return null
+  }
+
+  const text = lines.filter(Boolean).join('\n')
+  const url = buildWhatsappUrl(input.clientPhone, text)
+  return url ? { kind, text, url } : null
+}

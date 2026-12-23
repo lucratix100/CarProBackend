@@ -7,6 +7,10 @@ import RentalService from '#services/rental_service'
 import RentalContractService from '#services/rental_contract_service'
 import { rentalFinancials } from '#services/finance_service'
 import RentalTransformer from '#transformers/rental_transformer'
+import Agency from '#models/agency'
+import MarketplaceReview from '#models/marketplace_review'
+import { clientWhatsappMessage, webClientBase } from '#services/agency_whatsapp_service'
+import { reviewUrl } from '#services/marketplace_review_invite_service'
 import {
   cancelRentalValidator,
   createRentalValidator,
@@ -182,7 +186,36 @@ export default class RentalsController {
       },
       extensions: this.#serializeExtensions(rental),
       extensionsCount: rental.extensions?.length ?? 0,
+      clientWhatsapp: await this.#clientWhatsapp(rental),
     }
+  }
+
+  /** Lien WhatsApp pré-rempli de l’agence vers le client (demandes marketplace uniquement). */
+  async #clientWhatsapp(rental: Rental) {
+    if (rental.source !== 'marketplace') return null
+    if (!['Réservée', 'En cours', 'Annulée', 'Terminée'].includes(rental.status)) return null
+    const [agency, review] = await Promise.all([
+      Agency.find(rental.agencyId),
+      rental.status === 'Terminée'
+        ? MarketplaceReview.query().where('rentalId', rental.id).select('id').first()
+        : Promise.resolve(null),
+    ])
+    const message = clientWhatsappMessage({
+      source: rental.source,
+      status: rental.status,
+      cancelledBy: rental.cancelledBy,
+      cancelReason: rental.cancelReason,
+      reviewed: Boolean(review),
+      clientName: rental.client?.fullName ?? null,
+      clientPhone: rental.client?.phone ?? null,
+      agencyName: agency?.name ?? null,
+      vehicleLabel: rental.vehicle?.label ?? `Véhicule #${rental.vehicleId}`,
+      startDate: rental.startDate.toISODate()!,
+      endDate: rental.endDate.toISODate()!,
+      reviewUrl: reviewUrl(rental.id),
+      catalogUrl: webClientBase(),
+    })
+    return message ? { kind: message.kind, url: message.url } : null
   }
 
   async index({ request, serialize, agencyId }: HttpContext) {
