@@ -718,7 +718,7 @@ export class RentalExtensionSchema extends BaseModel {
 }
 
 export class RentalSchema extends BaseModel {
-  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'endDate', 'id', 'notes', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
+  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'depositAmount', 'depositReceivedAt', 'depositReturnedAt', 'depositStatus', 'endDate', 'id', 'notes', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
   $columns = RentalSchema.$columns
   @column()
   declare agencyId: number
@@ -742,6 +742,14 @@ export class RentalSchema extends BaseModel {
   declare createdByUserId: number | null
   @column()
   declare dailyPrice: number
+  @column()
+  declare depositAmount: number | null
+  @column.dateTime()
+  declare depositReceivedAt: DateTime | null
+  @column.dateTime()
+  declare depositReturnedAt: DateTime | null
+  @column()
+  declare depositStatus: string | null
   @column.date()
   declare endDate: DateTime
   @column({ isPrimary: true })
@@ -1073,10 +1081,12 @@ export class VehicleSaleSchema extends BaseModel {
 }
 
 export class VehicleSchema extends BaseModel {
-  static $columns = ['agencyId', 'boostEndsAt', 'boostRejectionReason', 'boostReviewedAt', 'boostReviewedByUserId', 'boostStartsAt', 'boostStatus', 'boostSubmittedAt', 'brand', 'chauffeurDailyPrice', 'color', 'commissionPerDay', 'complianceHold', 'createdAt', 'createdByUserId', 'dailyPrice', 'depositAmount', 'fuel', 'id', 'insuranceAlertStage', 'insuranceCompany', 'insuranceExpiresAt', 'marketplaceIsRereview', 'marketplacePublicationStatus', 'marketplaceRejectionReason', 'marketplaceReviewedAt', 'marketplaceReviewedByUserId', 'marketplaceSubmittedAt', 'marqueId', 'mileage', 'model', 'modeleId', 'notes', 'offerType', 'ownerId', 'photoUrl', 'plate', 'saleNegotiable', 'salePrice', 'seats', 'status', 'technicalVisitAlertStage', 'technicalVisitAt', 'transmission', 'updatedAt', 'updatedByUserId', 'vehicleType', 'year'] as const
+  static $columns = ['agencyId', 'boostEndNotifiedAt', 'boostEndsAt', 'boostRejectionReason', 'boostReviewedAt', 'boostReviewedByUserId', 'boostStartsAt', 'boostStatus', 'boostSubmittedAt', 'brand', 'chauffeurDailyPrice', 'color', 'commissionPerDay', 'complianceHold', 'createdAt', 'createdByUserId', 'dailyPrice', 'depositAmount', 'fuel', 'id', 'insuranceAlertStage', 'insuranceCompany', 'insuranceExpiresAt', 'marketplaceIsRereview', 'marketplacePublicationStatus', 'marketplaceRejectionReason', 'marketplaceReviewedAt', 'marketplaceReviewedByUserId', 'marketplaceSubmittedAt', 'marqueId', 'mileage', 'model', 'modeleId', 'notes', 'offerType', 'ownerId', 'photoUrl', 'plate', 'saleNegotiable', 'salePrice', 'seats', 'status', 'technicalVisitAlertStage', 'technicalVisitAt', 'transmission', 'updatedAt', 'updatedByUserId', 'vehicleType', 'year'] as const
   $columns = VehicleSchema.$columns
   @column()
   declare agencyId: number
+  @column.dateTime()
+  declare boostEndNotifiedAt: DateTime | null
   @column.date()
   declare boostEndsAt: DateTime | null
   @column()

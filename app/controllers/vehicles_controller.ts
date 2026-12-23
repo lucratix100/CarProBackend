@@ -1,4 +1,9 @@
 import { createReadStream } from 'node:fs'
+import AdminNotificationService, {
+  type AdminNotifyPayload,
+} from '#services/admin_notification_service'
+import { ADMIN_NOTIFICATION_TYPES } from '#constants/admin_notification_types'
+import logger from '@adonisjs/core/services/logger'
 import { assertPlateForRent, plateSuffix } from '#services/vehicle_features_service'
 import { access } from 'node:fs/promises'
 import { DateTime } from 'luxon'
@@ -105,7 +110,23 @@ export default class VehiclesController {
       vehicle,
       action: 'rereview_requested',
     })
+    await this.#notifySuper({
+      type: ADMIN_NOTIFICATION_TYPES.MARKETPLACE_PUBLICATION_REQUEST,
+      title: 'Annonce modifiée à revalider',
+      body: `${vehicle.label} a été modifié par son agence et attend une nouvelle validation.`,
+      href: '/super/publications',
+      meta: { vehicleId: vehicle.id, agencyId: vehicle.agencyId, rereview: true },
+    })
     return true
+  }
+
+  /** Alerte super admin : ne bloque jamais l’action de l’agence. */
+  async #notifySuper(payload: AdminNotifyPayload) {
+    try {
+      await new AdminNotificationService().notifySuperAdmins(payload)
+    } catch (error) {
+      logger.warn({ err: error }, '[super] notification échouée')
+    }
   }
 
   #photoPayload(vehicle: Vehicle) {
@@ -1032,6 +1053,13 @@ export default class VehiclesController {
       vehicle,
       action: 'submitted',
     })
+    await this.#notifySuper({
+      type: ADMIN_NOTIFICATION_TYPES.MARKETPLACE_PUBLICATION_REQUEST,
+      title: 'Annonce à valider',
+      body: `${agency.name} demande la publication de ${vehicle.label}.`,
+      href: '/super/publications',
+      meta: { vehicleId: vehicle.id, agencyId: vehicle.agencyId },
+    })
 
     return response.ok({
       ...(await this.#withPhotos(vehicle, serialize)),
@@ -1106,7 +1134,21 @@ export default class VehiclesController {
     vehicle.boostReviewedAt = null
     vehicle.boostReviewedByUserId = null
     vehicle.boostRejectionReason = null
+    vehicle.boostEndNotifiedAt = null
     await vehicle.save()
+
+    const agency = await Agency.find(vehicle.agencyId)
+    const period =
+      startsAt || endsAt
+        ? ` (${startsAt?.toFormat('dd/MM') ?? 'dès validation'} → ${endsAt?.toFormat('dd/MM') ?? 'sans fin'})`
+        : ''
+    await this.#notifySuper({
+      type: ADMIN_NOTIFICATION_TYPES.MARKETPLACE_BOOST_REQUEST,
+      title: 'Boost à valider',
+      body: `${agency?.name ?? 'Une agence'} demande un boost pour ${vehicle.label}${period}.`,
+      href: '/super/boosts',
+      meta: { vehicleId: vehicle.id, agencyId: vehicle.agencyId },
+    })
 
     return response.ok({
       ...(await this.#withPhotos(vehicle, serialize)),

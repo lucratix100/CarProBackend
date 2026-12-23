@@ -398,6 +398,9 @@ router
           .post('/:id/reject', [controllers.Rentals, 'reject'])
           .use(middleware.permission({ permission: 'rentals.cancel' }))
         router
+          .post('/:id/deposit', [controllers.Rentals, 'deposit'])
+          .use(middleware.permission({ permission: 'rentals.update' }))
+        router
           .get('/:id', [controllers.Rentals, 'show'])
           .use(middleware.permission({ permission: 'rentals.view' }))
         router
@@ -561,6 +564,18 @@ router
       .prefix('admin-notifications')
       .as('admin_notifications')
       .use([middleware.auth(), middleware.admin()])
+
+    /** Super admin : mêmes notifications, rattachées à son compte. */
+    router
+      .group(() => {
+        router.get('/', [controllers.AdminNotifications, 'index'])
+        router.get('/unread-count', [controllers.AdminNotifications, 'unreadCount'])
+        router.patch('/:id/read', [controllers.AdminNotifications, 'markRead'])
+        router.post('/read-all', [controllers.AdminNotifications, 'markAllRead'])
+      })
+      .prefix('super-notifications')
+      .as('super_notifications')
+      .use([middleware.auth(), middleware.superAdmin()])
 
     /**
      * Collaborateurs, rôles, permissions — gérant d’agence uniquement

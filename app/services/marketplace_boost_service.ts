@@ -1,6 +1,9 @@
 import { DateTime } from 'luxon'
 import { Exception } from '@adonisjs/core/exceptions'
-import type Vehicle from '#models/vehicle'
+import logger from '@adonisjs/core/services/logger'
+import Vehicle from '#models/vehicle'
+import AdminNotificationService from '#services/admin_notification_service'
+import { ADMIN_NOTIFICATION_TYPES } from '#constants/admin_notification_types'
 
 export function parseBoostDate(value: string | null | undefined) {
   if (!value) return null
@@ -31,6 +34,40 @@ export function resetVehicleBoost(vehicle: Vehicle) {
   vehicle.boostReviewedAt = null
   vehicle.boostReviewedByUserId = null
   vehicle.boostRejectionReason = null
+  vehicle.boostEndNotifiedAt = null
+}
+
+/**
+ * Prévient l’agence une fois, le lendemain du dernier jour d’un boost validé,
+ * pour qu’elle puisse en demander un autre.
+ */
+export async function notifyEndedBoosts(now = DateTime.now()) {
+  const vehicles = await Vehicle.query()
+    .where('boostStatus', 'approved')
+    .whereNotNull('boostEndsAt')
+    .where('boostEndsAt', '<', now.toISODate()!)
+    .whereNull('boostEndNotifiedAt')
+  const notifications = new AdminNotificationService()
+  let sent = 0
+  for (const vehicle of vehicles) {
+    try {
+      if (vehicle.marketplacePublicationStatus === 'published') {
+        await notifications.notifyAgencyAdmins(vehicle.agencyId, {
+          type: ADMIN_NOTIFICATION_TYPES.MARKETPLACE_BOOST_ENDED,
+          title: 'Boost terminé',
+          body: `${vehicle.label} n’est plus mis en avant sur le catalogue. Vous pouvez demander un nouveau boost.`,
+          href: '/admin/vehicles',
+          meta: { vehicleId: vehicle.id },
+        })
+        sent++
+      }
+      vehicle.boostEndNotifiedAt = now
+      await vehicle.save()
+    } catch (error) {
+      logger.warn({ err: error, vehicleId: vehicle.id }, '[boost] alerte fin de boost échouée')
+    }
+  }
+  return { checked: vehicles.length, sent }
 }
 
 export function boostDatePayload(vehicle: Vehicle) {

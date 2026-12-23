@@ -672,6 +672,12 @@ const routes = {
     tokens: [{"old":"/api/v1/rentals/:id/reject","type":0,"val":"api","end":""},{"old":"/api/v1/rentals/:id/reject","type":0,"val":"v1","end":""},{"old":"/api/v1/rentals/:id/reject","type":0,"val":"rentals","end":""},{"old":"/api/v1/rentals/:id/reject","type":1,"val":"id","end":""},{"old":"/api/v1/rentals/:id/reject","type":0,"val":"reject","end":""}],
     types: placeholder as Registry['rentals.rentals.reject']['types'],
   },
+  'rentals.rentals.deposit': {
+    methods: ["POST"],
+    pattern: '/api/v1/rentals/:id/deposit',
+    tokens: [{"old":"/api/v1/rentals/:id/deposit","type":0,"val":"api","end":""},{"old":"/api/v1/rentals/:id/deposit","type":0,"val":"v1","end":""},{"old":"/api/v1/rentals/:id/deposit","type":0,"val":"rentals","end":""},{"old":"/api/v1/rentals/:id/deposit","type":1,"val":"id","end":""},{"old":"/api/v1/rentals/:id/deposit","type":0,"val":"deposit","end":""}],
+    types: placeholder as Registry['rentals.rentals.deposit']['types'],
+  },
   'rentals.rentals.show': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/rentals/:id',
@@ -923,6 +929,30 @@ const routes = {
     pattern: '/api/v1/admin-notifications/read-all',
     tokens: [{"old":"/api/v1/admin-notifications/read-all","type":0,"val":"api","end":""},{"old":"/api/v1/admin-notifications/read-all","type":0,"val":"v1","end":""},{"old":"/api/v1/admin-notifications/read-all","type":0,"val":"admin-notifications","end":""},{"old":"/api/v1/admin-notifications/read-all","type":0,"val":"read-all","end":""}],
     types: placeholder as Registry['admin_notifications.admin_notifications.mark_all_read']['types'],
+  },
+  'super_notifications.admin_notifications.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/super-notifications',
+    tokens: [{"old":"/api/v1/super-notifications","type":0,"val":"api","end":""},{"old":"/api/v1/super-notifications","type":0,"val":"v1","end":""},{"old":"/api/v1/super-notifications","type":0,"val":"super-notifications","end":""}],
+    types: placeholder as Registry['super_notifications.admin_notifications.index']['types'],
+  },
+  'super_notifications.admin_notifications.unread_count': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/super-notifications/unread-count',
+    tokens: [{"old":"/api/v1/super-notifications/unread-count","type":0,"val":"api","end":""},{"old":"/api/v1/super-notifications/unread-count","type":0,"val":"v1","end":""},{"old":"/api/v1/super-notifications/unread-count","type":0,"val":"super-notifications","end":""},{"old":"/api/v1/super-notifications/unread-count","type":0,"val":"unread-count","end":""}],
+    types: placeholder as Registry['super_notifications.admin_notifications.unread_count']['types'],
+  },
+  'super_notifications.admin_notifications.mark_read': {
+    methods: ["PATCH"],
+    pattern: '/api/v1/super-notifications/:id/read',
+    tokens: [{"old":"/api/v1/super-notifications/:id/read","type":0,"val":"api","end":""},{"old":"/api/v1/super-notifications/:id/read","type":0,"val":"v1","end":""},{"old":"/api/v1/super-notifications/:id/read","type":0,"val":"super-notifications","end":""},{"old":"/api/v1/super-notifications/:id/read","type":1,"val":"id","end":""},{"old":"/api/v1/super-notifications/:id/read","type":0,"val":"read","end":""}],
+    types: placeholder as Registry['super_notifications.admin_notifications.mark_read']['types'],
+  },
+  'super_notifications.admin_notifications.mark_all_read': {
+    methods: ["POST"],
+    pattern: '/api/v1/super-notifications/read-all',
+    tokens: [{"old":"/api/v1/super-notifications/read-all","type":0,"val":"api","end":""},{"old":"/api/v1/super-notifications/read-all","type":0,"val":"v1","end":""},{"old":"/api/v1/super-notifications/read-all","type":0,"val":"super-notifications","end":""},{"old":"/api/v1/super-notifications/read-all","type":0,"val":"read-all","end":""}],
+    types: placeholder as Registry['super_notifications.admin_notifications.mark_all_read']['types'],
   },
   'staff.staff_roles.catalog': {
     methods: ["GET","HEAD"],

@@ -14,6 +14,11 @@ export const ADMIN_NOTIFICATION_TYPES = {
   MARKETPLACE_PUBLICATION_BANNED: 'marketplace_publication_banned',
   MARKETPLACE_BOOST_APPROVED: 'marketplace_boost_approved',
   MARKETPLACE_BOOST_REJECTED: 'marketplace_boost_rejected',
+  MARKETPLACE_BOOST_ENDED: 'marketplace_boost_ended',
+  /** Super admin : demandes à traiter. */
+  MARKETPLACE_PUBLICATION_REQUEST: 'marketplace_publication_request',
+  MARKETPLACE_BOOST_REQUEST: 'marketplace_boost_request',
+  PARTNER_AGENCY_APPLICATION: 'partner_agency_application',
   PARTNER_OWNER_APPLICATION: 'partner_owner_application',
   VALIDATION_REQUEST: 'validation_request',
   VALIDATION_DECISION: 'validation_decision',

@@ -115,6 +115,7 @@ export type ScannedRoutes = {
     'rentals.rentals.extend': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rentals.deposit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -157,6 +158,10 @@ export type ScannedRoutes = {
     'admin_notifications.admin_notifications.unread_count': { paramsTuple?: []; params?: {} }
     'admin_notifications.admin_notifications.mark_read': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'admin_notifications.admin_notifications.mark_all_read': { paramsTuple?: []; params?: {} }
+    'super_notifications.admin_notifications.index': { paramsTuple?: []; params?: {} }
+    'super_notifications.admin_notifications.unread_count': { paramsTuple?: []; params?: {} }
+    'super_notifications.admin_notifications.mark_read': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'super_notifications.admin_notifications.mark_all_read': { paramsTuple?: []; params?: {} }
     'staff.staff_roles.catalog': { paramsTuple?: []; params?: {} }
     'staff.staff_roles.index': { paramsTuple?: []; params?: {} }
     'staff.staff_roles.store': { paramsTuple?: []; params?: {} }
@@ -294,6 +299,8 @@ export type ScannedRoutes = {
     'settings.settings.pending_signature_file': { paramsTuple?: []; params?: {} }
     'admin_notifications.admin_notifications.index': { paramsTuple?: []; params?: {} }
     'admin_notifications.admin_notifications.unread_count': { paramsTuple?: []; params?: {} }
+    'super_notifications.admin_notifications.index': { paramsTuple?: []; params?: {} }
+    'super_notifications.admin_notifications.unread_count': { paramsTuple?: []; params?: {} }
     'staff.staff_roles.catalog': { paramsTuple?: []; params?: {} }
     'staff.staff_roles.index': { paramsTuple?: []; params?: {} }
     'staff.staff_collaborators.index': { paramsTuple?: []; params?: {} }
@@ -405,6 +412,8 @@ export type ScannedRoutes = {
     'settings.settings.pending_signature_file': { paramsTuple?: []; params?: {} }
     'admin_notifications.admin_notifications.index': { paramsTuple?: []; params?: {} }
     'admin_notifications.admin_notifications.unread_count': { paramsTuple?: []; params?: {} }
+    'super_notifications.admin_notifications.index': { paramsTuple?: []; params?: {} }
+    'super_notifications.admin_notifications.unread_count': { paramsTuple?: []; params?: {} }
     'staff.staff_roles.catalog': { paramsTuple?: []; params?: {} }
     'staff.staff_roles.index': { paramsTuple?: []; params?: {} }
     'staff.staff_collaborators.index': { paramsTuple?: []; params?: {} }
@@ -496,6 +505,7 @@ export type ScannedRoutes = {
     'rentals.rentals.extend': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rentals.deposit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.vehicle_sales.store': { paramsTuple?: []; params?: {} }
     'sales.vehicle_sales.accept': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.vehicle_sales.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -507,6 +517,7 @@ export type ScannedRoutes = {
     'settings.settings.upload_logo': { paramsTuple?: []; params?: {} }
     'settings.settings.upload_signature': { paramsTuple?: []; params?: {} }
     'admin_notifications.admin_notifications.mark_all_read': { paramsTuple?: []; params?: {} }
+    'super_notifications.admin_notifications.mark_all_read': { paramsTuple?: []; params?: {} }
     'staff.staff_roles.store': { paramsTuple?: []; params?: {} }
     'staff.staff_collaborators.store': { paramsTuple?: []; params?: {} }
     'staff.staff_collaborators.resend_invitation': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -560,6 +571,7 @@ export type ScannedRoutes = {
     'complianceDocuments.compliance_documents.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'settings.settings.update': { paramsTuple?: []; params?: {} }
     'admin_notifications.admin_notifications.mark_read': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'super_notifications.admin_notifications.mark_read': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'staff.staff_roles.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'staff.staff_collaborators.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'staff.staff_collaborators.update_status': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

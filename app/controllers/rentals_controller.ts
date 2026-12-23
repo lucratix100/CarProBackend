@@ -12,6 +12,7 @@ import {
   createRentalValidator,
   extendRentalValidator,
   rejectRentalValidator,
+  rentalDepositStatusValidator,
   updateRentalValidator,
 } from '#validators/rental'
 import PermissionService from '#services/permission_service'
@@ -67,15 +68,16 @@ function applyRentalSearch(query: ReturnType<typeof Rental.query>, search: Renta
       vehicleQuery.where((builder) => {
         builder.whereILike('plate', term)
         if (compact) {
-          builder.orWhereRaw(
-            `replace(replace(upper(plate), ' ', ''), '-', '') like ?`,
-            [likeTerm(compact)]
-          )
+          builder.orWhereRaw(`replace(replace(upper(plate), ' ', ''), '-', '') like ?`, [
+            likeTerm(compact),
+          ])
         }
       })
     })
   }
 }
+
+const DEPOSIT_LABELS = { pending: 'à recevoir', received: 'reçue', returned: 'rendue' } as const
 
 export default class RentalsController {
   #service = new RentalService()
@@ -127,9 +129,7 @@ export default class RentalsController {
       amountHt: ext.amountHt,
       notes: ext.notes,
       createdAt: ext.createdAt?.toISO?.() ?? ext.createdAt,
-      createdBy: ext.createdBy
-        ? { id: ext.createdBy.id, fullName: ext.createdBy.fullName }
-        : null,
+      createdBy: ext.createdBy ? { id: ext.createdBy.id, fullName: ext.createdBy.fullName } : null,
     }))
   }
 
@@ -481,6 +481,34 @@ export default class RentalsController {
   async approve({ params, serialize, agencyId }: HttpContext) {
     const rental = await this.#findScoped(params.id, agencyId!)
     await this.#service.approveMarketplaceRequest(rental)
+    await rental.load('vehicle')
+    await rental.load('client')
+    await rental.load('extensions', (q) => q.orderBy('id', 'asc').preload('createdBy'))
+    return this.#withFinance(rental, serialize)
+  }
+
+  /** Caution : prévue, reçue au départ, rendue au retour. */
+  async deposit({ params, request, serialize, agencyId, auth }: HttpContext) {
+    const rental = await this.#findScoped(params.id, agencyId!)
+    const { status } = await request.validateUsing(rentalDepositStatusValidator)
+    const user = auth.use('api').getUserOrFail()
+    const previous = rental.depositStatus
+    await this.#service.setDepositStatus(rental, status)
+    await this.#audit.log({
+      actor: user,
+      agencyId: agencyId!,
+      action: 'rental.deposit',
+      module: 'rentals',
+      entityType: 'rental',
+      entityId: rental.id,
+      rentalId: rental.id,
+      clientId: rental.clientId,
+      vehicleId: rental.vehicleId,
+      oldValues: { depositStatus: previous },
+      newValues: { depositStatus: status, depositAmount: rental.depositAmount },
+      summary: `Caution de la location #${rental.id} : ${DEPOSIT_LABELS[status]}`,
+      ip: request.ip(),
+    })
     await rental.load('vehicle')
     await rental.load('client')
     await rental.load('extensions', (q) => q.orderBy('id', 'asc').preload('createdBy'))

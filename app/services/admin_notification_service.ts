@@ -42,6 +42,16 @@ export default class AdminNotificationService {
       .where('role', 'admin')
       .where('status', 'active')
       .where('agencyId', agencyId)
+    return this.#notifyAll(admins, payload)
+  }
+
+  /** Super admins actifs : demandes de publication, de boost, candidatures d’agence. */
+  async notifySuperAdmins(payload: AdminNotifyPayload) {
+    const admins = await User.query().where('role', 'super_admin').where('status', 'active')
+    return this.#notifyAll(admins, { ...payload, href: payload.href ?? '/super' })
+  }
+
+  async #notifyAll(admins: User[], payload: AdminNotifyPayload) {
     const rows = []
     const push = this.#push()
     for (const admin of admins) {
@@ -67,9 +77,7 @@ export default class AdminNotificationService {
   }
 
   async listForAdmin(userId: number, options?: { unreadOnly?: boolean; limit?: number }) {
-    const query = AdminNotification.query()
-      .where('userId', userId)
-      .orderBy('createdAt', 'desc')
+    const query = AdminNotification.query().where('userId', userId).orderBy('createdAt', 'desc')
 
     if (options?.unreadOnly) query.whereNull('readAt')
     if (options?.limit) query.limit(options.limit)
