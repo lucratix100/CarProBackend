@@ -17,3 +17,54 @@ export const BOOST_LIVE_ORDER_SQL = `
     ELSE 1
   END
 `
+
+/**
+ * Ordre du catalogue qui tourne chaque jour, pour qu’aucune annonce ne reste
+ * toujours en tête ou toujours en bas :
+ * - boostés d’abord ; au tri par défaut, une voiture par agence à chaque tour,
+ *   dans un ordre tiré au sort chaque jour ;
+ * - puis le prix demandé ;
+ * - à prix égal, un ordre tiré au sort chaque jour ;
+ * - l’identifiant en dernier recours, pour que les pages ne se chevauchent pas.
+ *
+ * Le tirage du jour est `md5(id || jour)` : stable toute la journée (même ordre
+ * d’une page à l’autre, cache utile) et différent le lendemain.
+ */
+export type CatalogOrderClause = { sql: string; bindings: (string | number)[] }
+
+export function catalogOrderClauses(options: {
+  day: string
+  priceColumn: 'daily_price' | 'sale_price'
+  direction: 'asc' | 'desc'
+  /** Tri par défaut : alterner les agences parmi les boostés. */
+  interleaveBoosts: boolean
+}): CatalogOrderClause[] {
+  const { day, priceColumn, direction, interleaveBoosts } = options
+  const live = { sql: BOOST_LIVE_ORDER_SQL, bindings: [day, day] }
+  const clauses: CatalogOrderClause[] = [{ sql: `${live.sql} asc`, bindings: live.bindings }]
+
+  if (interleaveBoosts) {
+    clauses.push(
+      {
+        // Rang de la voiture dans son agence (1, 2, 3…) : un tour par agence.
+        sql: `CASE WHEN ${live.sql} = 0 THEN ROW_NUMBER() OVER (
+          PARTITION BY ${live.sql}, vehicles.agency_id
+          ORDER BY md5(vehicles.id::text || ?::text)
+        ) END asc nulls last`,
+        bindings: [...live.bindings, ...live.bindings, day],
+      },
+      {
+        // Dans chaque tour, l’ordre des agences change aussi chaque jour.
+        sql: `CASE WHEN ${live.sql} = 0 THEN md5(vehicles.agency_id::text || ?::text) END asc nulls last`,
+        bindings: [...live.bindings, day],
+      }
+    )
+  }
+
+  clauses.push(
+    { sql: `vehicles.${priceColumn} ${direction} nulls last`, bindings: [] },
+    { sql: `md5(vehicles.id::text || ?::text) asc`, bindings: [day] },
+    { sql: `vehicles.id asc`, bindings: [] }
+  )
+  return clauses
+}

@@ -16,7 +16,8 @@ import AgencyLogoUploadService, {
 import CityTransformer from '#transformers/city_transformer'
 import { todayISO } from '#services/finance_service'
 import { includesRent, includesSale } from '#constants/offer_types'
-import { BOOST_LIVE_ORDER_SQL } from '#constants/marketplace_boost'
+import { catalogOrderClauses } from '#constants/marketplace_boost'
+import { createHash } from 'node:crypto'
 
 export default class MarketplaceCatalogController {
   #rentals = new RentalService()
@@ -224,10 +225,15 @@ export default class MarketplaceCatalogController {
     }
 
     if (sort === 'rating_desc') {
-      const allRows = await query
-        .orderByRaw(`${BOOST_LIVE_ORDER_SQL} asc`, [todayISO(), todayISO()])
-        .orderBy(priceColumn, 'asc')
-        .limit(200)
+      for (const clause of catalogOrderClauses({
+        day: todayISO(),
+        priceColumn: isSaleCatalog ? 'sale_price' : 'daily_price',
+        direction: 'asc',
+        interleaveBoosts: false,
+      })) {
+        query.orderByRaw(clause.sql, clause.bindings)
+      }
+      const allRows = await query.limit(200)
       rows = allRows
       const agencyRatings = await this.#reviews.aggregatesForAgencies(
         rows.map((v) => v.agencyId).filter(Boolean)
@@ -245,7 +251,7 @@ export default class MarketplaceCatalogController {
         const countA = agencyRatings.get(a.agencyId)?.count ?? 0
         const countB = agencyRatings.get(b.agencyId)?.count ?? 0
         if (countB !== countA) return countB - countA
-        return sortPrice(a, b)
+        return sortPrice(a, b) || dailyTiebreak(a.id, b.id)
       })
       meta.total = rows.length
       meta.lastPage = Math.max(1, Math.ceil(rows.length / perPage))
@@ -280,10 +286,15 @@ export default class MarketplaceCatalogController {
     }
 
     const priceOrder = sort === 'price_desc' ? 'desc' : 'asc'
-    const paginated = await query
-      .orderByRaw(`${BOOST_LIVE_ORDER_SQL} asc`, [todayISO(), todayISO()])
-      .orderBy(priceColumn, priceOrder)
-      .paginate(page, perPage)
+    for (const clause of catalogOrderClauses({
+      day: todayISO(),
+      priceColumn: isSaleCatalog ? 'sale_price' : 'daily_price',
+      direction: priceOrder,
+      interleaveBoosts: sort === 'price_asc',
+    })) {
+      query.orderByRaw(clause.sql, clause.bindings)
+    }
+    const paginated = await query.paginate(page, perPage)
     rows = paginated.all()
 
     const busyIds =
@@ -462,4 +473,11 @@ export default class MarketplaceCatalogController {
 
     return this.#logos.streamFile(response, settings.logoPath)
   }
+}
+
+/** Même tirage du jour que `md5(id || jour)` en SQL, pour départager à note et prix égaux. */
+function dailyTiebreak(idA: number, idB: number, day = todayISO()) {
+  const keyA = createHash('md5').update(`${idA}${day}`).digest('hex')
+  const keyB = createHash('md5').update(`${idB}${day}`).digest('hex')
+  return keyA < keyB ? -1 : keyA > keyB ? 1 : idA - idB
 }
