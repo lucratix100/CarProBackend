@@ -178,7 +178,7 @@ export default class RentalsController {
       ...actors,
       finance: {
         ...finance,
-        balanceDue: Math.max(0, finance.ttc - paid),
+        balanceDue: rental.status === 'Annulée' ? 0 : Math.max(0, finance.ttc - paid),
       },
       extensions: this.#serializeExtensions(rental),
       extensionsCount: rental.extensions?.length ?? 0,

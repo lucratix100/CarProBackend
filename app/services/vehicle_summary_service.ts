@@ -257,6 +257,8 @@ export default class VehicleSummaryService {
         transmission: vehicle.transmission,
         seats: vehicle.seats,
         chauffeurDailyPrice: vehicle.chauffeurDailyPrice,
+        offerType: vehicle.offerType,
+        depositAmount: vehicle.depositAmount,
         dailyPrice: options.ownerView
           ? Math.max(0, vehicle.dailyPrice - Number(vehicle.commissionPerDay))
           : vehicle.dailyPrice,
