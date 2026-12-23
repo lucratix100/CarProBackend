@@ -38,8 +38,10 @@ export function catalogOrderClauses(options: {
   direction: 'asc' | 'desc'
   /** Tri par défaut : alterner les agences parmi les boostés. */
   interleaveBoosts: boolean
+  /** Catalogue « Tous » : les locations avant les voitures seulement à vendre. */
+  rentFirst?: boolean
 }): CatalogOrderClause[] {
-  const { day, priceColumn, direction, interleaveBoosts } = options
+  const { day, priceColumn, direction, interleaveBoosts, rentFirst = false } = options
   const live = { sql: BOOST_LIVE_ORDER_SQL, bindings: [day, day] }
   const clauses: CatalogOrderClause[] = [{ sql: `${live.sql} asc`, bindings: live.bindings }]
 
@@ -59,6 +61,11 @@ export function catalogOrderClauses(options: {
         bindings: [...live.bindings, day],
       }
     )
+  }
+
+  if (rentFirst) {
+    // Sinon le prix par jour à 0 des voitures à vendre les place devant les locations.
+    clauses.push({ sql: `CASE WHEN vehicles.offer_type = 'sale' THEN 1 ELSE 0 END asc`, bindings: [] })
   }
 
   clauses.push(

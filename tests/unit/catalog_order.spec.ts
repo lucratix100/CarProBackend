@@ -29,4 +29,10 @@ test.group('ordre du catalogue', () => {
     assert.equal(clauses[1].sql, 'vehicles.daily_price desc nulls last')
     assert.notInclude(clauses.map((c) => c.sql).join(' '), 'ROW_NUMBER')
   })
+
+  test('catalogue « Tous » : les locations avant les ventes, après les boostés', ({ assert }) => {
+    const clauses = catalogOrderClauses({ ...base, interleaveBoosts: true, rentFirst: true })
+    assert.include(clauses[3].sql, "offer_type = 'sale'")
+    assert.equal(clauses[4].sql, 'vehicles.daily_price asc nulls last')
+  })
 })

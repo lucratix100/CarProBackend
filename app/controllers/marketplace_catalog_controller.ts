@@ -230,6 +230,7 @@ export default class MarketplaceCatalogController {
         priceColumn: isSaleCatalog ? 'sale_price' : 'daily_price',
         direction: 'asc',
         interleaveBoosts: false,
+        rentFirst: offerType === 'both',
       })) {
         query.orderByRaw(clause.sql, clause.bindings)
       }
@@ -291,6 +292,7 @@ export default class MarketplaceCatalogController {
       priceColumn: isSaleCatalog ? 'sale_price' : 'daily_price',
       direction: priceOrder,
       interleaveBoosts: sort === 'price_asc',
+      rentFirst: offerType === 'both',
     })) {
       query.orderByRaw(clause.sql, clause.bindings)
     }
