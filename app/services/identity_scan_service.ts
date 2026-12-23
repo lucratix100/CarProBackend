@@ -3,7 +3,7 @@ import { parse as parseMrz } from 'mrz'
 import { Exception } from '@adonisjs/core/exceptions'
 import type { MultipartFile } from '@adonisjs/bodyparser/types'
 import { readFile } from 'node:fs/promises'
-import sharp from 'sharp'
+import { loadSharp } from '#services/sharp_loader'
 import { recognizeWithDocumentAi } from '#services/document_ai_ocr_service'
 
 export type IdentityDocumentType = 'cni' | 'passport' | 'driving_license' | 'unknown'
@@ -709,6 +709,7 @@ function unreadableResult(): IdentityScanResult {
 
 /** Niveaux de gris, contraste et taille adaptés à Tesseract (carte déjà cadrée). */
 async function prepareOcrImage(buffer: Buffer): Promise<Buffer> {
+  const sharp = await loadSharp()
   const rotated = await sharp(buffer, { failOn: 'none' }).rotate().toBuffer()
   const meta = await sharp(rotated).metadata()
   const width = meta.width ?? 0

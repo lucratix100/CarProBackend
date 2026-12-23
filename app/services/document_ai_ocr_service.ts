@@ -2,7 +2,7 @@ import { createSign } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import app from '@adonisjs/core/services/app'
 import env from '#start/env'
-import sharp from 'sharp'
+import { loadSharp } from '#services/sharp_loader'
 
 type ServiceAccount = {
   client_email: string
@@ -44,6 +44,7 @@ export async function recognizeWithDocumentAi(
   const processorId = env.get('DOCUMENT_AI_PROCESSOR_ID')!
   const credentialsPath = app.makePath(env.get('DOCUMENT_AI_CREDENTIALS')!)
 
+  const sharp = await loadSharp()
   const image = await sharp(buffer, { failOn: 'none' })
     .rotate()
     .resize({ width: 2000, withoutEnlargement: true })

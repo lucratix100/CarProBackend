@@ -25,7 +25,9 @@ RUN node ace build --ignore-ts-errors
 FROM base AS production-deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+COPY scripts/ensure-sharp.sh ./scripts/ensure-sharp.sh
+# sharp : vérifie (et répare si besoin) la partie native Alpine de libvips
+RUN npm ci --omit=dev && sh scripts/ensure-sharp.sh
 
 # -------- Runtime --------
 FROM node:24-alpine AS production
@@ -37,6 +39,8 @@ ENV PORT=3333
 
 COPY --from=production-deps /app/node_modules ./node_modules
 COPY --from=build /app/build ./
+# Dernier contrôle dans l'image finale : sans sharp, la moitié de l'API tombe en 500
+RUN node -e "require('sharp')"
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
   && mkdir -p \

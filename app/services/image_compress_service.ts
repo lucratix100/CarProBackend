@@ -1,6 +1,6 @@
 import { copyFile, stat, writeFile } from 'node:fs/promises'
 import { extname } from 'node:path'
-import sharp from 'sharp'
+import { loadSharp } from '#services/sharp_loader'
 
 /** Taille max acceptée à l’arrivée, avant réduction. Le fichier stocké reste sous la limite métier. */
 export const INCOMING_IMAGE_BYTES = 4 * 1024 * 1024
@@ -25,6 +25,7 @@ export async function writeCompressedImage(
   destinationPath: string,
   options: ImageCompressOptions
 ): Promise<void> {
+  const sharp = await loadSharp()
   const sourceStat = await stat(sourcePath)
   const meta = await sharp(sourcePath, { failOn: 'none' }).metadata()
   const width = meta.width ?? 0
@@ -83,6 +84,7 @@ export async function writeCompressedImage(
 export async function preparePdfLogo(absolutePath: string | null): Promise<Buffer | null> {
   if (!absolutePath) return null
   try {
+    const sharp = await loadSharp()
     return await sharp(absolutePath, { failOn: 'none' })
       .rotate()
       .resize(220, 220, { fit: 'inside', withoutEnlargement: true })
@@ -128,6 +130,7 @@ export async function writeTransparentSignaturePng(
   destinationPath: string,
   options: { maxWidth: number; maxBytes: number }
 ): Promise<void> {
+  const sharp = await loadSharp()
   let targetWidth = options.maxWidth
   let last: Buffer | null = null
 
@@ -172,6 +175,7 @@ export async function writeTransparentSignaturePng(
 export async function preparePdfSignature(absolutePath: string | null): Promise<Buffer | null> {
   if (!absolutePath) return null
   try {
+    const sharp = await loadSharp()
     const { data, info } = await sharp(absolutePath, { failOn: 'none' })
       .rotate()
       .resize(360, 160, { fit: 'inside', withoutEnlargement: true })
