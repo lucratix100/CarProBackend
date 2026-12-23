@@ -322,7 +322,12 @@ export default class VehiclesController {
 
     const { page, perPage } = readPage(request)
     const query = this.#vehicleListQuery(agencyId!, filters)
-    if (publication) query.where('marketplacePublicationStatus', publication)
+    // « offline » = hors catalogue : brouillons et refusés (comme le compteur `draft`).
+    if (publication === 'offline') {
+      query.whereIn('marketplacePublicationStatus', ['draft', 'rejected'])
+    } else if (publication) {
+      query.where('marketplacePublicationStatus', publication)
+    }
     const paginator = await query.orderBy('id', 'desc').paginate(page, perPage)
     const data = await Promise.all(
       paginator.all().map((vehicle) => this.#withPhotos(vehicle, serialize))
