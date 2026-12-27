@@ -12,8 +12,10 @@ import { daysBetween, rentalFinancials } from '#services/finance_service'
 import { bookingDailyPrice } from '#services/vehicle_features_service'
 import {
   agencyContactPhone,
+  bookingFollowUpWhatsappText,
   bookingWhatsappText,
   buildWhatsappUrl,
+  scheduleFromNotes,
   webClientBase,
 } from '#services/agency_whatsapp_service'
 import {
@@ -199,12 +201,36 @@ export default class MarketplaceBookingsController {
 
     const reviewMap = await this.#reviews.findByRentalIds(rentals.map((r) => r.id))
 
+    // Un numéro par agence, pas une requête par réservation.
+    const agencyPhones = new Map<number, string | null>()
+    const phoneOf = async (agencyId: number) => {
+      if (!agencyPhones.has(agencyId)) agencyPhones.set(agencyId, await agencyContactPhone(agencyId))
+      return agencyPhones.get(agencyId) ?? null
+    }
+
     const data = []
     for (const rental of rentals) {
       const finance = await rentalFinancials(rental)
       const existing = reviewMap.get(rental.id)
       const canReview = rental.status === 'Terminée' && !existing
       const cover = rental.vehicle?.photos?.[0]
+      const schedule = scheduleFromNotes(rental.notes)
+      const chauffeurDailyPrice = Number(rental.chauffeurDailyPrice ?? 0)
+      const startDate = rental.startDate.toISODate()!
+      const endDate = rental.endDate.toISODate()!
+      const agencyWhatsappUrl = rental.vehicle
+        ? buildWhatsappUrl(
+            await phoneOf(rental.vehicle.agencyId),
+            bookingFollowUpWhatsappText({
+              agencyName: rental.vehicle.agency?.name ?? null,
+              rentalId: rental.id,
+              vehicleLabel: rental.vehicle.label,
+              startDate,
+              endDate,
+              ...schedule,
+            })
+          )
+        : null
       data.push({
         id: rental.id,
         status: rental.status,
@@ -217,6 +243,12 @@ export default class MarketplaceBookingsController {
         review: existing ? this.#reviews.serialize(existing) : null,
         nextSteps: nextStepsForStatus(rental.status, canReview),
         finance: { days: finance.days, grossTotal: finance.grossTotal, ttc: finance.ttc },
+        pickupTime: schedule.pickupTime,
+        returnTime: schedule.returnTime,
+        withChauffeur: chauffeurDailyPrice > 0,
+        chauffeurDailyPrice: chauffeurDailyPrice > 0 ? chauffeurDailyPrice : null,
+        agencyWhatsappUrl,
+        createdAt: rental.createdAt?.toISO() ?? null,
         vehicle: rental.vehicle
           ? {
               id: rental.vehicle.id,

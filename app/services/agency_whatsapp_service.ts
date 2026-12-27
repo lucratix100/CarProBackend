@@ -119,6 +119,34 @@ export function bookingWhatsappText(input: {
   return lines.filter((line) => line !== null).join('\n')
 }
 
+/**
+ * Message de suivi envoyé par le client à l’agence depuis « Mes réservations » :
+ * court, il rappelle juste de quelle réservation il s’agit.
+ */
+export function bookingFollowUpWhatsappText(input: {
+  agencyName: string | null
+  rentalId: number
+  vehicleLabel: string
+  startDate: string
+  endDate: string
+  pickupTime?: string | null
+  returnTime?: string | null
+}) {
+  return [
+    `Bonjour ${input.agencyName || 'l’agence'},`,
+    `je vous contacte au sujet de ma réservation mobiprofil n° ${input.rentalId} :`,
+    `${input.vehicleLabel}, du ${at(input.startDate, input.pickupTime)} au ${at(input.endDate, input.returnTime)}.`,
+  ].join('\n')
+}
+
+/** Relit « Horaires : départ 08:00 · retour 18:00 » écrit dans les notes à la réservation. */
+export function scheduleFromNotes(notes: string | null | undefined) {
+  const line = notes?.split('\n').find((l) => l.startsWith('Horaires :')) ?? ''
+  const pickup = line.match(/départ (\d{1,2}:\d{2})/)
+  const ret = line.match(/retour (\d{1,2}:\d{2})/)
+  return { pickupTime: pickup?.[1] ?? null, returnTime: ret?.[1] ?? null }
+}
+
 export type ClientWhatsappKind = 'confirmed' | 'cancelled' | 'review'
 
 /**
