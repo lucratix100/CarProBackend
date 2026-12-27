@@ -2203,6 +2203,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['vehicleSummary']>>>
     }
   }
+  'owner_portal.owner_portal.vehicle_photo': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/owner/vehicles/:id/photo'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['vehiclePhoto']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['vehiclePhoto']>>>
+    }
+  }
   'owner_portal.owner_portal.vehicle': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/owner/vehicles/:id'

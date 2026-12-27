@@ -87,10 +87,10 @@ export const PERMISSION_CATALOG: PermissionDef[] = [
   { code: 'vehicles.delete', module: 'vehicles', label: 'Supprimer un véhicule' },
 
   // Maintenances
-  { code: 'maintenances.view', module: 'maintenances', label: 'Voir les maintenances' },
-  { code: 'maintenances.create', module: 'maintenances', label: 'Enregistrer une maintenance' },
-  { code: 'maintenances.update', module: 'maintenances', label: 'Modifier une maintenance' },
-  { code: 'maintenances.delete', module: 'maintenances', label: 'Supprimer une maintenance' },
+  { code: 'maintenances.view', module: 'maintenances', label: 'Voir les entretiens' },
+  { code: 'maintenances.create', module: 'maintenances', label: 'Enregistrer un entretien' },
+  { code: 'maintenances.update', module: 'maintenances', label: 'Modifier un entretien' },
+  { code: 'maintenances.delete', module: 'maintenances', label: 'Supprimer un entretien' },
 
   // Paiements
   { code: 'payments.view', module: 'payments', label: 'Voir les paiements' },

@@ -9,6 +9,7 @@ import Invoice from '#models/invoice'
 import ClientAccount from '#models/client_account'
 import Setting from '#models/setting'
 import { depositFor, depositRule } from '#services/deposit_service'
+import { formatDay, formatPeriod } from '#services/notification_text'
 import {
   daysBetween,
   occupancyEndExclusive,
@@ -420,7 +421,7 @@ export default class RentalService {
       rental.vehicleId,
       OWNER_NOTIFICATION_TYPES.RENTAL_CREATED,
       'Nouvelle location',
-      `${label} est réservé du ${payload.startDate} au ${payload.endDate}.`,
+      `Réservation de ${label} ${formatPeriod(payload.startDate, payload.endDate)}.`,
       { rentalId: rental.id }
     )
 
@@ -515,7 +516,7 @@ export default class RentalService {
         rental.vehicleId,
         OWNER_NOTIFICATION_TYPES.RENTAL_CANCELLED,
         'Location annulée',
-        `La location de ${label} (${previousStart} → ${previousEnd}) a été annulée.`,
+        `La location de ${label} ${formatPeriod(previousStart, previousEnd)} a été annulée.`,
         { rentalId: rental.id }
       )
       if (vehicleChanged) {
@@ -523,7 +524,7 @@ export default class RentalService {
           previousVehicleId,
           OWNER_NOTIFICATION_TYPES.RENTAL_CANCELLED,
           'Location annulée',
-          `Une location sur votre véhicule a été annulée.`,
+          `La location ${formatPeriod(previousStart, previousEnd)} sur votre véhicule a été annulée.`,
           { rentalId: rental.id }
         )
       }
@@ -533,8 +534,8 @@ export default class RentalService {
         OWNER_NOTIFICATION_TYPES.RENTAL_UPDATED,
         'Location modifiée',
         vehicleChanged
-          ? `${label} est désormais réservé du ${startDate} au ${endDate}.`
-          : `Les dates de location de ${label} ont changé : ${startDate} → ${endDate}.`,
+          ? `Une location a été déplacée sur ${label}, ${formatPeriod(startDate, endDate)}.`
+          : `Nouvelles dates pour ${label} : ${formatPeriod(startDate, endDate)}.`,
         { rentalId: rental.id }
       )
       if (vehicleChanged) {
@@ -542,7 +543,7 @@ export default class RentalService {
           previousVehicleId,
           OWNER_NOTIFICATION_TYPES.RENTAL_UPDATED,
           'Location retirée',
-          `Une location a été réaffectée vers un autre véhicule.`,
+          `La location ${formatPeriod(previousStart, previousEnd)} a été déplacée sur un autre véhicule de l’agence.`,
           { rentalId: rental.id }
         )
       }
@@ -568,7 +569,7 @@ export default class RentalService {
       rental.vehicleId,
       OWNER_NOTIFICATION_TYPES.RENTAL_CANCELLED,
       'Location annulée',
-      `La location de ${label} (${previousStart} → ${previousEnd}) a été annulée.`,
+      `La location de ${label} ${formatPeriod(previousStart, previousEnd)} a été annulée.`,
       { rentalId: rental.id }
     )
 
@@ -645,7 +646,7 @@ export default class RentalService {
       rental.vehicleId,
       OWNER_NOTIFICATION_TYPES.RENTAL_EXTENDED,
       'Location prolongée',
-      `${label} : fin reportée au ${newEndDate} (+${addedDays} jour${addedDays > 1 ? 's' : ''}).`,
+      `${label} : fin reportée au ${formatDay(newEndDate)} (+${addedDays} jour${addedDays > 1 ? 's' : ''}).`,
       { rentalId: rental.id, extensionId: extension.id, addedDays }
     )
 
@@ -687,7 +688,7 @@ export default class RentalService {
       rental.vehicleId,
       OWNER_NOTIFICATION_TYPES.RENTAL_CREATED,
       'Réservation confirmée',
-      `${label} est confirmé du ${startDate} au ${endDate}.`,
+      `Réservation de ${label} confirmée ${formatPeriod(startDate, endDate)}.`,
       { rentalId: rental.id, source: rental.source }
     )
 

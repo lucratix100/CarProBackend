@@ -248,6 +248,7 @@ export default class VehicleSummaryService {
         brand: vehicle.brand,
         model: vehicle.model,
         plate: vehicle.plate,
+        photoUrl: vehicle.photoUrl,
         status: vehicle.status,
         fuel: vehicle.fuel,
         vehicleType: vehicle.vehicleType,
@@ -262,6 +263,7 @@ export default class VehicleSummaryService {
         dailyPrice: options.ownerView
           ? Math.max(0, vehicle.dailyPrice - Number(vehicle.commissionPerDay))
           : vehicle.dailyPrice,
+        ...(options.ownerView ? { clientDailyPrice: vehicle.dailyPrice } : {}),
         ...(options.ownerView
           ? {}
           : { commissionPerDay: Number(vehicle.commissionPerDay) }),

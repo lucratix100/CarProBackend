@@ -76,6 +76,17 @@ export default class VehicleTransformer extends BaseTransformer<Vehicle> {
    * Owner portal: hide PCS commission context; expose net daily estimate via caller.
    */
   ownerView() {
+    return {
+      ...this.#ownerFields(),
+      /** Ce que touche le propriétaire par jour (tarif client − commission). */
+      netDailyPrice: Math.max(
+        0,
+        Number(this.resource.dailyPrice) - Number(this.resource.commissionPerDay ?? 0)
+      ),
+    }
+  }
+
+  #ownerFields() {
     return this.pick(this.resource, [
       'id',
       'brand',

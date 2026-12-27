@@ -664,6 +664,7 @@ router
         router.get('vehicles', [controllers.OwnerPortal, 'vehicles'])
         router.get('vehicles/:id/expenses', [controllers.OwnerPortal, 'vehicleExpenses'])
         router.get('vehicles/:id/summary', [controllers.OwnerPortal, 'vehicleSummary'])
+        router.get('vehicles/:id/photo', [controllers.OwnerPortal, 'vehiclePhoto'])
         router.get('vehicles/:id', [controllers.OwnerPortal, 'vehicle'])
         router.get('rentals', [controllers.OwnerPortal, 'rentals'])
         router.get('revenues', [controllers.OwnerPortal, 'revenues'])

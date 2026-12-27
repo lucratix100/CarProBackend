@@ -187,6 +187,7 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicles': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.vehicle_expenses': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle_summary': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'owner_portal.owner_portal.vehicle_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.revenues': { paramsTuple?: []; params?: {} }
@@ -316,6 +317,7 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicles': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.vehicle_expenses': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle_summary': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'owner_portal.owner_portal.vehicle_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.revenues': { paramsTuple?: []; params?: {} }
@@ -429,6 +431,7 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicles': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.vehicle_expenses': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle_summary': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'owner_portal.owner_portal.vehicle_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.revenues': { paramsTuple?: []; params?: {} }

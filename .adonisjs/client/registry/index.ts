@@ -1104,6 +1104,12 @@ const routes = {
     tokens: [{"old":"/api/v1/owner/vehicles/:id/summary","type":0,"val":"api","end":""},{"old":"/api/v1/owner/vehicles/:id/summary","type":0,"val":"v1","end":""},{"old":"/api/v1/owner/vehicles/:id/summary","type":0,"val":"owner","end":""},{"old":"/api/v1/owner/vehicles/:id/summary","type":0,"val":"vehicles","end":""},{"old":"/api/v1/owner/vehicles/:id/summary","type":1,"val":"id","end":""},{"old":"/api/v1/owner/vehicles/:id/summary","type":0,"val":"summary","end":""}],
     types: placeholder as Registry['owner_portal.owner_portal.vehicle_summary']['types'],
   },
+  'owner_portal.owner_portal.vehicle_photo': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/owner/vehicles/:id/photo',
+    tokens: [{"old":"/api/v1/owner/vehicles/:id/photo","type":0,"val":"api","end":""},{"old":"/api/v1/owner/vehicles/:id/photo","type":0,"val":"v1","end":""},{"old":"/api/v1/owner/vehicles/:id/photo","type":0,"val":"owner","end":""},{"old":"/api/v1/owner/vehicles/:id/photo","type":0,"val":"vehicles","end":""},{"old":"/api/v1/owner/vehicles/:id/photo","type":1,"val":"id","end":""},{"old":"/api/v1/owner/vehicles/:id/photo","type":0,"val":"photo","end":""}],
+    types: placeholder as Registry['owner_portal.owner_portal.vehicle_photo']['types'],
+  },
   'owner_portal.owner_portal.vehicle': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/owner/vehicles/:id',

@@ -1,6 +1,10 @@
+import { createReadStream } from 'node:fs'
+import { access } from 'node:fs/promises'
 import type { HttpContext } from '@adonisjs/core/http'
 import { Exception } from '@adonisjs/core/exceptions'
 import Vehicle from '#models/vehicle'
+import VehiclePhoto from '#models/vehicle_photo'
+import VehiclePhotoUploadService from '#services/vehicle_photo_upload_service'
 import Rental from '#models/rental'
 import Maintenance from '#models/maintenance'
 import Agency from '#models/agency'
@@ -144,6 +148,43 @@ export default class OwnerPortalController {
     const ownerId = this.#ownerId(auth)
     const vehicles = await Vehicle.query().where('ownerId', ownerId).orderBy('id', 'desc')
     return serialize(VehicleTransformer.transform(vehicles).useVariant('ownerView'))
+  }
+
+  /**
+   * Photo principale d’un véhicule du propriétaire (lecture seule).
+   */
+  async vehiclePhoto({ auth, params, response }: HttpContext) {
+    const ownerId = this.#ownerId(auth)
+    const vehicle = await Vehicle.query()
+      .where('id', params.id)
+      .where('ownerId', ownerId)
+      .firstOrFail()
+    // La couverture choisie par l’agence (photoUrl), sinon la première photo.
+    const coverId = Number(vehicle.photoUrl?.match(/\/photos\/(\d+)$/)?.[1] ?? 0)
+    const photo =
+      (coverId
+        ? await VehiclePhoto.query().where('vehicleId', vehicle.id).where('id', coverId).first()
+        : null) ??
+      (await VehiclePhoto.query()
+        .where('vehicleId', vehicle.id)
+        .orderBy('position', 'asc')
+        .orderBy('id', 'asc')
+        .firstOrFail())
+
+    const absolutePath = new VehiclePhotoUploadService().absolutePath(photo.path)
+    try {
+      await access(absolutePath)
+    } catch {
+      throw new Exception('Fichier introuvable sur le serveur.', {
+        status: 404,
+        code: 'E_VEHICLE_PHOTO_MISSING',
+      })
+    }
+    const ext = photo.path.split('.').pop()?.toLowerCase()
+    const contentType = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
+    response.header('Content-Type', contentType)
+    response.header('Cache-Control', 'private, max-age=300')
+    return response.stream(createReadStream(absolutePath))
   }
 
   async vehicle({ auth, params, serialize }: HttpContext) {

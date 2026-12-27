@@ -309,6 +309,7 @@ export interface ApiDefinition {
       vehicles: typeof routes['owner_portal.owner_portal.vehicles']
       vehicleExpenses: typeof routes['owner_portal.owner_portal.vehicle_expenses']
       vehicleSummary: typeof routes['owner_portal.owner_portal.vehicle_summary']
+      vehiclePhoto: typeof routes['owner_portal.owner_portal.vehicle_photo']
       vehicle: typeof routes['owner_portal.owner_portal.vehicle']
       rentals: typeof routes['owner_portal.owner_portal.rentals']
       revenues: typeof routes['owner_portal.owner_portal.revenues']

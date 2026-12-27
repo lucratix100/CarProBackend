@@ -6,6 +6,7 @@ import Maintenance from '#models/maintenance'
 import Vehicle from '#models/vehicle'
 import MaintenanceTransformer from '#transformers/maintenance_transformer'
 import OwnerNotificationService from '#services/owner_notification_service'
+import { formatDay } from '#services/notification_text'
 import { OWNER_NOTIFICATION_TYPES } from '#constants/owner_notification_types'
 import { createMaintenanceValidator, updateMaintenanceValidator } from '#validators/maintenance'
 import {
@@ -118,10 +119,11 @@ async function notifyExpense(
   try {
     const cost = Number(maintenance.cost || 0)
     const costLabel = formatCost(cost)
-    const performed = maintenance.performedOn?.toISODate?.() ?? null
+    const performedIso = maintenance.performedOn?.toISODate?.() ?? null
+    const performed = performedIso ? formatDay(performedIso) : null
     const due =
       maintenance.nextDueOn !== null && maintenance.nextDueOn !== undefined
-        ? ` Échéance suivante : ${maintenance.nextDueOn.toISODate()}.`
+        ? ` Échéance suivante : ${formatDay(maintenance.nextDueOn.toISODate()!)}.`
         : ''
 
     const titles = {
