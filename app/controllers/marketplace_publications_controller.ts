@@ -78,6 +78,8 @@ export default class MarketplacePublicationsController {
       color: vehicle.color,
       status: vehicle.status,
       dailyPrice: vehicle.dailyPrice,
+      offerType: vehicle.offerType,
+      salePrice: vehicle.salePrice,
       complianceHold: vehicle.complianceHold,
       notes: vehicle.notes,
       marketplacePublicationStatus: vehicle.marketplacePublicationStatus,
