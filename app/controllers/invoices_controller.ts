@@ -7,7 +7,7 @@ import Rental from '#models/rental'
 import Payment from '#models/payment'
 import Setting from '#models/setting'
 import { invoiceAmounts } from '#services/finance_service'
-import InvoicePaymentService from '#services/invoice_payment_service'
+import InvoicePaymentService, { invoiceBalance } from '#services/invoice_payment_service'
 import InvoicePdfService from '#services/invoice_pdf_service'
 import InvoiceTransformer from '#transformers/invoice_transformer'
 import PaymentTransformer from '#transformers/payment_transformer'
@@ -122,7 +122,7 @@ export default class InvoicesController {
       ...base,
       ...amounts,
       amountPaid,
-      balanceDue: Math.max(0, amounts.ttc - amountPaid),
+      balanceDue: invoiceBalance(invoice.status, amounts.ttc, amountPaid),
       payments: unwrapSerialized(await serialize(PaymentTransformer.transform(payments))),
     }
   }
@@ -165,15 +165,16 @@ export default class InvoicesController {
       return Number(rows[0]?.$extras?.total ?? 0)
     }
 
-    const [total, paid, partial, pending, overdue] = await Promise.all([
+    const [total, paid, partial, pending, overdue, cancelled] = await Promise.all([
       count(),
       count('Payée'),
       count('Partiellement payée'),
       count('En attente'),
       count('En retard'),
+      count('Annulée'),
     ])
 
-    return { total, paid, partial, pending, overdue }
+    return { total, paid, partial, pending, overdue, cancelled }
   }
 
   async store({ request, response, serialize, agencyId }: HttpContext) {

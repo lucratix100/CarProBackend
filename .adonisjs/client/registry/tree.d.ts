@@ -187,6 +187,7 @@ export interface ApiDefinition {
       extend: typeof routes['rentals.rentals.extend']
       approve: typeof routes['rentals.rentals.approve']
       reject: typeof routes['rentals.rentals.reject']
+      deposit: typeof routes['rentals.rentals.deposit']
       show: typeof routes['rentals.rentals.show']
       update: typeof routes['rentals.rentals.update']
       destroy: typeof routes['rentals.rentals.destroy']
@@ -255,6 +256,14 @@ export interface ApiDefinition {
       unreadCount: typeof routes['admin_notifications.admin_notifications.unread_count']
       markRead: typeof routes['admin_notifications.admin_notifications.mark_read']
       markAllRead: typeof routes['admin_notifications.admin_notifications.mark_all_read']
+    }
+  }
+  superNotifications: {
+    adminNotifications: {
+      index: typeof routes['super_notifications.admin_notifications.index']
+      unreadCount: typeof routes['super_notifications.admin_notifications.unread_count']
+      markRead: typeof routes['super_notifications.admin_notifications.mark_read']
+      markAllRead: typeof routes['super_notifications.admin_notifications.mark_all_read']
     }
   }
   staff: {

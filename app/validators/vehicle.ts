@@ -28,6 +28,8 @@ export const createVehicleValidator = vine.create({
   chauffeurDailyPrice: vine.number().withoutDecimals().min(0).nullable().optional(),
   dailyPrice: vine.number().min(0),
   salePrice: vine.number().min(0).nullable().optional(),
+  /** Caution propre au véhicule (FCFA) ; null = règle de l’agence. */
+  depositAmount: vine.number().withoutDecimals().min(0).nullable().optional(),
   saleNegotiable: vine.boolean().optional(),
   /** Absent : reprend la commission par défaut de l’agence. */
   commissionPerDay: vine.number().min(0).optional(),
@@ -61,6 +63,8 @@ export const updateVehicleValidator = vine.create({
   chauffeurDailyPrice: vine.number().withoutDecimals().min(0).nullable().optional(),
   dailyPrice: vine.number().min(0).optional(),
   salePrice: vine.number().min(0).nullable().optional(),
+  /** Caution propre au véhicule (FCFA) ; null = règle de l’agence. */
+  depositAmount: vine.number().withoutDecimals().min(0).nullable().optional(),
   saleNegotiable: vine.boolean().optional(),
   commissionPerDay: vine.number().min(0).optional(),
   insuranceCompany: vine.string().trim().maxLength(120).nullable().optional(),

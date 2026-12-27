@@ -1,4 +1,9 @@
 import { createReadStream } from 'node:fs'
+import AdminNotificationService, {
+  type AdminNotifyPayload,
+} from '#services/admin_notification_service'
+import { ADMIN_NOTIFICATION_TYPES } from '#constants/admin_notification_types'
+import logger from '@adonisjs/core/services/logger'
 import { assertPlateForRent, plateSuffix } from '#services/vehicle_features_service'
 import { access } from 'node:fs/promises'
 import { DateTime } from 'luxon'
@@ -22,6 +27,7 @@ import VehiclePhotoUploadService, {
 } from '#services/vehicle_photo_upload_service'
 import Agency from '#models/agency'
 import Setting from '#models/setting'
+import { depositRule } from '#services/deposit_service'
 import MarketplacePublicationModerationService from '#services/marketplace_publication_moderation_service'
 import { OWNER_NOTIFICATION_TYPES } from '#constants/owner_notification_types'
 import { isExpenseApplied, isOwnerCharge } from '#services/maintenance_expense_service'
@@ -104,7 +110,23 @@ export default class VehiclesController {
       vehicle,
       action: 'rereview_requested',
     })
+    await this.#notifySuper({
+      type: ADMIN_NOTIFICATION_TYPES.MARKETPLACE_PUBLICATION_REQUEST,
+      title: 'Annonce modifiée à revalider',
+      body: `${vehicle.label} a été modifié par son agence et attend une nouvelle validation.`,
+      href: '/super/publications',
+      meta: { vehicleId: vehicle.id, agencyId: vehicle.agencyId, rereview: true },
+    })
     return true
+  }
+
+  /** Alerte super admin : ne bloque jamais l’action de l’agence. */
+  async #notifySuper(payload: AdminNotifyPayload) {
+    try {
+      await new AdminNotificationService().notifySuperAdmins(payload)
+    } catch (error) {
+      logger.warn({ err: error }, '[super] notification échouée')
+    }
   }
 
   #photoPayload(vehicle: Vehicle) {
@@ -183,10 +205,7 @@ export default class VehiclesController {
     if (filters.q) {
       const like = `%${filters.q}%`
       query.where((builder) => {
-        builder
-          .whereILike('brand', like)
-          .orWhereILike('model', like)
-          .orWhereILike('plate', like)
+        builder.whereILike('brand', like).orWhereILike('model', like).orWhereILike('plate', like)
       })
     }
     return query
@@ -249,9 +268,7 @@ export default class VehiclesController {
       { status: string; offeredPrice: number; finalPrice: number | null; agencyCommission: number }
     >()
     if (unique.length === 0) return map
-    const sales = await VehicleSale.query()
-      .whereIn('vehicleId', unique)
-      .orderBy('id', 'desc')
+    const sales = await VehicleSale.query().whereIn('vehicleId', unique).orderBy('id', 'desc')
     for (const sale of sales) {
       const current = map.get(sale.vehicleId)
       if (!current) {
@@ -277,7 +294,10 @@ export default class VehiclesController {
 
   #withSale(
     row: Record<string, unknown>,
-    sales: Map<number, { status: string; offeredPrice: number; finalPrice: number | null; agencyCommission: number }>
+    sales: Map<
+      number,
+      { status: string; offeredPrice: number; finalPrice: number | null; agencyCommission: number }
+    >
   ) {
     return { ...row, sale: sales.get(Number(row.id)) ?? null }
   }
@@ -311,7 +331,9 @@ export default class VehiclesController {
 
     if (!isPaginatedRequest(request)) {
       const vehicles = await this.#vehicleListQuery(agencyId!, filters).orderBy('id', 'desc')
-      const rows = await Promise.all(vehicles.map((vehicle) => this.#withPhotos(vehicle, serialize)))
+      const rows = await Promise.all(
+        vehicles.map((vehicle) => this.#withPhotos(vehicle, serialize))
+      )
       const ids = rows.map((row) => Number((row as unknown as Record<string, unknown>).id))
       const sales = await this.#saleByVehicle(ids)
       const likes = await this.#likesByVehicle(ids)
@@ -370,7 +392,10 @@ export default class VehiclesController {
       ? await Vehicle.query().where('agencyId', agencyId!).where('plate', plate).first()
       : null
     if (existing) {
-      throw new Exception('Cette immatriculation existe déjà.', { status: 422, code: 'E_PLATE_TAKEN' })
+      throw new Exception('Cette immatriculation existe déjà.', {
+        status: 422,
+        code: 'E_PLATE_TAKEN',
+      })
     }
 
     const offerType = payload.offerType ?? 'rent'
@@ -403,9 +428,9 @@ export default class VehiclesController {
       dailyPrice: payload.dailyPrice,
       salePrice: payload.salePrice ?? null,
       saleNegotiable: payload.saleNegotiable ?? true,
+      depositAmount: payload.depositAmount || null,
       commissionPerDay:
-        payload.commissionPerDay ??
-        (await Setting.current(agencyId!)).commissionPerDay,
+        payload.commissionPerDay ?? (await Setting.current(agencyId!)).commissionPerDay,
       insuranceCompany: payload.insuranceCompany ?? null,
       insuranceExpiresAt: toDate(payload.insuranceExpiresAt) ?? null,
       technicalVisitAt: toDate(payload.technicalVisitAt) ?? null,
@@ -515,10 +540,10 @@ export default class VehiclesController {
     const currentCount = vehicle.photos.length
     if (replace || currentCount === 0) {
       if (validFiles.length < 1 || validFiles.length > VEHICLE_PHOTOS_MAX) {
-        throw new Exception(
-          `Ajoutez entre 1 et ${VEHICLE_PHOTOS_MAX} photos du véhicule.`,
-          { status: 422, code: 'E_VEHICLE_PHOTOS_COUNT' }
-        )
+        throw new Exception(`Ajoutez entre 1 et ${VEHICLE_PHOTOS_MAX} photos du véhicule.`, {
+          status: 422,
+          code: 'E_VEHICLE_PHOTOS_COUNT',
+        })
       }
     } else if (currentCount + validFiles.length > VEHICLE_PHOTOS_MAX) {
       throw new Exception(
@@ -535,9 +560,7 @@ export default class VehiclesController {
     }
 
     const startPosition =
-      replace || currentCount === 0
-        ? 0
-        : Math.max(...vehicle.photos.map((p) => p.position), -1) + 1
+      replace || currentCount === 0 ? 0 : Math.max(...vehicle.photos.map((p) => p.position), -1) + 1
 
     for (const [index, file] of validFiles.entries()) {
       const position = startPosition + index
@@ -577,8 +600,7 @@ export default class VehiclesController {
     }
 
     const ext = photo.path.split('.').pop()?.toLowerCase()
-    const contentType =
-      ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
+    const contentType = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
 
     response.header('Content-Type', contentType)
     response.header(
@@ -719,10 +741,7 @@ export default class VehiclesController {
       mileage: vehicle.mileage,
     }
 
-    if (
-      payload.ownerId !== undefined &&
-      payload.ownerId !== vehicle.ownerId
-    ) {
+    if (payload.ownerId !== undefined && payload.ownerId !== vehicle.ownerId) {
       const gate = await this.#validation.gate({
         agencyId: agencyId!,
         actor: user,
@@ -778,8 +797,7 @@ export default class VehiclesController {
     const nextOfferType = payload.offerType ?? vehicle.offerType
     const nextPlate = payload.plate === undefined ? vehicle.plate : payload.plate?.trim() || null
     assertPlateForRent(nextOfferType, nextPlate)
-    const nextSalePrice =
-      payload.salePrice === undefined ? vehicle.salePrice : payload.salePrice
+    const nextSalePrice = payload.salePrice === undefined ? vehicle.salePrice : payload.salePrice
     if (includesSale(nextOfferType) && (!nextSalePrice || Number(nextSalePrice) <= 0)) {
       throw new Exception('Indiquez un prix de vente valide.', {
         status: 422,
@@ -806,10 +824,10 @@ export default class VehiclesController {
           : payload.chauffeurDailyPrice,
       dailyPrice: payload.dailyPrice ?? vehicle.dailyPrice,
       salePrice: nextSalePrice,
+      depositAmount:
+        payload.depositAmount === undefined ? vehicle.depositAmount : payload.depositAmount || null,
       saleNegotiable:
-        payload.saleNegotiable === undefined
-          ? vehicle.saleNegotiable
-          : payload.saleNegotiable,
+        payload.saleNegotiable === undefined ? vehicle.saleNegotiable : payload.saleNegotiable,
       commissionPerDay: payload.commissionPerDay ?? vehicle.commissionPerDay,
       insuranceCompany:
         payload.insuranceCompany === undefined
@@ -992,9 +1010,9 @@ export default class VehiclesController {
       }
 
       const settings = await Setting.current(agencyId!)
-      if (settings.depositAmount == null || Number(settings.depositAmount) <= 0) {
+      if (!depositRule(vehicle, settings)) {
         throw new Exception(
-          'Renseignez une caution (montant > 0) dans Paramètres avant de demander la publication.',
+          'Renseignez une caution dans Paramètres (montant ou pourcentage), ou sur ce véhicule, avant de demander la publication.',
           { status: 422, code: 'E_DEPOSIT_REQUIRED' }
         )
       }
@@ -1035,6 +1053,13 @@ export default class VehiclesController {
       vehicle,
       action: 'submitted',
     })
+    await this.#notifySuper({
+      type: ADMIN_NOTIFICATION_TYPES.MARKETPLACE_PUBLICATION_REQUEST,
+      title: 'Annonce à valider',
+      body: `${agency.name} demande la publication de ${vehicle.label}.`,
+      href: '/super/publications',
+      meta: { vehicleId: vehicle.id, agencyId: vehicle.agencyId },
+    })
 
     return response.ok({
       ...(await this.#withPhotos(vehicle, serialize)),
@@ -1069,9 +1094,7 @@ export default class VehiclesController {
 
     return response.ok({
       ...(await this.#withPhotos(vehicle, serialize)),
-      message: wasPublished
-        ? 'Véhicule retiré du catalogue.'
-        : 'Demande de publication annulée.',
+      message: wasPublished ? 'Véhicule retiré du catalogue.' : 'Demande de publication annulée.',
     })
   }
 
@@ -1111,7 +1134,21 @@ export default class VehiclesController {
     vehicle.boostReviewedAt = null
     vehicle.boostReviewedByUserId = null
     vehicle.boostRejectionReason = null
+    vehicle.boostEndNotifiedAt = null
     await vehicle.save()
+
+    const agency = await Agency.find(vehicle.agencyId)
+    const period =
+      startsAt || endsAt
+        ? ` (${startsAt?.toFormat('dd/MM') ?? 'dès validation'} → ${endsAt?.toFormat('dd/MM') ?? 'sans fin'})`
+        : ''
+    await this.#notifySuper({
+      type: ADMIN_NOTIFICATION_TYPES.MARKETPLACE_BOOST_REQUEST,
+      title: 'Boost à valider',
+      body: `${agency?.name ?? 'Une agence'} demande un boost pour ${vehicle.label}${period}.`,
+      href: '/super/boosts',
+      meta: { vehicleId: vehicle.id, agencyId: vehicle.agencyId },
+    })
 
     return response.ok({
       ...(await this.#withPhotos(vehicle, serialize)),

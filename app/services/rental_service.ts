@@ -7,6 +7,8 @@ import Rental from '#models/rental'
 import Vehicle from '#models/vehicle'
 import Invoice from '#models/invoice'
 import ClientAccount from '#models/client_account'
+import Setting from '#models/setting'
+import { depositFor, depositRule } from '#services/deposit_service'
 import {
   daysBetween,
   occupancyEndExclusive,
@@ -19,9 +21,81 @@ import OwnerNotificationService from '#services/owner_notification_service'
 import { OWNER_NOTIFICATION_TYPES } from '#constants/owner_notification_types'
 import MarketplaceBookingDecisionNotification from '#mails/marketplace_booking_decision_notification'
 
+export type DepositStatus = 'pending' | 'received' | 'returned'
+
+type DepositBasis = { vehicleId: number; startDate: string; endDate: string; dailyPrice: number }
+
 export default class RentalService {
   #notifications() {
     return new OwnerNotificationService()
+  }
+
+  /** Caution calculée par la règle du véhicule / de l’agence pour ces dates et ce prix. */
+  async #ruleDeposit(agencyId: number, basis: DepositBasis, vehicle?: Vehicle | null) {
+    const v = vehicle ?? (await Vehicle.find(basis.vehicleId))
+    const settings = await Setting.current(agencyId)
+    const total = basis.dailyPrice * daysBetween(basis.startDate, basis.endDate)
+    const amount = depositFor(depositRule(v, settings), total)
+    return amount && amount > 0 ? amount : null
+  }
+
+  /**
+   * Caution après modification : un montant saisi l’emporte ; sinon, tant que la
+   * caution n’a pas été reçue et qu’elle suivait la règle, elle est recalculée.
+   */
+  async #depositAfterChange(
+    rental: Rental,
+    before: DepositBasis,
+    after: DepositBasis,
+    explicit: number | null | undefined,
+    useRule = false
+  ) {
+    if (explicit !== undefined) return explicit && explicit > 0 ? Math.round(explicit) : null
+    if (useRule) return this.#ruleDeposit(rental.agencyId, after)
+    if (rental.depositStatus && rental.depositStatus !== 'pending') return rental.depositAmount
+    const changed =
+      before.vehicleId !== after.vehicleId ||
+      before.startDate !== after.startDate ||
+      before.endDate !== after.endDate ||
+      before.dailyPrice !== after.dailyPrice
+    if (!changed) return rental.depositAmount
+    const previous = await this.#ruleDeposit(rental.agencyId, before)
+    if ((rental.depositAmount ?? null) !== previous) return rental.depositAmount
+    return this.#ruleDeposit(rental.agencyId, after)
+  }
+
+  /** Statut de caution cohérent avec le montant. */
+  #applyDeposit(rental: Rental, amount: number | null) {
+    rental.depositAmount = amount
+    if (!amount) {
+      rental.depositStatus = null
+      rental.depositReceivedAt = null
+      rental.depositReturnedAt = null
+    } else if (!rental.depositStatus) {
+      rental.depositStatus = 'pending'
+    }
+  }
+
+  async setDepositStatus(rental: Rental, status: DepositStatus) {
+    if (!rental.depositAmount) {
+      throw new Exception('Aucune caution n’est prévue sur cette location.', {
+        status: 422,
+        code: 'E_NO_DEPOSIT',
+      })
+    }
+    rental.depositStatus = status
+    if (status === 'pending') {
+      rental.depositReceivedAt = null
+      rental.depositReturnedAt = null
+    } else if (status === 'received') {
+      rental.depositReceivedAt = rental.depositReceivedAt ?? DateTime.now()
+      rental.depositReturnedAt = null
+    } else {
+      rental.depositReceivedAt = rental.depositReceivedAt ?? DateTime.now()
+      rental.depositReturnedAt = DateTime.now()
+    }
+    await rental.save()
+    return rental
   }
 
   async #notifyRental(
@@ -168,7 +242,11 @@ export default class RentalService {
    */
   async syncVehicleStatus(vehicleId: number) {
     const vehicle = await Vehicle.findOrFail(vehicleId)
-    if (vehicle.status === 'Entretien' || vehicle.status === 'Vendu' || vehicle.status === 'À vendre') {
+    if (
+      vehicle.status === 'Entretien' ||
+      vehicle.status === 'Vendu' ||
+      vehicle.status === 'À vendre'
+    ) {
       return vehicle
     }
 
@@ -273,6 +351,8 @@ export default class RentalService {
     notes?: string | null
     source?: string
     createdByUserId?: number | null
+    /** Caution saisie par l’agence ; absente = calculée par la règle. */
+    depositAmount?: number | null
   }) {
     await this.assertNoConflict(payload.vehicleId, payload.startDate, payload.endDate)
 
@@ -296,6 +376,22 @@ export default class RentalService {
       })
     }
 
+    const depositAmount =
+      payload.depositAmount !== undefined
+        ? payload.depositAmount && payload.depositAmount > 0
+          ? Math.round(payload.depositAmount)
+          : null
+        : await this.#ruleDeposit(
+            payload.agencyId,
+            {
+              vehicleId: vehicle.id,
+              startDate: payload.startDate,
+              endDate: payload.endDate,
+              dailyPrice: payload.dailyPrice,
+            },
+            vehicle
+          )
+
     const rental = await Rental.create({
       agencyId: payload.agencyId,
       vehicleId: payload.vehicleId,
@@ -311,6 +407,8 @@ export default class RentalService {
       source: payload.source ?? 'agency',
       createdByUserId: payload.createdByUserId ?? null,
       updatedByUserId: payload.createdByUserId ?? null,
+      depositAmount,
+      depositStatus: depositAmount ? 'pending' : null,
     })
 
     await this.syncVehicleStatus(rental.vehicleId)
@@ -342,6 +440,8 @@ export default class RentalService {
       notes: string | null
       cancelReason: string | null
       cancelledBy: string | null
+      depositAmount: number | null
+      depositAuto: boolean
     }>
   ) {
     const previousVehicleId = rental.vehicleId
@@ -368,6 +468,20 @@ export default class RentalService {
       status = resolveRentalStatus(startDate, endDate)
     }
 
+    const depositAmount = await this.#depositAfterChange(
+      rental,
+      {
+        vehicleId: previousVehicleId,
+        startDate: previousStart,
+        endDate: previousEnd,
+        dailyPrice: rental.dailyPrice,
+      },
+      { vehicleId, startDate, endDate, dailyPrice: payload.dailyPrice ?? rental.dailyPrice },
+      payload.depositAmount,
+      payload.depositAuto === true
+    )
+    this.#applyDeposit(rental, depositAmount)
+
     rental.merge({
       vehicleId,
       clientId: payload.clientId ?? rental.clientId,
@@ -377,9 +491,7 @@ export default class RentalService {
       status,
       notes: payload.notes === undefined ? rental.notes : payload.notes,
       cancelReason:
-        status === 'Annulée'
-          ? (payload.cancelReason ?? rental.cancelReason)
-          : rental.cancelReason,
+        status === 'Annulée' ? (payload.cancelReason ?? rental.cancelReason) : rental.cancelReason,
       cancelledAt: status === 'Annulée' ? (rental.cancelledAt ?? DateTime.now()) : null,
       cancelledBy:
         status === 'Annulée' ? (payload.cancelledBy ?? rental.cancelledBy ?? 'agency') : null,
@@ -439,10 +551,7 @@ export default class RentalService {
     return rental
   }
 
-  async cancel(
-    rental: Rental,
-    options?: { reason?: string | null; cancelledBy?: string }
-  ) {
+  async cancel(rental: Rental, options?: { reason?: string | null; cancelledBy?: string }) {
     const previousStart = rental.startDate.toISODate()!
     const previousEnd = rental.endDate.toISODate()!
     rental.status = 'Annulée'
@@ -542,7 +651,6 @@ export default class RentalService {
 
     return { rental, extension }
   }
-
 
   /**
    * Confirme une demande marketplace (En attente → statut calendaire).

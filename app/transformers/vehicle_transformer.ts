@@ -25,6 +25,7 @@ export default class VehicleTransformer extends BaseTransformer<Vehicle> {
         'dailyPrice',
         'salePrice',
         'saleNegotiable',
+        'depositAmount',
         'commissionPerDay',
         'insuranceCompany',
         'insuranceExpiresAt',

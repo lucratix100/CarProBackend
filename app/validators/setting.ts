@@ -6,6 +6,9 @@ export const updateSettingsValidator = vine.create({
   tvaRate: vine.number().min(0).max(1).optional(),
   rentalConditions: vine.string().trim().maxLength(10000).nullable().optional(),
   depositAmount: vine.number().min(0).nullable().optional(),
+  depositMode: vine.enum(['fixed', 'percent']).optional(),
+  depositPercent: vine.number().min(0).max(500).nullable().optional(),
+  depositMinimum: vine.number().min(0).nullable().optional(),
   whatsappPhone: vine.string().trim().maxLength(32).nullable().optional(),
   documentHeaderColor: vine
     .string()

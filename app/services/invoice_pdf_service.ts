@@ -6,6 +6,7 @@ import type Invoice from '#models/invoice'
 import Agency from '#models/agency'
 import Setting from '#models/setting'
 import { invoiceAmounts } from '#services/finance_service'
+import { invoiceBalance } from '#services/invoice_payment_service'
 import { resolvePublicLogoPath } from '#services/agency_logo_upload_service'
 import { headerTheme, type DocumentTheme } from '#services/document_header_color'
 import { resolvePdfLogoBuffer } from '#services/brand_assets'
@@ -65,6 +66,8 @@ function statusColors(status: string, theme: DocumentTheme) {
       return { bg: C.dangerBg, fg: C.danger }
     case 'Partiellement payée':
       return { bg: C.warningBg, fg: C.warning }
+    case 'Annulée':
+      return { bg: C.lineSoft, fg: C.muted }
     default:
       return { bg: theme.accentSoft, fg: theme.accent }
   }
@@ -345,7 +348,7 @@ export default class InvoicePdfService {
       (sum, payment) => (payment.cancelledAt ? sum : sum + Number(payment.amount)),
       0
     )
-    const balance = Math.max(0, amounts.ttc - amountPaid)
+    const balance = invoiceBalance(invoice.status, amounts.ttc, amountPaid)
     const invoiceRef = `PCS-FAC-${String(invoice.id).padStart(5, '0')}`
     const client = invoice.client
     const rental = invoice.rental

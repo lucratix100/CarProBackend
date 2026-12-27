@@ -1,7 +1,7 @@
 import vine from '@vinejs/vine'
 
 const isoDate = () => vine.string().regex(/^\d{4}-\d{2}-\d{2}$/)
-const invoiceStatuses = ['Payée', 'En attente', 'En retard', 'Partiellement payée'] as const
+const invoiceStatuses = ['Payée', 'En attente', 'En retard', 'Partiellement payée', 'Annulée'] as const
 
 export const createInvoiceValidator = vine.create({
   clientId: vine.number().positive(),

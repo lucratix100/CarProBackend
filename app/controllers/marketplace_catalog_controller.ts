@@ -7,12 +7,11 @@ import VehiclePhoto from '#models/vehicle_photo'
 import City from '#models/city'
 import Agency from '#models/agency'
 import Setting from '#models/setting'
+import { depositRule } from '#services/deposit_service'
 import Rental from '#models/rental'
 import RentalService from '#services/rental_service'
 import MarketplaceReviewService from '#services/marketplace_review_service'
-import AgencyLogoUploadService, {
-  marketplaceLogoUrl,
-} from '#services/agency_logo_upload_service'
+import AgencyLogoUploadService, { marketplaceLogoUrl } from '#services/agency_logo_upload_service'
 import CityTransformer from '#transformers/city_transformer'
 import { todayISO } from '#services/finance_service'
 import { includesRent, includesSale } from '#constants/offer_types'
@@ -97,9 +96,7 @@ export default class MarketplaceCatalogController {
       query.whereIn('status', ['Disponible', 'Loué', 'À vendre'])
     } else {
       // Location (défaut) : exclure les véhicules vente-only
-      query
-        .whereIn('offerType', ['rent', 'both'])
-        .whereIn('status', ['Disponible', 'Loué'])
+      query.whereIn('offerType', ['rent', 'both']).whereIn('status', ['Disponible', 'Loué'])
     }
 
     return query
@@ -148,9 +145,8 @@ export default class MarketplaceCatalogController {
     const maxPrice = request.input('maxPrice')
     const q = request.input('q')
     const offerTypeRaw = String(request.input('offerType') || 'rent')
-    const offerType = (['rent', 'sale', 'both'].includes(offerTypeRaw)
-      ? offerTypeRaw
-      : 'rent') as 'rent' | 'sale' | 'both'
+    const offerType = (['rent', 'sale', 'both'].includes(offerTypeRaw) ? offerTypeRaw : 'rent') as
+      'rent' | 'sale' | 'both'
     const sortRaw = String(request.input('sort') || 'price_asc')
     const sort = ['price_asc', 'price_desc', 'rating_desc'].includes(sortRaw)
       ? sortRaw
@@ -342,9 +338,8 @@ export default class MarketplaceCatalogController {
 
   async show({ params, request, response }: HttpContext) {
     const offerTypeRaw = String(request.input('offerType') || 'both')
-    const offerType = (['rent', 'sale', 'both'].includes(offerTypeRaw)
-      ? offerTypeRaw
-      : 'both') as 'rent' | 'sale' | 'both'
+    const offerType = (['rent', 'sale', 'both'].includes(offerTypeRaw) ? offerTypeRaw : 'both') as
+      'rent' | 'sale' | 'both'
 
     const vehicle = await this.#publishedVehicleQuery(offerType)
       .where('id', params.id)
@@ -378,6 +373,7 @@ export default class MarketplaceCatalogController {
         }),
         marque: vehicle.marque ? { id: vehicle.marque.id, name: vehicle.marque.name } : null,
         modele: vehicle.modele ? { id: vehicle.modele.id, name: vehicle.modele.name } : null,
+        deposit: depositRule(vehicle, settings),
       }),
     })
   }
@@ -403,9 +399,7 @@ export default class MarketplaceCatalogController {
     const vehicle = await this.#publishedVehicleQuery().where('id', params.id).firstOrFail()
 
     const conflict =
-      startDate && endDate
-        ? await this.#rentals.findConflict(vehicle.id, startDate, endDate)
-        : null
+      startDate && endDate ? await this.#rentals.findConflict(vehicle.id, startDate, endDate) : null
 
     const busyRows = await Rental.query()
       .where('vehicleId', vehicle.id)
@@ -438,9 +432,7 @@ export default class MarketplaceCatalogController {
       .where('vehicleId', vehicle.id)
       .firstOrFail()
 
-    const absolutePath = photo.path.startsWith('/')
-      ? photo.path
-      : `${process.cwd()}/${photo.path}`
+    const absolutePath = photo.path.startsWith('/') ? photo.path : `${process.cwd()}/${photo.path}`
 
     try {
       await access(absolutePath)

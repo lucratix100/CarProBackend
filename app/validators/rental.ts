@@ -10,6 +10,7 @@ export const createRentalValidator = vine.create({
   endDate: isoDate(),
   dailyPrice: vine.number().min(0),
   amountPaid: vine.number().min(0).optional(),
+  depositAmount: vine.number().withoutDecimals().min(0).nullable().optional(),
   status: vine.enum(rentalStatuses),
   notes: vine.string().trim().maxLength(2000).optional(),
 })
@@ -21,6 +22,9 @@ export const updateRentalValidator = vine.create({
   endDate: isoDate().optional(),
   dailyPrice: vine.number().min(0).optional(),
   amountPaid: vine.number().min(0).optional(),
+  depositAmount: vine.number().withoutDecimals().min(0).nullable().optional(),
+  /** Revenir à la règle de caution de l’agence / du véhicule. */
+  depositAuto: vine.boolean().optional(),
   status: vine.enum(rentalStatuses).optional(),
   notes: vine.string().trim().maxLength(2000).nullable().optional(),
   cancelReason: vine.string().trim().minLength(2).maxLength(2000).optional(),
@@ -36,8 +40,14 @@ export const marketplaceBookingValidator = vine.create({
   vehicleId: vine.number().positive(),
   startDate: isoDate(),
   endDate: isoDate(),
-  pickupTime: vine.string().regex(/^\d{2}:\d{2}$/).optional(),
-  returnTime: vine.string().regex(/^\d{2}:\d{2}$/).optional(),
+  pickupTime: vine
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
+  returnTime: vine
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
   notes: vine.string().trim().maxLength(2000).optional(),
   /** Chauffeur en option, facturé en supplément par jour. */
   withChauffeur: vine.boolean().optional(),
@@ -59,4 +69,8 @@ export const rejectRentalValidator = vine.create({
 
 export const cancelRentalValidator = vine.create({
   reason: vine.string().trim().minLength(2).maxLength(2000).optional(),
+})
+
+export const rentalDepositStatusValidator = vine.create({
+  status: vine.enum(['pending', 'received', 'returned'] as const),
 })

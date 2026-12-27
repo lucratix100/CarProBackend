@@ -6,7 +6,13 @@ import Rental from '#models/rental'
 import Setting from '#models/setting'
 import { invoiceAmounts, todayISO } from '#services/finance_service'
 
-export const INVOICE_STATUSES = ['Payée', 'En attente', 'En retard', 'Partiellement payée'] as const
+export const INVOICE_STATUSES = [
+  'Payée',
+  'En attente',
+  'En retard',
+  'Partiellement payée',
+  'Annulée',
+] as const
 
 export type CreatePaymentPayload = {
   amount: number
@@ -17,11 +23,19 @@ export type CreatePaymentPayload = {
 }
 
 export function resolveInvoiceStatus(totalPaid: number, amountTtc: number, rentalStatus?: string | null) {
+  // A cancelled rental owes nothing: its invoice must not count as money to collect.
+  if (rentalStatus === 'Annulée') return 'Annulée' as const
   if (amountTtc <= 0) return 'En attente' as const
   if (totalPaid >= amountTtc) return 'Payée' as const
   if (totalPaid > 0) return 'Partiellement payée' as const
   if (rentalStatus === 'Terminée') return 'En retard' as const
   return 'En attente' as const
+}
+
+/** What is still owed on an invoice; nothing once it is cancelled. */
+export function invoiceBalance(status: string, amountTtc: number, totalPaid: number) {
+  if (status === 'Annulée') return 0
+  return Math.max(0, amountTtc - totalPaid)
 }
 
 export default class InvoicePaymentService {
@@ -47,7 +61,7 @@ export default class InvoicePaymentService {
 
     invoice.status = resolveInvoiceStatus(totalPaid, ttc, rentalStatus)
     await invoice.save()
-    return { totalPaid, balanceDue: Math.max(0, ttc - totalPaid), ttc }
+    return { totalPaid, balanceDue: invoiceBalance(invoice.status, ttc, totalPaid), ttc }
   }
 
   async ensureInitialPayment(invoice: Invoice, amount: number, note = 'Acompte initial') {

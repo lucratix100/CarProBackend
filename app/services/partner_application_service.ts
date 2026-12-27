@@ -122,6 +122,20 @@ export default class PartnerApplicationService {
       createdOwnerId: null,
     })
 
+    if (type === 'agency') {
+      try {
+        await this.#notifications.notifySuperAdmins({
+          type: ADMIN_NOTIFICATION_TYPES.PARTNER_AGENCY_APPLICATION,
+          title: 'Nouvelle agence candidate',
+          body: `${application.agencyName} (${application.fullName}) souhaite rejoindre mobiprofil.`,
+          href: '/super/candidatures',
+          meta: { applicationId: application.id },
+        })
+      } catch (error) {
+        logger.warn({ err: error }, '[partner] notif super admin agency application failed')
+      }
+    }
+
     if (type === 'owner' && requestedAgency) {
       try {
         await this.#notifications.notifyAgencyAdmins(requestedAgency.id, {
@@ -229,7 +243,11 @@ export default class PartnerApplicationService {
         }
       }))
     } catch (error) {
-      throw this.#approvalError(error, 'E_PARTNER_APPROVE_AGENCY', '[partner] approve agency failed')
+      throw this.#approvalError(
+        error,
+        'E_PARTNER_APPROVE_AGENCY',
+        '[partner] approve agency failed'
+      )
     }
 
     await this.#adminInvites.dispatchInvitationEmail(adminUser, agency, activationUrl)

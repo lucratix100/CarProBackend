@@ -82,7 +82,11 @@ function text(doc: Doc, value: string, x: number, y: number, opts: PDFKit.Mixins
 
 function hline(doc: Doc, x: number, y: number, w: number, color: string = C.lineSoft) {
   doc.save()
-  doc.moveTo(x, y).lineTo(x + w, y).lineWidth(0.6).stroke(color)
+  doc
+    .moveTo(x, y)
+    .lineTo(x + w, y)
+    .lineWidth(0.6)
+    .stroke(color)
   doc.restore()
 }
 
@@ -297,7 +301,10 @@ function drawFinance(
       .fontSize(8.5)
       .fillColor(row.emphasize ? theme.accent : C.body)
     text(doc, row.label, M.left + 8, ry, { width: CONTENT_W * 0.55 })
-    doc.font('Helvetica-Bold').fontSize(9).fillColor(row.emphasize ? theme.accent : C.ink)
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(9)
+      .fillColor(row.emphasize ? theme.accent : C.ink)
     text(doc, row.value, M.left + 8, ry, { width: CONTENT_W - 16, align: 'right' })
   })
 
@@ -307,8 +314,9 @@ function drawFinance(
 function drawClauses(doc: Doc, y: number, clauses: string[], theme: DocumentTheme) {
   let cy = sectionTitle(doc, '05 — Conditions générales', M.left, y, CONTENT_W, theme)
   const colW = (CONTENT_W - 16) / 2
-  const left = clauses.slice(0, 3)
-  const right = clauses.slice(3)
+  const perColumn = Math.ceil(clauses.length / 2)
+  const left = clauses.slice(0, perColumn)
+  const right = clauses.slice(perColumn)
 
   left.forEach((clause, i) => {
     const iy = cy + i * 22
@@ -328,7 +336,7 @@ function drawClauses(doc: Doc, y: number, clauses: string[], theme: DocumentThem
     text(doc, clause, ix + 12, iy, { width: colW - 8, lineGap: 1 })
   })
 
-  return cy + 3 * 22 + 10
+  return cy + perColumn * 22 + 10
 }
 
 function drawNotes(doc: Doc, y: number, notes: string, theme: DocumentTheme) {
@@ -420,17 +428,13 @@ export default class RentalContractService {
     if (agencyId !== undefined) {
       query.where('agencyId', agencyId)
     }
-    return query
-      .preload('client')
-      .preload('vehicle')
-      .firstOrFail()
+    return query.preload('client').preload('vehicle').firstOrFail()
   }
 
   async generate(rental: Rental) {
     const settings = await Setting.current(rental.agencyId)
     const agency = await Agency.find(rental.agencyId)
-    const publicLogoPath =
-      agency && settings ? resolvePublicLogoPath(agency, settings) : null
+    const publicLogoPath = agency && settings ? resolvePublicLogoPath(agency, settings) : null
     const logoAbsolutePath = publicLogoPath ? app.makePath(publicLogoPath) : null
     const finance = await rentalFinancials(rental)
     const vehicle = rental.vehicle
@@ -472,6 +476,10 @@ export default class RentalContractService {
         emphasize: true,
       },
     ]
+    const deposit = Number(rental.depositAmount ?? 0)
+    if (deposit > 0) {
+      financeRows.push({ label: 'Caution (en plus du prix)', value: formatCfa(deposit) })
+    }
 
     const clauses = [
       'Restitution du véhicule dans son état initial, hors usure normale.',
@@ -481,13 +489,16 @@ export default class RentalContractService {
       'Sinistre, panne ou vol : informer immédiatement le Loueur.',
       'Le solde est exigible à la restitution, sauf accord contraire.',
     ]
+    if (deposit > 0) {
+      clauses.push(
+        `Caution de ${formatCfa(deposit)} remise au départ, restituée au retour déduction faite des éventuels dommages, amendes ou frais.`
+      )
+    }
 
     const logo = await resolvePdfLogoBuffer(logoAbsolutePath)
     const publicSignaturePath =
       agency && settings ? resolvePublicSignaturePath(agency, settings) : null
-    const signatureAbsolutePath = publicSignaturePath
-      ? app.makePath(publicSignaturePath)
-      : null
+    const signatureAbsolutePath = publicSignaturePath ? app.makePath(publicSignaturePath) : null
     const signature = await preparePdfSignature(signatureAbsolutePath)
     return new Promise<Buffer>((resolve, reject) => {
       const doc = new PDFDocument({

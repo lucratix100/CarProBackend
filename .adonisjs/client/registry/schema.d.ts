@@ -1339,6 +1339,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/rentals_controller').default['reject']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'rentals.rentals.deposit': {
+    methods: ["POST"]
+    pattern: '/api/v1/rentals/:id/deposit'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/rental').rentalDepositStatusValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/rental').rentalDepositStatusValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/rentals_controller').default['deposit']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/rentals_controller').default['deposit']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'rentals.rentals.show': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/rentals/:id'
@@ -1834,6 +1846,54 @@ export interface Registry {
   'admin_notifications.admin_notifications.mark_all_read': {
     methods: ["POST"]
     pattern: '/api/v1/admin-notifications/read-all'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_notifications_controller').default['markAllRead']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_notifications_controller').default['markAllRead']>>>
+    }
+  }
+  'super_notifications.admin_notifications.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/super-notifications'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_notifications_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_notifications_controller').default['index']>>>
+    }
+  }
+  'super_notifications.admin_notifications.unread_count': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/super-notifications/unread-count'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_notifications_controller').default['unreadCount']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_notifications_controller').default['unreadCount']>>>
+    }
+  }
+  'super_notifications.admin_notifications.mark_read': {
+    methods: ["PATCH"]
+    pattern: '/api/v1/super-notifications/:id/read'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/admin_notifications_controller').default['markRead']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/admin_notifications_controller').default['markRead']>>>
+    }
+  }
+  'super_notifications.admin_notifications.mark_all_read': {
+    methods: ["POST"]
+    pattern: '/api/v1/super-notifications/read-all'
     types: {
       body: {}
       paramsTuple: []
