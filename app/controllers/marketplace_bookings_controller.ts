@@ -1,4 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import { quoteVehicle } from '#services/pricing_service'
 import { Exception } from '@adonisjs/core/exceptions'
 import Vehicle from '#models/vehicle'
 import Rental from '#models/rental'
@@ -107,7 +108,11 @@ export default class MarketplaceBookingsController {
       scheduleParts.length > 0 ? `Horaires : ${scheduleParts.join(' · ')}` : null
     const withChauffeur = payload.withChauffeur === true
     // Lève une 422 si le chauffeur est demandé mais non proposé.
-    const dailyPrice = bookingDailyPrice(vehicle, withChauffeur)
+    bookingDailyPrice(vehicle, withChauffeur)
+    // Prix moyen par jour selon les règles de l’agence (week-end, saisons, longue durée),
+    // figé sur la location : facture, propriétaire et prolongations s’en servent.
+    const quote = await quoteVehicle(vehicle, payload.startDate, payload.endDate, withChauffeur)
+    const dailyPrice = quote.dailyPrice
     const chauffeurNote = withChauffeur
       ? `Avec chauffeur (+${vehicle.chauffeurDailyPrice} FCFA/jour)`
       : null

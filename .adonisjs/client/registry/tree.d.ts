@@ -153,6 +153,7 @@ export interface ApiDefinition {
       expenses: typeof routes['vehicles.vehicles.expenses']
       summary: typeof routes['vehicles.vehicles.summary']
       position: typeof routes['vehicles.vehicles.position']
+      quote: typeof routes['vehicles.vehicles.quote']
       uploadPhotos: typeof routes['vehicles.vehicles.upload_photos']
       photoFile: typeof routes['vehicles.vehicles.photo_file']
       destroyPhoto: typeof routes['vehicles.vehicles.destroy_photo']
@@ -336,6 +337,7 @@ export interface ApiDefinition {
       vehicles: typeof routes['marketplace.marketplace_catalog.vehicles']
       show: typeof routes['marketplace.marketplace_catalog.show']
       availability: typeof routes['marketplace.marketplace_catalog.availability']
+      quote: typeof routes['marketplace.marketplace_catalog.quote']
       photoFile: typeof routes['marketplace.marketplace_catalog.photo_file']
       agencyLogo: typeof routes['marketplace.marketplace_catalog.agency_logo']
     }

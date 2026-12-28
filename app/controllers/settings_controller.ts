@@ -7,6 +7,8 @@ import AgencyLogoUploadService from '#services/agency_logo_upload_service'
 import AgencySignatureUploadService from '#services/agency_signature_upload_service'
 import { updateSettingsValidator } from '#validators/setting'
 import { toWhatsappDigits } from '#services/agency_whatsapp_service'
+import AuditService from '#services/audit_service'
+import { hasPricingRules, normalizePricingRules } from '#services/pricing_service'
 
 export default class SettingsController {
   #logos = new AgencyLogoUploadService()
@@ -23,7 +25,7 @@ export default class SettingsController {
     return serialize(SettingTransformer.transform(settings))
   }
 
-  async update({ request, serialize, agencyId }: HttpContext) {
+  async update({ auth, request, serialize, agencyId }: HttpContext) {
     const settings = await this.#loadSettings(agencyId!)
     const payload = await request.validateUsing(updateSettingsValidator)
 
@@ -36,6 +38,24 @@ export default class SettingsController {
         { status: 422, code: 'E_INVALID_WHATSAPP_PHONE' }
       )
     }
+
+    // Règles de prix : relues et nettoyées ; une règle vide revient au prix fixe.
+    const previousRules = normalizePricingRules(settings.pricingRules)
+    let nextRules = previousRules
+    if (payload.pricingRules !== undefined) {
+      nextRules = normalizePricingRules(payload.pricingRules)
+      const invalid = (payload.pricingRules?.seasons ?? []).find(
+        (season) => season.endDate < season.startDate
+      )
+      if (invalid) {
+        throw new Exception(`Saison « ${invalid.name} » : la fin est avant le début.`, {
+          status: 422,
+          code: 'E_PRICING_SEASON_DATES',
+        })
+      }
+      settings.pricingRules = hasPricingRules(nextRules) ? nextRules : null
+    }
+    const pricingChanged = JSON.stringify(previousRules) !== JSON.stringify(nextRules)
 
     settings.merge({
       companyName: payload.companyName ?? settings.companyName,
@@ -70,6 +90,20 @@ export default class SettingsController {
         : settings.documentHeaderColor,
     })
     await settings.save()
+    if (pricingChanged) {
+      await new AuditService().log({
+        actor: auth.use('api').getUserOrFail(),
+        agencyId: agencyId!,
+        action: 'settings.pricing_rules.update',
+        module: 'settings',
+        entityType: 'setting',
+        entityId: settings.id,
+        oldValues: { pricingRules: previousRules },
+        newValues: { pricingRules: nextRules },
+        summary: 'Règles de prix modifiées (week-end, saisons, longue durée)',
+        ip: request.ip(),
+      })
+    }
     await settings.load('agency')
     return serialize(SettingTransformer.transform(settings))
   }

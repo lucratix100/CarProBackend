@@ -40,6 +40,12 @@ export const marketplaceReviewValidator = vine.create({
   comment: vine.string().trim().maxLength(2000).optional(),
 })
 
+export const quoteValidator = vine.create({
+  startDate: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  endDate: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  withChauffeur: vine.boolean().optional(),
+})
+
 export const listReviewsValidator = vine.create({
   page: vine.number().withoutDecimals().min(1).optional(),
   perPage: vine.number().withoutDecimals().min(1).max(50).optional(),

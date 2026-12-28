@@ -1027,6 +1027,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vehicles_controller').default['position']>>>
     }
   }
+  'vehicles.vehicles.quote': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/vehicles/:id/quote'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/marketplace').quoteValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/vehicles_controller').default['quote']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vehicles_controller').default['quote']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'vehicles.vehicles.upload_photos': {
     methods: ["POST"]
     pattern: '/api/v1/vehicles/:id/photos'
@@ -2453,6 +2465,18 @@ export interface Registry {
       query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_catalog_controller').default['availability']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_catalog_controller').default['availability']>>>
+    }
+  }
+  'marketplace.marketplace_catalog.quote': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/marketplace/vehicles/:id/quote'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/marketplace').quoteValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_catalog_controller').default['quote']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_catalog_controller').default['quote']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
   'marketplace.marketplace_catalog.photo_file': {

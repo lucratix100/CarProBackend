@@ -293,6 +293,9 @@ router
           .get('/:id/position', [controllers.Vehicles, 'position'])
           .use(middleware.permission({ permission: 'vehicles.view' }))
         router
+          .get('/:id/quote', [controllers.Vehicles, 'quote'])
+          .use(middleware.permission({ permission: 'vehicles.view' }))
+        router
           .post('/:id/photos', [controllers.Vehicles, 'uploadPhotos'])
           .use(middleware.permission({ permission: 'vehicles.manage_documents' }))
         router
@@ -713,6 +716,7 @@ router
         router.get('vehicles', [controllers.MarketplaceCatalog, 'vehicles'])
         router.get('vehicles/:id', [controllers.MarketplaceCatalog, 'show'])
         router.get('vehicles/:id/availability', [controllers.MarketplaceCatalog, 'availability'])
+        router.get('vehicles/:id/quote', [controllers.MarketplaceCatalog, 'quote'])
         router.get('vehicles/:id/photos/:photoId', [controllers.MarketplaceCatalog, 'photoFile'])
         router.get('agencies/:id/logo', [controllers.MarketplaceCatalog, 'agencyLogo'])
         router.get('vehicles/:id/reviews', [controllers.MarketplaceReview, 'forVehicle'])

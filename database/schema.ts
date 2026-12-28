@@ -794,7 +794,7 @@ export class RentalSchema extends BaseModel {
 }
 
 export class SettingSchema extends BaseModel {
-  static $columns = ['agencyId', 'commissionPerDay', 'companyName', 'createdAt', 'depositAmount', 'depositMinimum', 'depositMode', 'depositPercent', 'documentHeaderColor', 'id', 'logoPath', 'logoPendingPath', 'logoRejectionReason', 'rentalConditions', 'signaturePath', 'signaturePendingPath', 'signatureRejectionReason', 'tvaRate', 'updatedAt', 'whatsappPhone'] as const
+  static $columns = ['agencyId', 'commissionPerDay', 'companyName', 'createdAt', 'depositAmount', 'depositMinimum', 'depositMode', 'depositPercent', 'documentHeaderColor', 'id', 'logoPath', 'logoPendingPath', 'logoRejectionReason', 'pricingRules', 'rentalConditions', 'signaturePath', 'signaturePendingPath', 'signatureRejectionReason', 'tvaRate', 'updatedAt', 'whatsappPhone'] as const
   $columns = SettingSchema.$columns
   @column()
   declare agencyId: number
@@ -822,6 +822,8 @@ export class SettingSchema extends BaseModel {
   declare logoPendingPath: string | null
   @column()
   declare logoRejectionReason: string | null
+  @column()
+  declare pricingRules: any | null
   @column()
   declare rentalConditions: string | null
   @column()

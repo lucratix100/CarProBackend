@@ -1,4 +1,6 @@
 import { createReadStream } from 'node:fs'
+import { quoteVehicle } from '#services/pricing_service'
+import { quoteValidator } from '#validators/marketplace'
 import AdminNotificationService, {
   type AdminNotifyPayload,
 } from '#services/admin_notification_service'
@@ -530,6 +532,22 @@ export default class VehiclesController {
       .firstOrFail()
     if (!(await agencyCanTrack(agencyId!))) return GPS_CLOSED
     return gpsPositionFor(vehicle)
+  }
+
+  /** Devis selon les règles de prix de l’agence (week-end, saisons, longue durée). */
+  async quote({ params, request, agencyId }: HttpContext) {
+    const vehicle = await Vehicle.query()
+      .where('id', params.id)
+      .where('agencyId', agencyId!)
+      .firstOrFail()
+    const payload = await request.validateUsing(quoteValidator)
+    if (payload.endDate < payload.startDate) {
+      throw new Exception('La date de fin doit être postérieure ou égale à la date de début.', {
+        status: 422,
+        code: 'E_INVALID_DATES',
+      })
+    }
+    return quoteVehicle(vehicle, payload.startDate, payload.endDate, payload.withChauffeur === true)
   }
 
   async show({ params, serialize, agencyId }: HttpContext) {

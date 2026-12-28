@@ -1,4 +1,7 @@
 import { createReadStream } from 'node:fs'
+import { quoteVehicle } from '#services/pricing_service'
+import { quoteValidator } from '#validators/marketplace'
+import { bookingDailyPrice } from '#services/vehicle_features_service'
 import { access } from 'node:fs/promises'
 import type { HttpContext } from '@adonisjs/core/http'
 import { Exception } from '@adonisjs/core/exceptions'
@@ -423,6 +426,22 @@ export default class MarketplaceCatalogController {
         status: row.status,
       })),
     })
+  }
+
+  /** Devis public : prix exact pour ces dates, avec le détail des règles appliquées. */
+  async quote({ params, request }: HttpContext) {
+    const payload = await request.validateUsing(quoteValidator)
+    if (payload.endDate < payload.startDate) {
+      throw new Exception('La date de fin doit être postérieure ou égale à la date de début.', {
+        status: 422,
+        code: 'E_INVALID_DATES',
+      })
+    }
+    const vehicle = await this.#publishedVehicleQuery().where('id', params.id).firstOrFail()
+    const withChauffeur = payload.withChauffeur === true
+    // Lève une 422 si le chauffeur est demandé mais non proposé.
+    bookingDailyPrice(vehicle, withChauffeur)
+    return quoteVehicle(vehicle, payload.startDate, payload.endDate, withChauffeur)
   }
 
   async photoFile({ params, response }: HttpContext) {

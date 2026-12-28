@@ -10,6 +10,30 @@ export const updateSettingsValidator = vine.create({
   depositPercent: vine.number().min(0).max(500).nullable().optional(),
   depositMinimum: vine.number().min(0).nullable().optional(),
   whatsappPhone: vine.string().trim().maxLength(32).nullable().optional(),
+  pricingRules: vine
+    .object({
+      weekendPercent: vine.number().withoutDecimals().min(0).max(200),
+      seasons: vine
+        .array(
+          vine.object({
+            name: vine.string().trim().minLength(1).maxLength(60),
+            startDate: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+            endDate: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+            percent: vine.number().withoutDecimals().min(1).max(200),
+          })
+        )
+        .maxLength(20),
+      longStay: vine
+        .array(
+          vine.object({
+            minDays: vine.number().withoutDecimals().min(2).max(365),
+            percent: vine.number().withoutDecimals().min(1).max(90),
+          })
+        )
+        .maxLength(5),
+    })
+    .nullable()
+    .optional(),
   documentHeaderColor: vine
     .string()
     .trim()

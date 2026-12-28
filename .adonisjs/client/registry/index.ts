@@ -516,6 +516,12 @@ const routes = {
     tokens: [{"old":"/api/v1/vehicles/:id/position","type":0,"val":"api","end":""},{"old":"/api/v1/vehicles/:id/position","type":0,"val":"v1","end":""},{"old":"/api/v1/vehicles/:id/position","type":0,"val":"vehicles","end":""},{"old":"/api/v1/vehicles/:id/position","type":1,"val":"id","end":""},{"old":"/api/v1/vehicles/:id/position","type":0,"val":"position","end":""}],
     types: placeholder as Registry['vehicles.vehicles.position']['types'],
   },
+  'vehicles.vehicles.quote': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/vehicles/:id/quote',
+    tokens: [{"old":"/api/v1/vehicles/:id/quote","type":0,"val":"api","end":""},{"old":"/api/v1/vehicles/:id/quote","type":0,"val":"v1","end":""},{"old":"/api/v1/vehicles/:id/quote","type":0,"val":"vehicles","end":""},{"old":"/api/v1/vehicles/:id/quote","type":1,"val":"id","end":""},{"old":"/api/v1/vehicles/:id/quote","type":0,"val":"quote","end":""}],
+    types: placeholder as Registry['vehicles.vehicles.quote']['types'],
+  },
   'vehicles.vehicles.upload_photos': {
     methods: ["POST"],
     pattern: '/api/v1/vehicles/:id/photos',
@@ -1229,6 +1235,12 @@ const routes = {
     pattern: '/api/v1/marketplace/vehicles/:id/availability',
     tokens: [{"old":"/api/v1/marketplace/vehicles/:id/availability","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/vehicles/:id/availability","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/vehicles/:id/availability","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/vehicles/:id/availability","type":0,"val":"vehicles","end":""},{"old":"/api/v1/marketplace/vehicles/:id/availability","type":1,"val":"id","end":""},{"old":"/api/v1/marketplace/vehicles/:id/availability","type":0,"val":"availability","end":""}],
     types: placeholder as Registry['marketplace.marketplace_catalog.availability']['types'],
+  },
+  'marketplace.marketplace_catalog.quote': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/marketplace/vehicles/:id/quote',
+    tokens: [{"old":"/api/v1/marketplace/vehicles/:id/quote","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/vehicles/:id/quote","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/vehicles/:id/quote","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/vehicles/:id/quote","type":0,"val":"vehicles","end":""},{"old":"/api/v1/marketplace/vehicles/:id/quote","type":1,"val":"id","end":""},{"old":"/api/v1/marketplace/vehicles/:id/quote","type":0,"val":"quote","end":""}],
+    types: placeholder as Registry['marketplace.marketplace_catalog.quote']['types'],
   },
   'marketplace.marketplace_catalog.photo_file': {
     methods: ["GET","HEAD"],

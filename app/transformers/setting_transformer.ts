@@ -2,6 +2,7 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
 import type Setting from '#models/setting'
 import { agencyLogoStatus } from '#services/agency_logo_upload_service'
 import { agencySignatureStatus } from '#services/agency_signature_upload_service'
+import { normalizePricingRules } from '#services/pricing_service'
 
 export default class SettingTransformer extends BaseTransformer<Setting> {
   toObject() {
@@ -28,6 +29,7 @@ export default class SettingTransformer extends BaseTransformer<Setting> {
         'createdAt',
         'updatedAt',
       ]),
+      pricingRules: normalizePricingRules(this.resource.pricingRules),
       canUseCustomLogo,
       canUseCustomSignature,
       logoStatus: status,
