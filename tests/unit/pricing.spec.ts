@@ -74,8 +74,8 @@ test.group('Règles de prix', () => {
     assert.equal(week.days, 7)
     assert.equal(week.weekendExtra, 8000)
     assert.equal(week.longStayPercent, 10)
-    assert.equal(week.longStayDiscount, 14800)
-    // 133 200 exact, arrondi au franc par jour : 19 029 × 7.
+    // 133 200 exact, arrondi au franc par jour : 19 029 × 7 ; l’écart passe sur la réduction.
+    assert.equal(week.longStayDiscount, 14797)
     assert.equal(week.dailyPrice, 19029)
     assert.equal(week.total, 133203)
     const month = quoteRental({

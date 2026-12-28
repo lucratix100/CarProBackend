@@ -132,18 +132,31 @@ export function quoteRental(input: {
   const exactTotal = vehicleTotal - longStayDiscount + chauffeur * days
   const dailyPrice = Math.max(0, Math.round(exactTotal / days))
 
+  // Le détail affiché doit tomber juste sur le total facturé : l’écart d’arrondi
+  // (moins d’un franc par jour) est porté par le dernier ajustement présent.
+  const lines = {
+    weekend: Math.round(weekendExtra),
+    season: Math.round(seasonExtra),
+    discount: Math.round(longStayDiscount),
+  }
+  const total = dailyPrice * days
+  const gap = total - (baseTotal + chauffeur * days + lines.weekend + lines.season - lines.discount)
+  if (lines.discount > 0) lines.discount -= gap
+  else if (lines.season > 0) lines.season += gap
+  else if (lines.weekend > 0) lines.weekend += gap
+
   return {
     days,
     baseDailyPrice: base,
     chauffeurDailyPrice: chauffeur,
     baseTotal,
-    weekendExtra: Math.round(weekendExtra),
-    seasonExtra: Math.round(seasonExtra),
-    longStayDiscount: Math.round(longStayDiscount),
+    weekendExtra: lines.weekend,
+    seasonExtra: lines.season,
+    longStayDiscount: lines.discount,
     longStayPercent,
     seasons: [...seasonNames],
     dailyPrice,
-    total: dailyPrice * days,
+    total,
     hasRules: hasPricingRules(rules),
   }
 }
