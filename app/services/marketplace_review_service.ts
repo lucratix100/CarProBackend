@@ -69,7 +69,7 @@ export default class MarketplaceReviewService {
         .sort((a, b) => a.position - b.position)
         .map((photo) => ({
           id: photo.id,
-          url: `/marketplace/reviews/${review.id}/photos/${photo.id}`,
+          url: `/api/v1/marketplace/reviews/${review.id}/photos/${photo.id}`,
         })),
     }
   }
