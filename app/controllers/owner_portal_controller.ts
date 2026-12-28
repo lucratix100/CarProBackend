@@ -23,6 +23,8 @@ import AgencyLogoUploadService, {
 } from '#services/agency_logo_upload_service'
 import VehicleTransformer from '#transformers/vehicle_transformer'
 import RentalTransformer from '#transformers/rental_transformer'
+import { gpsAccessFor } from '#services/gps_access'
+import { gpsPositionFor, GPS_CLOSED } from '#services/gps_position'
 import OwnerNotificationTransformer from '#transformers/owner_notification_transformer'
 
 type VehicleMoneyRow = {
@@ -194,6 +196,20 @@ export default class OwnerPortalController {
       .where('ownerId', ownerId)
       .firstOrFail()
     return serialize(VehicleTransformer.transform(vehicle).useVariant('ownerView'))
+  }
+
+  /**
+   * Dernière position GPS d’un véhicule du propriétaire. Fermé tant que l’agence n’est pas
+   * autorisée par le super admin ou que l’agence n’a pas ouvert l’accès à ce propriétaire.
+   */
+  async vehiclePosition({ auth, params }: HttpContext) {
+    const ownerId = this.#ownerId(auth)
+    const vehicle = await Vehicle.query()
+      .where('id', params.id)
+      .where('ownerId', ownerId)
+      .firstOrFail()
+    if (!(await gpsAccessFor(auth.use('api').getUserOrFail()))) return GPS_CLOSED
+    return gpsPositionFor(vehicle)
   }
 
   /**

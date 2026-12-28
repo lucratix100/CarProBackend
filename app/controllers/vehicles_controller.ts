@@ -28,6 +28,9 @@ import VehiclePhotoUploadService, {
 import Agency from '#models/agency'
 import Setting from '#models/setting'
 import { depositRule } from '#services/deposit_service'
+import { agencyCanTrack } from '#services/gps_access'
+import { gpsPositionFor, GPS_CLOSED } from '#services/gps_position'
+import { normalizeDeviceId } from '#services/traccar_service'
 import MarketplacePublicationModerationService from '#services/marketplace_publication_moderation_service'
 import { OWNER_NOTIFICATION_TYPES } from '#constants/owner_notification_types'
 import { isExpenseApplied, isOwnerCharge } from '#services/maintenance_expense_service'
@@ -429,6 +432,7 @@ export default class VehiclesController {
       salePrice: payload.salePrice ?? null,
       saleNegotiable: payload.saleNegotiable ?? true,
       depositAmount: payload.depositAmount || null,
+      gpsDeviceId: normalizeDeviceId(payload.gpsDeviceId),
       commissionPerDay:
         payload.commissionPerDay ?? (await Setting.current(agencyId!)).commissionPerDay,
       insuranceCompany: payload.insuranceCompany ?? null,
@@ -513,6 +517,19 @@ export default class VehiclesController {
     })
 
     return response.created(await this.#withPhotos(vehicle, serialize))
+  }
+
+  /**
+   * Dernière position GPS du véhicule (Traccar). `enabled: false` tant que le suivi
+   * n’est pas ouvert (plateforme + agence autorisée par le super admin).
+   */
+  async position({ params, agencyId }: HttpContext) {
+    const vehicle = await Vehicle.query()
+      .where('id', params.id)
+      .where('agencyId', agencyId!)
+      .firstOrFail()
+    if (!(await agencyCanTrack(agencyId!))) return GPS_CLOSED
+    return gpsPositionFor(vehicle)
   }
 
   async show({ params, serialize, agencyId }: HttpContext) {
@@ -826,6 +843,10 @@ export default class VehiclesController {
       salePrice: nextSalePrice,
       depositAmount:
         payload.depositAmount === undefined ? vehicle.depositAmount : payload.depositAmount || null,
+      gpsDeviceId:
+        payload.gpsDeviceId === undefined
+          ? vehicle.gpsDeviceId
+          : normalizeDeviceId(payload.gpsDeviceId),
       saleNegotiable:
         payload.saleNegotiable === undefined ? vehicle.saleNegotiable : payload.saleNegotiable,
       commissionPerDay: payload.commissionPerDay ?? vehicle.commissionPerDay,

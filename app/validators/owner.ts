@@ -26,4 +26,6 @@ export const updateOwnerValidator = vine.create({
   city: vine.string().trim().maxLength(120).nullable().optional(),
   notes: vine.string().trim().maxLength(2000).nullable().optional(),
   isActive: vine.boolean().optional(),
+  /** Le propriétaire peut suivre ses véhicules (si le suivi est ouvert à l’agence). */
+  gpsAccess: vine.boolean().optional(),
 })

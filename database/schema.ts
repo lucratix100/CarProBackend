@@ -78,7 +78,7 @@ export class AdminNotificationSchema extends BaseModel {
 }
 
 export class AgencySchema extends BaseModel {
-  static $columns = ['acceptOwnerApplications', 'canUseCustomLogo', 'canUseCustomSignature', 'cityId', 'createdAt', 'id', 'isActive', 'isVerified', 'marketplacePublishBannedUntil', 'marketplaceRejectionStreak', 'name', 'nameKey', 'notes', 'publishOnMarketplace', 'slug', 'staffLimit', 'staffModuleEnabled', 'staffPaused', 'updatedAt', 'vehicleLimit'] as const
+  static $columns = ['acceptOwnerApplications', 'canUseCustomLogo', 'canUseCustomSignature', 'cityId', 'createdAt', 'gpsEnabled', 'id', 'isActive', 'isVerified', 'marketplacePublishBannedUntil', 'marketplaceRejectionStreak', 'name', 'nameKey', 'notes', 'publishOnMarketplace', 'slug', 'staffLimit', 'staffModuleEnabled', 'staffPaused', 'updatedAt', 'vehicleLimit'] as const
   $columns = AgencySchema.$columns
   @column()
   declare acceptOwnerApplications: boolean
@@ -90,6 +90,8 @@ export class AgencySchema extends BaseModel {
   declare cityId: number | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
+  @column()
+  declare gpsEnabled: boolean
   @column({ isPrimary: true })
   declare id: number
   @column()
@@ -562,7 +564,7 @@ export class OwnerNotificationSchema extends BaseModel {
 }
 
 export class OwnerSchema extends BaseModel {
-  static $columns = ['agencyId', 'city', 'createdAt', 'id', 'isActive', 'notes', 'phone', 'updatedAt', 'userId'] as const
+  static $columns = ['agencyId', 'city', 'createdAt', 'gpsAccess', 'id', 'isActive', 'notes', 'phone', 'updatedAt', 'userId'] as const
   $columns = OwnerSchema.$columns
   @column()
   declare agencyId: number
@@ -570,6 +572,8 @@ export class OwnerSchema extends BaseModel {
   declare city: string | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
+  @column()
+  declare gpsAccess: boolean
   @column({ isPrimary: true })
   declare id: number
   @column()
@@ -1085,7 +1089,7 @@ export class VehicleSaleSchema extends BaseModel {
 }
 
 export class VehicleSchema extends BaseModel {
-  static $columns = ['agencyId', 'boostEndNotifiedAt', 'boostEndsAt', 'boostRejectionReason', 'boostReviewedAt', 'boostReviewedByUserId', 'boostStartsAt', 'boostStatus', 'boostSubmittedAt', 'brand', 'chauffeurDailyPrice', 'color', 'commissionPerDay', 'complianceHold', 'createdAt', 'createdByUserId', 'dailyPrice', 'depositAmount', 'fuel', 'id', 'insuranceAlertStage', 'insuranceCompany', 'insuranceExpiresAt', 'marketplaceIsRereview', 'marketplacePublicationStatus', 'marketplaceRejectionReason', 'marketplaceReviewedAt', 'marketplaceReviewedByUserId', 'marketplaceSubmittedAt', 'marqueId', 'mileage', 'model', 'modeleId', 'notes', 'offerType', 'ownerId', 'photoUrl', 'plate', 'saleNegotiable', 'salePrice', 'seats', 'status', 'technicalVisitAlertStage', 'technicalVisitAt', 'transmission', 'updatedAt', 'updatedByUserId', 'vehicleType', 'year'] as const
+  static $columns = ['agencyId', 'boostEndNotifiedAt', 'boostEndsAt', 'boostRejectionReason', 'boostReviewedAt', 'boostReviewedByUserId', 'boostStartsAt', 'boostStatus', 'boostSubmittedAt', 'brand', 'chauffeurDailyPrice', 'color', 'commissionPerDay', 'complianceHold', 'createdAt', 'createdByUserId', 'dailyPrice', 'depositAmount', 'fuel', 'gpsDeviceId', 'id', 'insuranceAlertStage', 'insuranceCompany', 'insuranceExpiresAt', 'marketplaceIsRereview', 'marketplacePublicationStatus', 'marketplaceRejectionReason', 'marketplaceReviewedAt', 'marketplaceReviewedByUserId', 'marketplaceSubmittedAt', 'marqueId', 'mileage', 'model', 'modeleId', 'notes', 'offerType', 'ownerId', 'photoUrl', 'plate', 'saleNegotiable', 'salePrice', 'seats', 'status', 'technicalVisitAlertStage', 'technicalVisitAt', 'transmission', 'updatedAt', 'updatedByUserId', 'vehicleType', 'year'] as const
   $columns = VehicleSchema.$columns
   @column()
   declare agencyId: number
@@ -1125,6 +1129,8 @@ export class VehicleSchema extends BaseModel {
   declare depositAmount: number | null
   @column()
   declare fuel: string
+  @column()
+  declare gpsDeviceId: string | null
   @column({ isPrimary: true })
   declare id: number
   @column()

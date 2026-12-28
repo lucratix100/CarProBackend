@@ -55,6 +55,7 @@ router
     router
       .group(() => {
         router.get('profile', [controllers.Profile, 'show'])
+        router.get('features', [controllers.Profile, 'features'])
         router.post('change-password', [controllers.Profile, 'changePassword'])
         router.post('logout', [controllers.AccessTokens, 'destroy'])
       })
@@ -276,6 +277,9 @@ router
           .use(middleware.permission({ permission: 'reports.expenses' }))
         router
           .get('/:id/summary', [controllers.Vehicles, 'summary'])
+          .use(middleware.permission({ permission: 'vehicles.view' }))
+        router
+          .get('/:id/position', [controllers.Vehicles, 'position'])
           .use(middleware.permission({ permission: 'vehicles.view' }))
         router
           .post('/:id/photos', [controllers.Vehicles, 'uploadPhotos'])
@@ -664,6 +668,7 @@ router
         router.get('vehicles', [controllers.OwnerPortal, 'vehicles'])
         router.get('vehicles/:id/expenses', [controllers.OwnerPortal, 'vehicleExpenses'])
         router.get('vehicles/:id/summary', [controllers.OwnerPortal, 'vehicleSummary'])
+        router.get('vehicles/:id/position', [controllers.OwnerPortal, 'vehiclePosition'])
         router.get('vehicles/:id/photo', [controllers.OwnerPortal, 'vehiclePhoto'])
         router.get('vehicles/:id', [controllers.OwnerPortal, 'vehicle'])
         router.get('rentals', [controllers.OwnerPortal, 'rentals'])

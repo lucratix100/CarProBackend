@@ -35,6 +35,8 @@ export const updateAgencyValidator = vine.create({
   staffModuleEnabled: vine.boolean().optional(),
   staffPaused: vine.boolean().optional(),
   acceptOwnerApplications: vine.boolean().optional(),
+  /** Suivi GPS ouvert à l’agence (et, si elle le décide, à ses propriétaires). */
+  gpsEnabled: vine.boolean().optional(),
 })
 
 export const rejectAgencyLogoValidator = vine.create({

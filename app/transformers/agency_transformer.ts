@@ -17,6 +17,7 @@ export default class AgencyTransformer extends BaseTransformer<Agency> {
         'staffModuleEnabled',
         'staffPaused',
         'acceptOwnerApplications',
+        'gpsEnabled',
         'notes',
         'cityId',
         'publishOnMarketplace',

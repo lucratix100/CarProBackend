@@ -67,6 +67,7 @@ const AGENCY_AUDIT_FIELDS = [
   'canUseCustomLogo',
   'canUseCustomSignature',
   'acceptOwnerApplications',
+  'gpsEnabled',
   'cityId',
 ]
 
@@ -370,6 +371,7 @@ export default class AgenciesController {
     }
 
     const deactivated = payload.isActive === false && agency.isActive
+    const gpsChanged = payload.gpsEnabled !== undefined && payload.gpsEnabled !== agency.gpsEnabled
     const pauseChanged =
       payload.staffPaused !== undefined && payload.staffPaused !== agency.staffPaused
     const nextPaused = payload.staffPaused === undefined ? agency.staffPaused : payload.staffPaused
@@ -418,6 +420,7 @@ export default class AgenciesController {
         payload.acceptOwnerApplications === undefined
           ? agency.acceptOwnerApplications
           : payload.acceptOwnerApplications,
+      gpsEnabled: payload.gpsEnabled === undefined ? agency.gpsEnabled : payload.gpsEnabled,
     })
 
     if (payload.clearMarketplacePublishBan) {
@@ -448,7 +451,9 @@ export default class AgenciesController {
         entityType: 'agency',
         entityId: agency.id,
         ...changes,
-        summary: `${deactivated ? 'Agence désactivée' : 'Agence modifiée'} : ${agency.name}`,
+        summary: `${deactivated ? 'Agence désactivée' : 'Agence modifiée'} : ${agency.name}${
+          gpsChanged ? (agency.gpsEnabled ? ' — suivi GPS activé' : ' — suivi GPS bloqué') : ''
+        }`,
         ip: request.ip(),
       })
     }

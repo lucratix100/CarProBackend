@@ -72,4 +72,11 @@ export default await Env.create(new URL('../', import.meta.url), {
   DOCUMENT_AI_LOCATION: Env.schema.string.optional(),
   DOCUMENT_AI_PROCESSOR_ID: Env.schema.string.optional(),
   DOCUMENT_AI_CREDENTIALS: Env.schema.string.optional(),
+
+  // Suivi GPS via un serveur Traccar — désactivé tant que TRACCAR_ENABLED n’est pas à true.
+  // TRACCAR_URL : racine du serveur (ex. https://gps.exemple.com). TRACCAR_TOKEN : jeton
+  // d’accès Traccar (Préférences → Jeton) d’un compte qui voit les traceurs des agences.
+  TRACCAR_ENABLED: Env.schema.boolean.optional(),
+  TRACCAR_URL: Env.schema.string.optional({ format: 'url', tld: false }),
+  TRACCAR_TOKEN: Env.schema.secret.optional(),
 })

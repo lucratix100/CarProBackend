@@ -30,6 +30,8 @@ export const createVehicleValidator = vine.create({
   salePrice: vine.number().min(0).nullable().optional(),
   /** Caution propre au véhicule (FCFA) ; null = règle de l’agence. */
   depositAmount: vine.number().withoutDecimals().min(0).nullable().optional(),
+  /** Identifiant du traceur GPS dans Traccar (uniqueId / IMEI). */
+  gpsDeviceId: vine.string().trim().maxLength(64).nullable().optional(),
   saleNegotiable: vine.boolean().optional(),
   /** Absent : reprend la commission par défaut de l’agence. */
   commissionPerDay: vine.number().min(0).optional(),
@@ -65,6 +67,8 @@ export const updateVehicleValidator = vine.create({
   salePrice: vine.number().min(0).nullable().optional(),
   /** Caution propre au véhicule (FCFA) ; null = règle de l’agence. */
   depositAmount: vine.number().withoutDecimals().min(0).nullable().optional(),
+  /** Identifiant du traceur GPS dans Traccar (uniqueId / IMEI). */
+  gpsDeviceId: vine.string().trim().maxLength(64).nullable().optional(),
   saleNegotiable: vine.boolean().optional(),
   commissionPerDay: vine.number().min(0).optional(),
   insuranceCompany: vine.string().trim().maxLength(120).nullable().optional(),

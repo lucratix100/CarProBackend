@@ -10,6 +10,7 @@ export default class OwnerTransformer extends BaseTransformer<Owner> {
       'city',
       'notes',
       'isActive',
+      'gpsAccess',
       'createdAt',
       'updatedAt',
     ])

@@ -7,8 +7,21 @@ import PermissionService from '#services/permission_service'
 import AgencyPlanService from '#services/agency_plan_service'
 import PartnerApplication from '#models/partner_application'
 import { changePasswordValidator } from '#validators/user'
+import { gpsAccessFor } from '#services/gps_access'
+import { isGpsEnabled } from '#services/traccar_service'
 
 export default class ProfileController {
+  /**
+   * Fonctions activables, pour que le back-office affiche ou masque leurs écrans.
+   * gps : l’utilisateur peut voir des positions ; gpsPlatform : le serveur GPS est configuré
+   * (le super admin peut alors ouvrir le suivi aux agences).
+   */
+  async features({ auth }: HttpContext) {
+    const user = auth.use('api').getUserOrFail()
+    const platform = isGpsEnabled()
+    return { gps: await gpsAccessFor(user, platform), gpsPlatform: platform }
+  }
+
   async show({ auth, serialize }: HttpContext) {
     const user = auth.use('api').getUserOrFail()
     if (user.role === 'owner') {

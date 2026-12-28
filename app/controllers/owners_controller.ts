@@ -9,6 +9,7 @@ import OwnerTransformer from '#transformers/owner_transformer'
 import OwnerStatementNotification from '#mails/owner_statement_notification'
 import { OWNER_NOTIFICATION_TYPES } from '#constants/owner_notification_types'
 import { createOwnerValidator, updateOwnerValidator } from '#validators/owner'
+import AuditService from '#services/audit_service'
 import { isPaginatedRequest, paginationMeta, readPage, unwrapSerializedList } from '#services/pagination'
 
 function parseIsoDateInput(value: unknown) {
@@ -227,7 +228,7 @@ export default class OwnersController {
    * Update owner profile fields (admin).
    * Syncs user.status when isActive changes (activate / deactivate).
    */
-  async update({ params, request, serialize, agencyId }: HttpContext) {
+  async update({ params, request, serialize, agencyId, auth }: HttpContext) {
     const owner = await this.#findScoped(params.id, agencyId!)
     const payload = await request.validateUsing(updateOwnerValidator, {
       meta: { userId: owner.user.id },
@@ -261,10 +262,27 @@ export default class OwnersController {
       city: payload.city === undefined ? owner.city : payload.city,
       notes: payload.notes === undefined ? owner.notes : payload.notes,
     })
+    const gpsChanged = payload.gpsAccess !== undefined && payload.gpsAccess !== owner.gpsAccess
+    if (gpsChanged) owner.gpsAccess = payload.gpsAccess!
 
     await owner.user.save()
     await owner.save()
     await owner.load('user')
+
+    if (gpsChanged) {
+      await new AuditService().log({
+        actor: auth.use('api').getUserOrFail(),
+        agencyId: owner.agencyId,
+        action: owner.gpsAccess ? 'owner.gps_access.grant' : 'owner.gps_access.revoke',
+        module: 'owners',
+        entityType: 'owner',
+        entityId: owner.id,
+        oldValues: { gpsAccess: !owner.gpsAccess },
+        newValues: { gpsAccess: owner.gpsAccess },
+        summary: `Suivi GPS ${owner.gpsAccess ? 'ouvert' : 'retiré'} au propriétaire ${owner.user.fullName}`,
+        ip: request.ip(),
+      })
+    }
 
     if (becameActive) {
       await safeNotify(owner.id, {
