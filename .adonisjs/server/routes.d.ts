@@ -210,6 +210,8 @@ export type ScannedRoutes = {
     'marketplace.marketplace_catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_catalog.availability': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_catalog.quote': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace.marketplace_places.search': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_places.reverse': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_catalog.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'marketplace.marketplace_catalog.agency_logo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_review.for_vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -346,6 +348,8 @@ export type ScannedRoutes = {
     'marketplace.marketplace_catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_catalog.availability': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_catalog.quote': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace.marketplace_places.search': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_places.reverse': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_catalog.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'marketplace.marketplace_catalog.agency_logo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_review.for_vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -468,6 +472,8 @@ export type ScannedRoutes = {
     'marketplace.marketplace_catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_catalog.availability': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_catalog.quote': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace.marketplace_places.search': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_places.reverse': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_catalog.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'marketplace.marketplace_catalog.agency_logo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_review.for_vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

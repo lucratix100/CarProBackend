@@ -345,6 +345,10 @@ export interface ApiDefinition {
       index: typeof routes['marketplace.homepage_banners.index']
       imageFile: typeof routes['marketplace.homepage_banners.image_file']
     }
+    marketplacePlaces: {
+      search: typeof routes['marketplace.marketplace_places.search']
+      reverse: typeof routes['marketplace.marketplace_places.reverse']
+    }
     marketplaceReview: {
       forVehicle: typeof routes['marketplace.marketplace_review.for_vehicle']
       photoFile: typeof routes['marketplace.marketplace_review.photo_file']

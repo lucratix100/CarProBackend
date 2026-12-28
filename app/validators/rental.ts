@@ -66,6 +66,11 @@ export const marketplaceBookingValidator = vine.create({
   pickupDetails: vine.string().trim().maxLength(200).optional(),
   returnPlace: vine.string().trim().maxLength(48).optional(),
   returnDetails: vine.string().trim().maxLength(200).optional(),
+  /** Point GPS de remise / retour (adresse choisie ou position du client). */
+  pickupLat: vine.number().min(-90).max(90).optional(),
+  pickupLng: vine.number().min(-180).max(180).optional(),
+  returnLat: vine.number().min(-90).max(90).optional(),
+  returnLng: vine.number().min(-180).max(180).optional(),
   /** Nom saisi à la réservation (comptes créés par code e-mail, sans nom). */
   fullName: vine.string().trim().minLength(2).maxLength(160).optional(),
   phone: vine.string().trim().minLength(5).maxLength(40).optional(),

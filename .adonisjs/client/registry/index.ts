@@ -1242,6 +1242,18 @@ const routes = {
     tokens: [{"old":"/api/v1/marketplace/vehicles/:id/quote","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/vehicles/:id/quote","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/vehicles/:id/quote","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/vehicles/:id/quote","type":0,"val":"vehicles","end":""},{"old":"/api/v1/marketplace/vehicles/:id/quote","type":1,"val":"id","end":""},{"old":"/api/v1/marketplace/vehicles/:id/quote","type":0,"val":"quote","end":""}],
     types: placeholder as Registry['marketplace.marketplace_catalog.quote']['types'],
   },
+  'marketplace.marketplace_places.search': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/marketplace/places/search',
+    tokens: [{"old":"/api/v1/marketplace/places/search","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/places/search","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/places/search","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/places/search","type":0,"val":"places","end":""},{"old":"/api/v1/marketplace/places/search","type":0,"val":"search","end":""}],
+    types: placeholder as Registry['marketplace.marketplace_places.search']['types'],
+  },
+  'marketplace.marketplace_places.reverse': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/marketplace/places/reverse',
+    tokens: [{"old":"/api/v1/marketplace/places/reverse","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/places/reverse","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/places/reverse","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/places/reverse","type":0,"val":"places","end":""},{"old":"/api/v1/marketplace/places/reverse","type":0,"val":"reverse","end":""}],
+    types: placeholder as Registry['marketplace.marketplace_places.reverse']['types'],
+  },
   'marketplace.marketplace_catalog.photo_file': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/marketplace/vehicles/:id/photos/:photoId',

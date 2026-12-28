@@ -1,4 +1,5 @@
 import env from '#start/env'
+import { mapsLink } from '#services/address_search_service'
 import User from '#models/user'
 import Setting from '#models/setting'
 
@@ -91,6 +92,10 @@ export function bookingWhatsappText(input: {
     pickupDetails: string | null
     returnPlace: string | null
     returnDetails: string | null
+    pickupLat?: number | null
+    pickupLng?: number | null
+    returnLat?: number | null
+    returnLng?: number | null
   } | null
   clientName: string
   phone: string
@@ -114,9 +119,19 @@ export function bookingWhatsappText(input: {
     input.delivery?.pickupPlace
       ? `• Livraison : ${input.delivery.pickupPlace}${input.delivery.pickupDetails ? ` — ${input.delivery.pickupDetails}` : ''} (+${fcfa(input.delivery.pickupFee)})`
       : '• Retrait : à l’agence',
+    input.delivery?.pickupPlace &&
+    input.delivery.pickupLat != null &&
+    input.delivery.pickupLng != null
+      ? `  📍 ${mapsLink(input.delivery.pickupLat, input.delivery.pickupLng)}`
+      : null,
     input.delivery?.returnPlace
       ? `• Récupération : ${input.delivery.returnPlace}${input.delivery.returnDetails ? ` — ${input.delivery.returnDetails}` : ''} (+${fcfa(input.delivery.returnFee)})`
       : '• Retour : à l’agence',
+    input.delivery?.returnPlace &&
+    input.delivery.returnLat != null &&
+    input.delivery.returnLng != null
+      ? `  📍 ${mapsLink(input.delivery.returnLat, input.delivery.returnLng)}`
+      : null,
     `• Prix : ${fcfa(input.dailyPrice)}/jour`,
     `• Total estimé : ${fcfa(input.dailyPrice * input.days + (input.delivery?.deliveryFee ?? 0))}`,
     '',

@@ -1,4 +1,5 @@
 import { Exception } from '@adonisjs/core/exceptions'
+import { isInSenegal } from '#services/address_search_service'
 
 export type DeliveryKind = 'airport' | 'hotel' | 'zone'
 export type DeliveryPlace = { id: string; name: string; kind: DeliveryKind; price: number }
@@ -8,8 +9,20 @@ export type DeliveryOptions = {
   customAddress: { enabled: boolean; price: number }
 }
 /** Choix du client : à l’agence, une adresse libre, ou l’id d’un lieu de l’agence. */
-export type DeliveryChoice = { place?: string | null; details?: string | null }
-export type ResolvedLeg = { place: string | null; details: string | null; fee: number }
+export type DeliveryChoice = {
+  place?: string | null
+  details?: string | null
+  /** Point GPS choisi (suggestion d’adresse ou position du téléphone). */
+  lat?: number | null
+  lng?: number | null
+}
+export type ResolvedLeg = {
+  place: string | null
+  details: string | null
+  fee: number
+  lat: number | null
+  lng: number | null
+}
 
 export const AGENCY_PLACE = 'agency'
 export const CUSTOM_PLACE = 'custom'
@@ -92,8 +105,16 @@ export function resolveDeliveryLeg(
   choice: DeliveryChoice | undefined
 ): ResolvedLeg {
   const place = choice?.place?.trim() || AGENCY_PLACE
-  const details = choice?.details?.trim().slice(0, 200) || null
-  if (place === AGENCY_PLACE) return { place: null, details: null, fee: 0 }
+  const hasPoint =
+    choice?.lat !== undefined &&
+    choice?.lat !== null &&
+    choice?.lng !== undefined &&
+    choice?.lng !== null &&
+    isInSenegal(Number(choice.lat), Number(choice.lng))
+  const lat = hasPoint ? Number(choice!.lat) : null
+  const lng = hasPoint ? Number(choice!.lng) : null
+  const details = choice?.details?.trim().slice(0, 200) || (hasPoint ? 'Position GPS' : null)
+  if (place === AGENCY_PLACE) return { place: null, details: null, fee: 0, lat: null, lng: null }
   if (place === CUSTOM_PLACE) {
     if (!options.customAddress.enabled) {
       throw new Exception('Cette agence ne livre pas à une adresse libre.', {
@@ -107,7 +128,7 @@ export function resolveDeliveryLeg(
         code: 'E_DELIVERY_DETAILS',
       })
     }
-    return { place: 'Adresse du client', details, fee: options.customAddress.price }
+    return { place: 'Adresse du client', details, fee: options.customAddress.price, lat, lng }
   }
   const found = options.places.find((p) => p.id === place)
   if (!found) {
@@ -116,7 +137,7 @@ export function resolveDeliveryLeg(
       code: 'E_DELIVERY_UNAVAILABLE',
     })
   }
-  return { place: found.name, details, fee: found.price }
+  return { place: found.name, details, fee: found.price, lat, lng }
 }
 
 /** Remise et retour : frais total et champs à enregistrer sur la location. */
@@ -133,7 +154,11 @@ export function resolveDelivery(
     returnFee: back.fee,
     pickupPlace: out.place,
     pickupDetails: out.details,
+    pickupLat: out.lat,
+    pickupLng: out.lng,
     returnPlace: back.place,
     returnDetails: back.details,
+    returnLat: back.lat,
+    returnLng: back.lng,
   }
 }

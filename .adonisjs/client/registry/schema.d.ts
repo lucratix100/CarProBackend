@@ -2479,6 +2479,30 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_catalog_controller').default['quote']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'marketplace.marketplace_places.search': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/marketplace/places/search'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_places_controller').default['search']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_places_controller').default['search']>>>
+    }
+  }
+  'marketplace.marketplace_places.reverse': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/marketplace/places/reverse'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_places_controller').default['reverse']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_places_controller').default['reverse']>>>
+    }
+  }
   'marketplace.marketplace_catalog.photo_file': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/marketplace/vehicles/:id/photos/:photoId'

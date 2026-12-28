@@ -737,7 +737,7 @@ export class RentalExtensionSchema extends BaseModel {
 }
 
 export class RentalSchema extends BaseModel {
-  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'deliveryFee', 'depositAmount', 'depositReceivedAt', 'depositReturnedAt', 'depositStatus', 'endDate', 'id', 'notes', 'pickupDetails', 'pickupPlace', 'returnDetails', 'returnPlace', 'reviewInvitedAt', 'reviewRemindedAt', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
+  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'deliveryFee', 'depositAmount', 'depositReceivedAt', 'depositReturnedAt', 'depositStatus', 'endDate', 'id', 'notes', 'pickupDetails', 'pickupLat', 'pickupLng', 'pickupPlace', 'returnDetails', 'returnLat', 'returnLng', 'returnPlace', 'reviewInvitedAt', 'reviewRemindedAt', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
   $columns = RentalSchema.$columns
   @column()
   declare agencyId: number
@@ -780,9 +780,17 @@ export class RentalSchema extends BaseModel {
   @column()
   declare pickupDetails: string | null
   @column()
+  declare pickupLat: number | null
+  @column()
+  declare pickupLng: number | null
+  @column()
   declare pickupPlace: string | null
   @column()
   declare returnDetails: string | null
+  @column()
+  declare returnLat: number | null
+  @column()
+  declare returnLng: number | null
   @column()
   declare returnPlace: string | null
   @column.dateTime()

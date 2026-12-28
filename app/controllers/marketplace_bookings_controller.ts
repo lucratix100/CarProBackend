@@ -1,4 +1,5 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import { mapsLink } from '#services/address_search_service'
 import Setting from '#models/setting'
 import { normalizeDeliveryOptions, resolveDelivery } from '#services/delivery_service'
 import { quoteVehicle } from '#services/pricing_service'
@@ -115,8 +116,18 @@ export default class MarketplaceBookingsController {
     const agencySettings = await Setting.current(vehicle.agencyId)
     const delivery = resolveDelivery(
       normalizeDeliveryOptions(agencySettings.deliveryOptions),
-      { place: payload.pickupPlace, details: payload.pickupDetails },
-      { place: payload.returnPlace, details: payload.returnDetails }
+      {
+        place: payload.pickupPlace,
+        details: payload.pickupDetails,
+        lat: payload.pickupLat,
+        lng: payload.pickupLng,
+      },
+      {
+        place: payload.returnPlace,
+        details: payload.returnDetails,
+        lat: payload.returnLat,
+        lng: payload.returnLng,
+      }
     )
     const chauffeurNote = withChauffeur
       ? `Avec chauffeur (+${vehicle.chauffeurDailyPrice} FCFA/jour)`
@@ -142,6 +153,10 @@ export default class MarketplaceBookingsController {
       pickupDetails: delivery.pickupDetails,
       returnPlace: delivery.returnPlace,
       returnDetails: delivery.returnDetails,
+      pickupLat: delivery.pickupLat,
+      pickupLng: delivery.pickupLng,
+      returnLat: delivery.returnLat,
+      returnLng: delivery.returnLng,
     })
 
     const days = daysBetween(payload.startDate, payload.endDate)
@@ -269,6 +284,14 @@ export default class MarketplaceBookingsController {
         pickupDetails: rental.pickupDetails,
         returnPlace: rental.returnPlace,
         returnDetails: rental.returnDetails,
+        pickupMapUrl:
+          rental.pickupLat !== null && rental.pickupLng !== null
+            ? mapsLink(rental.pickupLat, rental.pickupLng)
+            : null,
+        returnMapUrl:
+          rental.returnLat !== null && rental.returnLng !== null
+            ? mapsLink(rental.returnLat, rental.returnLng)
+            : null,
         agencyWhatsappUrl,
         createdAt: rental.createdAt?.toISO() ?? null,
         vehicle: rental.vehicle

@@ -360,6 +360,10 @@ export default class RentalService {
     pickupDetails?: string | null
     returnPlace?: string | null
     returnDetails?: string | null
+    pickupLat?: number | null
+    pickupLng?: number | null
+    returnLat?: number | null
+    returnLng?: number | null
   }) {
     await this.assertNoConflict(payload.vehicleId, payload.startDate, payload.endDate)
 
@@ -421,6 +425,10 @@ export default class RentalService {
       pickupDetails: payload.pickupDetails?.trim() || null,
       returnPlace: payload.returnPlace?.trim() || null,
       returnDetails: payload.returnDetails?.trim() || null,
+      pickupLat: payload.pickupLat ?? null,
+      pickupLng: payload.pickupLng ?? null,
+      returnLat: payload.returnLat ?? null,
+      returnLng: payload.returnLng ?? null,
     })
 
     await this.syncVehicleStatus(rental.vehicleId)

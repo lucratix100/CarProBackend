@@ -62,6 +62,8 @@ export const RATE_RULES = {
   passwordReset: { max: 10, windowMs: 60 * 60 * 1000 },
   /** Scans de pièce d’identité (service payant) par compte */
   identityScan: { max: 60, windowMs: 60 * 60 * 1000 },
+  /** Recherche d’adresses (service OpenStreetMap public) par adresse IP */
+  addressSearch: { max: 60, windowMs: 60 * 1000 },
 } satisfies Record<string, RateRule>
 
 /**

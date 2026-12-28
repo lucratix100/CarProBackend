@@ -717,6 +717,12 @@ router
         router.get('vehicles/:id', [controllers.MarketplaceCatalog, 'show'])
         router.get('vehicles/:id/availability', [controllers.MarketplaceCatalog, 'availability'])
         router.get('vehicles/:id/quote', [controllers.MarketplaceCatalog, 'quote'])
+        router
+          .get('places/search', [controllers.MarketplacePlaces, 'search'])
+          .use(middleware.throttle({ rule: 'addressSearch' }))
+        router
+          .get('places/reverse', [controllers.MarketplacePlaces, 'reverse'])
+          .use(middleware.throttle({ rule: 'addressSearch' }))
         router.get('vehicles/:id/photos/:photoId', [controllers.MarketplaceCatalog, 'photoFile'])
         router.get('agencies/:id/logo', [controllers.MarketplaceCatalog, 'agencyLogo'])
         router.get('vehicles/:id/reviews', [controllers.MarketplaceReview, 'forVehicle'])
