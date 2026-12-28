@@ -1,9 +1,18 @@
 import type { HttpContext } from '@adonisjs/core/http'
-import ClientAccount from '#models/client_account'
+import { Exception } from '@adonisjs/core/exceptions'
+import app from '@adonisjs/core/services/app'
+import db from '@adonisjs/lucid/services/db'
+import { access } from 'node:fs/promises'
+import { createReadStream } from 'node:fs'
+import type ClientAccount from '#models/client_account'
+import MarketplaceReview from '#models/marketplace_review'
+import MarketplaceReviewPhoto from '#models/marketplace_review_photo'
 import Rental from '#models/rental'
 import Vehicle from '#models/vehicle'
+import AuditService from '#services/audit_service'
 import MarketplaceReviewService from '#services/marketplace_review_service'
-import { marketplaceReviewValidator } from '#validators/marketplace'
+import { MAX_REVIEW_PHOTOS, REVIEW_PHOTO_EXTENSIONS } from '#services/review_photo_service'
+import { listReviewsValidator, marketplaceReviewValidator } from '#validators/marketplace'
 
 export default class MarketplaceReviewController {
   #reviews = new MarketplaceReviewService()
@@ -21,16 +30,28 @@ export default class MarketplaceReviewController {
       .where('source', 'marketplace')
       .firstOrFail()
 
-    const review = await this.#reviews.createForBooking(rental, account.clientId, {
-      cleanliness: payload.cleanliness,
-      punctuality: payload.punctuality,
-      vehicleCondition: payload.vehicleCondition,
-      communication: payload.communication,
-    }, payload.comment ?? null)
+    // Envoi en multipart quand le client joint des photos (champ « photos »).
+    const photos = request
+      .files('photos', { size: '4mb', extnames: REVIEW_PHOTO_EXTENSIONS })
+      .slice(0, MAX_REVIEW_PHOTOS + 1)
 
-    return response.created(this.#reviews.serialize(review))
+    const { review } = await this.#reviews.createForBooking(
+      rental,
+      account.clientId,
+      {
+        cleanliness: payload.cleanliness,
+        punctuality: payload.punctuality,
+        vehicleCondition: payload.vehicleCondition,
+        communication: payload.communication,
+      },
+      payload.comment ?? null,
+      photos
+    )
+
+    return response.created(this.#reviews.serialize(review, rental))
   }
 
+  /** Avis de l’agence (toutes ses voitures) affichés sur l’annonce, la note du véhicule à part. */
   async forVehicle({ params, response }: HttpContext) {
     const vehicle = await Vehicle.query()
       .where('id', params.id)
@@ -46,7 +67,7 @@ export default class MarketplaceReviewController {
     const [agencyRating, vehicleRating, reviews] = await Promise.all([
       this.#reviews.aggregateForAgency(vehicle.agencyId),
       this.#reviews.aggregatesForVehicles([vehicle.id]).then((m) => m.get(vehicle.id)!),
-      this.#reviews.listForVehicle(vehicle.id, 30),
+      this.#reviews.listForAgency(vehicle.agencyId, 30),
     ])
 
     return response.ok({
@@ -54,5 +75,85 @@ export default class MarketplaceReviewController {
       vehicleRating,
       data: reviews,
     })
+  }
+
+  /** Photo d’un avis publié. Un avis masqué par la modération ne sert plus ses photos. */
+  async photoFile({ params, response }: HttpContext) {
+    const photo = await MarketplaceReviewPhoto.query()
+      .where('id', params.photoId)
+      .where('reviewId', params.id)
+      .whereIn('reviewId', db.from('marketplace_reviews').select('id').where('status', 'published'))
+      .firstOrFail()
+
+    const absolutePath = app.makePath(photo.path)
+    try {
+      await access(absolutePath)
+    } catch {
+      throw new Exception('Photo introuvable.', { status: 404, code: 'E_PHOTO_MISSING' })
+    }
+    response.header('Content-Type', 'image/jpeg')
+    response.header('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400')
+    return response.stream(createReadStream(absolutePath))
+  }
+
+  /** Super admin : derniers avis, pour modérer textes et photos. */
+  async index({ request, response }: HttpContext) {
+    const filters = await request.validateUsing(listReviewsValidator)
+    const page = filters.page ?? 1
+    const perPage = filters.perPage ?? 20
+    const query = MarketplaceReview.query()
+      .preload('photos')
+      .preload('client', (q) => q.select('id', 'fullName'))
+      .preload('vehicle', (q) => q.select('id', 'brand', 'model'))
+      .preload('agency', (q) => q.select('id', 'name'))
+      .orderBy('id', 'desc')
+    if (filters.status) query.where('status', filters.status)
+    if (filters.withPhotos) query.whereHas('photos', () => {})
+    const result = await query.paginate(page, perPage)
+    const rows = await this.#reviews.serializeMany(result.all())
+    return response.ok({
+      data: rows.map((row, i) => ({ ...row, agencyName: result.all()[i].agency?.name ?? null })),
+      meta: {
+        total: result.total,
+        perPage: result.perPage,
+        currentPage: result.currentPage,
+        lastPage: result.lastPage,
+      },
+    })
+  }
+
+  async hide(ctx: HttpContext) {
+    return this.#moderate(ctx, 'hidden')
+  }
+
+  async publish(ctx: HttpContext) {
+    return this.#moderate(ctx, 'published')
+  }
+
+  async #moderate(
+    { auth, params, request, response }: HttpContext,
+    status: 'published' | 'hidden'
+  ) {
+    const review = await MarketplaceReview.query()
+      .where('id', params.id)
+      .preload('agency', (q) => q.select('id', 'name'))
+      .firstOrFail()
+    const previous = review.status
+    if (previous !== status) {
+      await this.#reviews.setStatus(review, status)
+      await new AuditService().log({
+        actor: auth.use('api').getUserOrFail(),
+        agencyId: review.agencyId,
+        action: status === 'hidden' ? 'marketplace_review.hide' : 'marketplace_review.publish',
+        module: 'marketplace',
+        entityType: 'marketplace_review',
+        entityId: review.id,
+        oldValues: { status: previous },
+        newValues: { status },
+        summary: `Avis n°${review.id} (${review.agency?.name ?? 'agence'}) ${status === 'hidden' ? 'masqué' : 'republié'} par la modération`,
+        ip: request.ip(),
+      })
+    }
+    return response.ok({ id: review.id, status: review.status })
   }
 }

@@ -40,6 +40,13 @@ export const marketplaceReviewValidator = vine.create({
   comment: vine.string().trim().maxLength(2000).optional(),
 })
 
+export const listReviewsValidator = vine.create({
+  page: vine.number().withoutDecimals().min(1).optional(),
+  perPage: vine.number().withoutDecimals().min(1).max(50).optional(),
+  status: vine.enum(['published', 'hidden']).optional(),
+  withPhotos: vine.boolean().optional(),
+})
+
 export const marketplaceFavoriteValidator = vine.create({
   vehicleId: vine.number().positive(),
   notifyAvailable: vine.boolean().optional(),

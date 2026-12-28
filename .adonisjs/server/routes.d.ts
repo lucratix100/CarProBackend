@@ -49,6 +49,9 @@ export type ScannedRoutes = {
     'marketplace_publications.marketplace_publications.approve_boost': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.reject_boost': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_reports.marketplace_report.index': { paramsTuple?: []; params?: {} }
+    'marketplace_reviews.marketplace_review.index': { paramsTuple?: []; params?: {} }
+    'marketplace_reviews.marketplace_review.hide': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace_reviews.marketplace_review.publish': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'partner_applications.partner_applications.index': { paramsTuple?: []; params?: {} }
     'partner_applications.partner_applications.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'partner_applications.partner_applications.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -207,6 +210,7 @@ export type ScannedRoutes = {
     'marketplace.marketplace_catalog.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'marketplace.marketplace_catalog.agency_logo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_review.for_vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace.marketplace_review.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'marketplace.marketplace_report.store': { paramsTuple?: []; params?: {} }
     'marketplace.partner_applications.agencies': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_auth.sync': { paramsTuple?: []; params?: {} }
@@ -256,6 +260,7 @@ export type ScannedRoutes = {
     'marketplace_publications.marketplace_publications.history': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_reports.marketplace_report.index': { paramsTuple?: []; params?: {} }
+    'marketplace_reviews.marketplace_review.index': { paramsTuple?: []; params?: {} }
     'partner_applications.partner_applications.index': { paramsTuple?: []; params?: {} }
     'homepage_banners.homepage_banners.admin_index': { paramsTuple?: []; params?: {} }
     'homepage_banners.homepage_banners.admin_image_file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -338,6 +343,7 @@ export type ScannedRoutes = {
     'marketplace.marketplace_catalog.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'marketplace.marketplace_catalog.agency_logo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_review.for_vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace.marketplace_review.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'marketplace.partner_applications.agencies': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_auth.me': { paramsTuple?: []; params?: {} }
     'marketplace.partner_applications.mine': { paramsTuple?: []; params?: {} }
@@ -373,6 +379,7 @@ export type ScannedRoutes = {
     'marketplace_publications.marketplace_publications.history': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_reports.marketplace_report.index': { paramsTuple?: []; params?: {} }
+    'marketplace_reviews.marketplace_review.index': { paramsTuple?: []; params?: {} }
     'partner_applications.partner_applications.index': { paramsTuple?: []; params?: {} }
     'homepage_banners.homepage_banners.admin_index': { paramsTuple?: []; params?: {} }
     'homepage_banners.homepage_banners.admin_image_file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -455,6 +462,7 @@ export type ScannedRoutes = {
     'marketplace.marketplace_catalog.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'marketplace.marketplace_catalog.agency_logo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_review.for_vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace.marketplace_review.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'marketplace.partner_applications.agencies': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_auth.me': { paramsTuple?: []; params?: {} }
     'marketplace.partner_applications.mine': { paramsTuple?: []; params?: {} }
@@ -493,6 +501,8 @@ export type ScannedRoutes = {
     'marketplace_publications.marketplace_publications.unpublish': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.approve_boost': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_publications.marketplace_publications.reject_boost': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace_reviews.marketplace_review.hide': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace_reviews.marketplace_review.publish': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'partner_applications.partner_applications.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'partner_applications.partner_applications.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'homepage_banners.homepage_banners.store': { paramsTuple?: []; params?: {} }

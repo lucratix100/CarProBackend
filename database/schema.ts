@@ -469,6 +469,21 @@ export class MarketplaceReportSchema extends BaseModel {
   declare vehicleId: number
 }
 
+export class MarketplaceReviewPhotoSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'path', 'position', 'reviewId'] as const
+  $columns = MarketplaceReviewPhotoSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare path: string
+  @column()
+  declare position: number
+  @column()
+  declare reviewId: number
+}
+
 export class MarketplaceReviewSchema extends BaseModel {
   static $columns = ['agencyId', 'cleanliness', 'clientId', 'comment', 'communication', 'createdAt', 'id', 'overallScore', 'punctuality', 'rentalId', 'status', 'updatedAt', 'vehicleCondition', 'vehicleId'] as const
   $columns = MarketplaceReviewSchema.$columns

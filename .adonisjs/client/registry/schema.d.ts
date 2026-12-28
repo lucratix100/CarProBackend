@@ -547,6 +547,42 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_report_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'marketplace_reviews.marketplace_review.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/marketplace-reviews'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/marketplace').listReviewsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'marketplace_reviews.marketplace_review.hide': {
+    methods: ["POST"]
+    pattern: '/api/v1/marketplace-reviews/:id/hide'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['hide']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['hide']>>>
+    }
+  }
+  'marketplace_reviews.marketplace_review.publish': {
+    methods: ["POST"]
+    pattern: '/api/v1/marketplace-reviews/:id/publish'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['publish']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['publish']>>>
+    }
+  }
   'partner_applications.partner_applications.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/partner-applications'
@@ -2441,6 +2477,18 @@ export interface Registry {
       query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['forVehicle']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['forVehicle']>>>
+    }
+  }
+  'marketplace.marketplace_review.photo_file': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/marketplace/reviews/:id/photos/:photoId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['photoFile']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['photoFile']>>>
     }
   }
   'marketplace.marketplace_report.store': {

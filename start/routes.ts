@@ -141,6 +141,16 @@ router
       .as('marketplace_reports')
       .use([middleware.auth(), middleware.superAdmin()])
 
+    router
+      .group(() => {
+        router.get('/', [controllers.MarketplaceReview, 'index'])
+        router.post('/:id/hide', [controllers.MarketplaceReview, 'hide'])
+        router.post('/:id/publish', [controllers.MarketplaceReview, 'publish'])
+      })
+      .prefix('marketplace-reviews')
+      .as('marketplace_reviews')
+      .use([middleware.auth(), middleware.superAdmin()])
+
     /**
      * Partner applications (super-admin: agency + owner; admin: own agency owners)
      */
@@ -705,6 +715,7 @@ router
         router.get('vehicles/:id/photos/:photoId', [controllers.MarketplaceCatalog, 'photoFile'])
         router.get('agencies/:id/logo', [controllers.MarketplaceCatalog, 'agencyLogo'])
         router.get('vehicles/:id/reviews', [controllers.MarketplaceReview, 'forVehicle'])
+        router.get('reviews/:id/photos/:photoId', [controllers.MarketplaceReview, 'photoFile'])
         router.post('reports', [controllers.MarketplaceReport, 'store'])
         router.get('partner-agencies', [controllers.PartnerApplications, 'agencies'])
         router.post('auth/sync', [controllers.MarketplaceAuth, 'sync'])

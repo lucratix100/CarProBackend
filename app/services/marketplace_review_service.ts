@@ -4,6 +4,14 @@ import MarketplaceReview from '#models/marketplace_review'
 import Rental from '#models/rental'
 import RentalService from '#services/rental_service'
 import { resolveRentalStatus, todayISO } from '#services/finance_service'
+import type { MultipartFile } from '@adonisjs/bodyparser/types'
+import MarketplaceReviewPhoto from '#models/marketplace_review_photo'
+import {
+  removeReviewPhotoFile,
+  reviewAuthorName,
+  storeReviewPhoto,
+  validateReviewPhotos,
+} from '#services/review_photo_service'
 
 export type ReviewCriteria = {
   cleanliness: number
@@ -34,7 +42,10 @@ export function overallFromCriteria(criteria: ReviewCriteria) {
 export default class MarketplaceReviewService {
   #rentals = new RentalService()
 
-  serialize(review: MarketplaceReview) {
+  serialize(review: MarketplaceReview, rental?: Pick<Rental, 'startDate' | 'endDate'> | null) {
+    const photos = review.$preloaded.photos ? review.photos : []
+    const client = review.$preloaded.client ? review.client : null
+    const vehicle = review.$preloaded.vehicle ? review.vehicle : null
     return {
       id: review.id,
       rentalId: review.rentalId,
@@ -48,7 +59,42 @@ export default class MarketplaceReviewService {
       comment: review.comment,
       status: review.status,
       createdAt: review.createdAt?.toISO() ?? null,
+      /** Toujours vrai : un avis n’existe que pour une location marketplace terminée. */
+      verified: true,
+      authorName: client ? reviewAuthorName(client.fullName) : null,
+      vehicleLabel: vehicle ? [vehicle.brand, vehicle.model].filter(Boolean).join(' ') : null,
+      rentalStartDate: rental?.startDate?.toISODate() ?? null,
+      rentalEndDate: rental?.endDate?.toISODate() ?? null,
+      photos: [...photos]
+        .sort((a, b) => a.position - b.position)
+        .map((photo) => ({
+          id: photo.id,
+          url: `/marketplace/reviews/${review.id}/photos/${photo.id}`,
+        })),
     }
+  }
+
+  #withDetails() {
+    return MarketplaceReview.query()
+      .preload('photos')
+      .preload('client', (q) => q.select('id', 'fullName'))
+      .preload('vehicle', (q) => q.select('id', 'brand', 'model'))
+  }
+
+  async loadDetails(review: MarketplaceReview) {
+    await review.load('photos')
+    await review.load('client', (q) => q.select('id', 'fullName'))
+    await review.load('vehicle', (q) => q.select('id', 'brand', 'model'))
+    return review
+  }
+
+  async serializeMany(reviews: MarketplaceReview[]) {
+    const ids = [...new Set(reviews.map((r) => r.rentalId))]
+    const rentals = ids.length
+      ? await Rental.query().whereIn('id', ids).select('id', 'startDate', 'endDate')
+      : []
+    const byId = new Map(rentals.map((r) => [r.id, r]))
+    return reviews.map((r) => this.serialize(r, byId.get(r.rentalId) ?? null))
   }
 
   async aggregateForAgency(agencyId: number): Promise<RatingAggregate> {
@@ -109,26 +155,26 @@ export default class MarketplaceReviewService {
   }
 
   async listForAgency(agencyId: number, limit = 20) {
-    const reviews = await MarketplaceReview.query()
+    const reviews = await this.#withDetails()
       .where('agencyId', agencyId)
       .where('status', 'published')
       .orderBy('id', 'desc')
       .limit(limit)
-    return reviews.map((r) => this.serialize(r))
+    return this.serializeMany(reviews)
   }
 
   async listForVehicle(vehicleId: number, limit = 20) {
-    const reviews = await MarketplaceReview.query()
+    const reviews = await this.#withDetails()
       .where('vehicleId', vehicleId)
       .where('status', 'published')
       .orderBy('id', 'desc')
       .limit(limit)
-    return reviews.map((r) => this.serialize(r))
+    return this.serializeMany(reviews)
   }
 
   async findByRentalIds(rentalIds: number[]) {
     if (rentalIds.length === 0) return new Map<number, MarketplaceReview>()
-    const reviews = await MarketplaceReview.query().whereIn('rentalId', rentalIds)
+    const reviews = await MarketplaceReview.query().whereIn('rentalId', rentalIds).preload('photos')
     return new Map(reviews.map((r) => [r.rentalId, r]))
   }
 
@@ -154,8 +200,10 @@ export default class MarketplaceReviewService {
     rental: Rental,
     clientId: number,
     criteria: ReviewCriteria,
-    comment?: string | null
+    comment?: string | null,
+    photoFiles: MultipartFile[] = []
   ) {
+    validateReviewPhotos(photoFiles)
     await this.syncRentalStatus(rental)
 
     if (rental.clientId !== clientId) {
@@ -206,6 +254,28 @@ export default class MarketplaceReviewService {
       status: 'published',
     })
 
+    const stored: string[] = []
+    try {
+      for (const [position, file] of photoFiles.entries()) {
+        const path = await storeReviewPhoto(file, review.id, position)
+        stored.push(path)
+        await MarketplaceReviewPhoto.create({ reviewId: review.id, path, position })
+      }
+    } catch (error) {
+      // Tout ou rien : le client renvoie son avis plutôt qu’un avis à moitié enregistré.
+      await review.delete()
+      await Promise.all(stored.map((path) => removeReviewPhotoFile(path)))
+      throw error
+    }
+
+    await this.loadDetails(review)
+    return { review, rental }
+  }
+
+  /** Masque ou republie un avis (modération super admin). */
+  async setStatus(review: MarketplaceReview, status: 'published' | 'hidden') {
+    review.status = status
+    await review.save()
     return review
   }
 }

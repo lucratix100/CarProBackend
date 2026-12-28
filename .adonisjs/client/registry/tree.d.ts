@@ -79,6 +79,13 @@ export interface ApiDefinition {
       index: typeof routes['marketplace_reports.marketplace_report.index']
     }
   }
+  marketplaceReviews: {
+    marketplaceReview: {
+      index: typeof routes['marketplace_reviews.marketplace_review.index']
+      hide: typeof routes['marketplace_reviews.marketplace_review.hide']
+      publish: typeof routes['marketplace_reviews.marketplace_review.publish']
+    }
+  }
   partnerApplications: {
     partnerApplications: {
       index: typeof routes['partner_applications.partner_applications.index']
@@ -337,6 +344,7 @@ export interface ApiDefinition {
     }
     marketplaceReview: {
       forVehicle: typeof routes['marketplace.marketplace_review.for_vehicle']
+      photoFile: typeof routes['marketplace.marketplace_review.photo_file']
       store: typeof routes['marketplace.marketplace_review.store']
     }
     marketplaceReport: {
