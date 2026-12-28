@@ -9,6 +9,7 @@ import { updateSettingsValidator } from '#validators/setting'
 import { toWhatsappDigits } from '#services/agency_whatsapp_service'
 import AuditService from '#services/audit_service'
 import { hasPricingRules, normalizePricingRules } from '#services/pricing_service'
+import { hasDeliveryOptions, normalizeDeliveryOptions } from '#services/delivery_service'
 
 export default class SettingsController {
   #logos = new AgencyLogoUploadService()
@@ -57,6 +58,15 @@ export default class SettingsController {
     }
     const pricingChanged = JSON.stringify(previousRules) !== JSON.stringify(nextRules)
 
+    // Livraison : lieux (aéroport, hôtel, zone) et adresse libre, avec un prix par trajet.
+    const previousDelivery = normalizeDeliveryOptions(settings.deliveryOptions)
+    let nextDelivery = previousDelivery
+    if (payload.deliveryOptions !== undefined) {
+      nextDelivery = normalizeDeliveryOptions(payload.deliveryOptions)
+      settings.deliveryOptions = hasDeliveryOptions(nextDelivery) ? nextDelivery : null
+    }
+    const deliveryChanged = JSON.stringify(previousDelivery) !== JSON.stringify(nextDelivery)
+
     settings.merge({
       companyName: payload.companyName ?? settings.companyName,
       commissionPerDay: payload.commissionPerDay ?? settings.commissionPerDay,
@@ -101,6 +111,20 @@ export default class SettingsController {
         oldValues: { pricingRules: previousRules },
         newValues: { pricingRules: nextRules },
         summary: 'Règles de prix modifiées (week-end, saisons, longue durée)',
+        ip: request.ip(),
+      })
+    }
+    if (deliveryChanged) {
+      await new AuditService().log({
+        actor: auth.use('api').getUserOrFail(),
+        agencyId: agencyId!,
+        action: 'settings.delivery.update',
+        module: 'settings',
+        entityType: 'setting',
+        entityId: settings.id,
+        oldValues: { deliveryOptions: previousDelivery },
+        newValues: { deliveryOptions: nextDelivery },
+        summary: 'Lieux et tarifs de livraison modifiés',
         ip: request.ip(),
       })
     }

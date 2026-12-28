@@ -1,9 +1,11 @@
 import type { HttpContext } from '@adonisjs/core/http'
+import Setting from '#models/setting'
+import { normalizeDeliveryOptions, resolveDelivery } from '#services/delivery_service'
 import { quoteVehicle } from '#services/pricing_service'
 import { Exception } from '@adonisjs/core/exceptions'
 import Vehicle from '#models/vehicle'
 import Rental from '#models/rental'
-import ClientAccount from '#models/client_account'
+import type ClientAccount from '#models/client_account'
 import RentalService from '#services/rental_service'
 import MarketplaceClientService from '#services/marketplace_client_service'
 import MarketplaceReviewService from '#services/marketplace_review_service'
@@ -19,10 +21,7 @@ import {
   scheduleFromNotes,
   webClientBase,
 } from '#services/agency_whatsapp_service'
-import {
-  cancelMarketplaceBookingValidator,
-  marketplaceBookingValidator,
-} from '#validators/rental'
+import { cancelMarketplaceBookingValidator, marketplaceBookingValidator } from '#validators/rental'
 
 function nextStepsForStatus(status: string, canReview: boolean): string {
   if (status === 'En attente') {
@@ -104,8 +103,7 @@ export default class MarketplaceBookingsController {
       payload.pickupTime ? `départ ${payload.pickupTime}` : null,
       payload.returnTime ? `retour ${payload.returnTime}` : null,
     ].filter(Boolean)
-    const scheduleNote =
-      scheduleParts.length > 0 ? `Horaires : ${scheduleParts.join(' · ')}` : null
+    const scheduleNote = scheduleParts.length > 0 ? `Horaires : ${scheduleParts.join(' · ')}` : null
     const withChauffeur = payload.withChauffeur === true
     // Lève une 422 si le chauffeur est demandé mais non proposé.
     bookingDailyPrice(vehicle, withChauffeur)
@@ -113,6 +111,13 @@ export default class MarketplaceBookingsController {
     // figé sur la location : facture, propriétaire et prolongations s’en servent.
     const quote = await quoteVehicle(vehicle, payload.startDate, payload.endDate, withChauffeur)
     const dailyPrice = quote.dailyPrice
+    // Livraison / récupération : lieux de l’agence, frais fixes par trajet.
+    const agencySettings = await Setting.current(vehicle.agencyId)
+    const delivery = resolveDelivery(
+      normalizeDeliveryOptions(agencySettings.deliveryOptions),
+      { place: payload.pickupPlace, details: payload.pickupDetails },
+      { place: payload.returnPlace, details: payload.returnDetails }
+    )
     const chauffeurNote = withChauffeur
       ? `Avec chauffeur (+${vehicle.chauffeurDailyPrice} FCFA/jour)`
       : null
@@ -132,6 +137,11 @@ export default class MarketplaceBookingsController {
       status: 'En attente',
       notes: notes || null,
       source: 'marketplace',
+      deliveryFee: delivery.deliveryFee,
+      pickupPlace: delivery.pickupPlace,
+      pickupDetails: delivery.pickupDetails,
+      returnPlace: delivery.returnPlace,
+      returnDetails: delivery.returnDetails,
     })
 
     const days = daysBetween(payload.startDate, payload.endDate)
@@ -142,7 +152,7 @@ export default class MarketplaceBookingsController {
     await this.#notifications.notifyAgencyAdmins(vehicle.agencyId, {
       type: ADMIN_NOTIFICATION_TYPES.MARKETPLACE_BOOKING_REQUEST,
       title: 'Nouvelle demande de réservation',
-      body: `${account.client.fullName} demande ${vehicle.label} du ${payload.startDate} au ${payload.endDate}${timeHint} (${days} j)${withChauffeur ? ', avec chauffeur' : ''}.`,
+      body: `${account.client.fullName} demande ${vehicle.label} du ${payload.startDate} au ${payload.endDate}${timeHint} (${days} j)${withChauffeur ? ', avec chauffeur' : ''}${delivery.pickupPlace ? `, livraison : ${delivery.pickupPlace}` : ''}${delivery.returnPlace ? `, récupération : ${delivery.returnPlace}` : ''}.`,
       href: '/admin/rentals',
       meta: { rentalId: rental.id, vehicleId: vehicle.id, source: 'marketplace' },
     })
@@ -162,6 +172,7 @@ export default class MarketplaceBookingsController {
       days,
       dailyPrice,
       chauffeurDailyPrice: withChauffeur ? Number(vehicle.chauffeurDailyPrice ?? 0) : null,
+      delivery,
       clientName: client.fullName,
       phone: client.phone,
       email: client.email ?? account.email,
@@ -209,7 +220,8 @@ export default class MarketplaceBookingsController {
     // Un numéro par agence, pas une requête par réservation.
     const agencyPhones = new Map<number, string | null>()
     const phoneOf = async (agencyId: number) => {
-      if (!agencyPhones.has(agencyId)) agencyPhones.set(agencyId, await agencyContactPhone(agencyId))
+      if (!agencyPhones.has(agencyId))
+        agencyPhones.set(agencyId, await agencyContactPhone(agencyId))
       return agencyPhones.get(agencyId) ?? null
     }
 
@@ -252,6 +264,11 @@ export default class MarketplaceBookingsController {
         returnTime: schedule.returnTime,
         withChauffeur: chauffeurDailyPrice > 0,
         chauffeurDailyPrice: chauffeurDailyPrice > 0 ? chauffeurDailyPrice : null,
+        deliveryFee: Number(rental.deliveryFee ?? 0),
+        pickupPlace: rental.pickupPlace,
+        pickupDetails: rental.pickupDetails,
+        returnPlace: rental.returnPlace,
+        returnDetails: rental.returnDetails,
         agencyWhatsappUrl,
         createdAt: rental.createdAt?.toISO() ?? null,
         vehicle: rental.vehicle

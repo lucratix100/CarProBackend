@@ -34,6 +34,25 @@ export const updateSettingsValidator = vine.create({
     })
     .nullable()
     .optional(),
+  deliveryOptions: vine
+    .object({
+      places: vine
+        .array(
+          vine.object({
+            id: vine.string().trim().maxLength(48).optional(),
+            name: vine.string().trim().minLength(1).maxLength(80),
+            kind: vine.enum(['airport', 'hotel', 'zone'] as const),
+            price: vine.number().withoutDecimals().min(0).max(1000000),
+          })
+        )
+        .maxLength(20),
+      customAddress: vine.object({
+        enabled: vine.boolean(),
+        price: vine.number().withoutDecimals().min(0).max(1000000),
+      }),
+    })
+    .nullable()
+    .optional(),
   documentHeaderColor: vine
     .string()
     .trim()

@@ -82,6 +82,16 @@ export function bookingWhatsappText(input: {
   dailyPrice: number
   /** Supplément chauffeur/jour, null si sans chauffeur. */
   chauffeurDailyPrice: number | null
+  /** Livraison / récupération, si le client en a demandé. */
+  delivery?: {
+    deliveryFee: number
+    pickupFee: number
+    returnFee: number
+    pickupPlace: string | null
+    pickupDetails: string | null
+    returnPlace: string | null
+    returnDetails: string | null
+  } | null
   clientName: string
   phone: string
   email?: string | null
@@ -101,8 +111,14 @@ export function bookingWhatsappText(input: {
     input.chauffeurDailyPrice
       ? `• Chauffeur : oui (+${fcfa(input.chauffeurDailyPrice)}/jour)`
       : '• Chauffeur : non',
+    input.delivery?.pickupPlace
+      ? `• Livraison : ${input.delivery.pickupPlace}${input.delivery.pickupDetails ? ` — ${input.delivery.pickupDetails}` : ''} (+${fcfa(input.delivery.pickupFee)})`
+      : '• Retrait : à l’agence',
+    input.delivery?.returnPlace
+      ? `• Récupération : ${input.delivery.returnPlace}${input.delivery.returnDetails ? ` — ${input.delivery.returnDetails}` : ''} (+${fcfa(input.delivery.returnFee)})`
+      : '• Retour : à l’agence',
     `• Prix : ${fcfa(input.dailyPrice)}/jour`,
-    `• Total estimé : ${fcfa(input.dailyPrice * input.days)}`,
+    `• Total estimé : ${fcfa(input.dailyPrice * input.days + (input.delivery?.deliveryFee ?? 0))}`,
     '',
     '*Client*',
     `• Nom : ${input.clientName}`,
@@ -173,7 +189,9 @@ export function clientWhatsappMessage(input: {
 
   const firstName = input.clientName?.trim().split(/\s+/)[0]
   const hello = `Bonjour${firstName ? ` ${firstName}` : ''},`
-  const from = input.agencyName ? `c’est ${input.agencyName}, via mobiprofil.` : 'c’est votre agence, via mobiprofil.'
+  const from = input.agencyName
+    ? `c’est ${input.agencyName}, via mobiprofil.`
+    : 'c’est votre agence, via mobiprofil.'
   const period = `du ${frDate(input.startDate)} au ${frDate(input.endDate)}`
 
   let kind: ClientWhatsappKind

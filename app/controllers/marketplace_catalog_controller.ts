@@ -1,4 +1,5 @@
 import { createReadStream } from 'node:fs'
+import { normalizeDeliveryOptions } from '#services/delivery_service'
 import { quoteVehicle } from '#services/pricing_service'
 import { quoteValidator } from '#validators/marketplace'
 import { bookingDailyPrice } from '#services/vehicle_features_service'
@@ -67,6 +68,7 @@ export default class MarketplaceCatalogController {
         ? {
             rentalConditions: settings?.rentalConditions ?? null,
             depositAmount: settings?.depositAmount ?? null,
+            delivery: normalizeDeliveryOptions(settings?.deliveryOptions),
           }
         : {}),
       ratingAvg: options?.ratingAvg ?? null,

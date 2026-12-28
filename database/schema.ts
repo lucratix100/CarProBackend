@@ -737,7 +737,7 @@ export class RentalExtensionSchema extends BaseModel {
 }
 
 export class RentalSchema extends BaseModel {
-  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'depositAmount', 'depositReceivedAt', 'depositReturnedAt', 'depositStatus', 'endDate', 'id', 'notes', 'reviewInvitedAt', 'reviewRemindedAt', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
+  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'deliveryFee', 'depositAmount', 'depositReceivedAt', 'depositReturnedAt', 'depositStatus', 'endDate', 'id', 'notes', 'pickupDetails', 'pickupPlace', 'returnDetails', 'returnPlace', 'reviewInvitedAt', 'reviewRemindedAt', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
   $columns = RentalSchema.$columns
   @column()
   declare agencyId: number
@@ -762,6 +762,8 @@ export class RentalSchema extends BaseModel {
   @column()
   declare dailyPrice: number
   @column()
+  declare deliveryFee: number
+  @column()
   declare depositAmount: number | null
   @column.dateTime()
   declare depositReceivedAt: DateTime | null
@@ -775,6 +777,14 @@ export class RentalSchema extends BaseModel {
   declare id: number
   @column()
   declare notes: string | null
+  @column()
+  declare pickupDetails: string | null
+  @column()
+  declare pickupPlace: string | null
+  @column()
+  declare returnDetails: string | null
+  @column()
+  declare returnPlace: string | null
   @column.dateTime()
   declare reviewInvitedAt: DateTime | null
   @column.dateTime()
@@ -794,7 +804,7 @@ export class RentalSchema extends BaseModel {
 }
 
 export class SettingSchema extends BaseModel {
-  static $columns = ['agencyId', 'commissionPerDay', 'companyName', 'createdAt', 'depositAmount', 'depositMinimum', 'depositMode', 'depositPercent', 'documentHeaderColor', 'id', 'logoPath', 'logoPendingPath', 'logoRejectionReason', 'pricingRules', 'rentalConditions', 'signaturePath', 'signaturePendingPath', 'signatureRejectionReason', 'tvaRate', 'updatedAt', 'whatsappPhone'] as const
+  static $columns = ['agencyId', 'commissionPerDay', 'companyName', 'createdAt', 'deliveryOptions', 'depositAmount', 'depositMinimum', 'depositMode', 'depositPercent', 'documentHeaderColor', 'id', 'logoPath', 'logoPendingPath', 'logoRejectionReason', 'pricingRules', 'rentalConditions', 'signaturePath', 'signaturePendingPath', 'signatureRejectionReason', 'tvaRate', 'updatedAt', 'whatsappPhone'] as const
   $columns = SettingSchema.$columns
   @column()
   declare agencyId: number
@@ -804,6 +814,8 @@ export class SettingSchema extends BaseModel {
   declare companyName: string
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
+  @column()
+  declare deliveryOptions: any | null
   @column()
   declare depositAmount: string | null
   @column()

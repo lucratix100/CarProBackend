@@ -3,6 +3,7 @@ import type Setting from '#models/setting'
 import { agencyLogoStatus } from '#services/agency_logo_upload_service'
 import { agencySignatureStatus } from '#services/agency_signature_upload_service'
 import { normalizePricingRules } from '#services/pricing_service'
+import { normalizeDeliveryOptions } from '#services/delivery_service'
 
 export default class SettingTransformer extends BaseTransformer<Setting> {
   toObject() {
@@ -30,6 +31,7 @@ export default class SettingTransformer extends BaseTransformer<Setting> {
         'updatedAt',
       ]),
       pricingRules: normalizePricingRules(this.resource.pricingRules),
+      deliveryOptions: normalizeDeliveryOptions(this.resource.deliveryOptions),
       canUseCustomLogo,
       canUseCustomSignature,
       logoStatus: status,

@@ -13,6 +13,11 @@ export const createRentalValidator = vine.create({
   depositAmount: vine.number().withoutDecimals().min(0).nullable().optional(),
   status: vine.enum(rentalStatuses),
   notes: vine.string().trim().maxLength(2000).optional(),
+  deliveryFee: vine.number().withoutDecimals().min(0).max(1000000).optional(),
+  pickupPlace: vine.string().trim().maxLength(160).nullable().optional(),
+  pickupDetails: vine.string().trim().maxLength(200).nullable().optional(),
+  returnPlace: vine.string().trim().maxLength(160).nullable().optional(),
+  returnDetails: vine.string().trim().maxLength(200).nullable().optional(),
 })
 
 export const updateRentalValidator = vine.create({
@@ -28,6 +33,11 @@ export const updateRentalValidator = vine.create({
   status: vine.enum(rentalStatuses).optional(),
   notes: vine.string().trim().maxLength(2000).nullable().optional(),
   cancelReason: vine.string().trim().minLength(2).maxLength(2000).optional(),
+  deliveryFee: vine.number().withoutDecimals().min(0).max(1000000).optional(),
+  pickupPlace: vine.string().trim().maxLength(160).nullable().optional(),
+  pickupDetails: vine.string().trim().maxLength(200).nullable().optional(),
+  returnPlace: vine.string().trim().maxLength(160).nullable().optional(),
+  returnDetails: vine.string().trim().maxLength(200).nullable().optional(),
 })
 
 export const extendRentalValidator = vine.create({
@@ -51,6 +61,11 @@ export const marketplaceBookingValidator = vine.create({
   notes: vine.string().trim().maxLength(2000).optional(),
   /** Chauffeur en option, facturé en supplément par jour. */
   withChauffeur: vine.boolean().optional(),
+  /** Remise / retour : 'agency', 'custom' ou l’id d’un lieu de l’agence. */
+  pickupPlace: vine.string().trim().maxLength(48).optional(),
+  pickupDetails: vine.string().trim().maxLength(200).optional(),
+  returnPlace: vine.string().trim().maxLength(48).optional(),
+  returnDetails: vine.string().trim().maxLength(200).optional(),
   /** Nom saisi à la réservation (comptes créés par code e-mail, sans nom). */
   fullName: vine.string().trim().minLength(2).maxLength(160).optional(),
   phone: vine.string().trim().minLength(5).maxLength(40).optional(),

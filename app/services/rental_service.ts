@@ -354,6 +354,12 @@ export default class RentalService {
     createdByUserId?: number | null
     /** Caution saisie par l’agence ; absente = calculée par la règle. */
     depositAmount?: number | null
+    /** Livraison / récupération : frais fixes et lieux figés. */
+    deliveryFee?: number
+    pickupPlace?: string | null
+    pickupDetails?: string | null
+    returnPlace?: string | null
+    returnDetails?: string | null
   }) {
     await this.assertNoConflict(payload.vehicleId, payload.startDate, payload.endDate)
 
@@ -410,6 +416,11 @@ export default class RentalService {
       updatedByUserId: payload.createdByUserId ?? null,
       depositAmount,
       depositStatus: depositAmount ? 'pending' : null,
+      deliveryFee: Math.max(0, Math.round(payload.deliveryFee ?? 0)),
+      pickupPlace: payload.pickupPlace?.trim() || null,
+      pickupDetails: payload.pickupDetails?.trim() || null,
+      returnPlace: payload.returnPlace?.trim() || null,
+      returnDetails: payload.returnDetails?.trim() || null,
     })
 
     await this.syncVehicleStatus(rental.vehicleId)
@@ -443,6 +454,11 @@ export default class RentalService {
       cancelledBy: string | null
       depositAmount: number | null
       depositAuto: boolean
+      deliveryFee: number
+      pickupPlace: string | null
+      pickupDetails: string | null
+      returnPlace: string | null
+      returnDetails: string | null
     }>
   ) {
     const previousVehicleId = rental.vehicleId
@@ -491,6 +507,26 @@ export default class RentalService {
       dailyPrice: payload.dailyPrice ?? rental.dailyPrice,
       status,
       notes: payload.notes === undefined ? rental.notes : payload.notes,
+      deliveryFee:
+        payload.deliveryFee === undefined
+          ? rental.deliveryFee
+          : Math.max(0, Math.round(payload.deliveryFee)),
+      pickupPlace:
+        payload.pickupPlace === undefined
+          ? rental.pickupPlace
+          : payload.pickupPlace?.trim() || null,
+      pickupDetails:
+        payload.pickupDetails === undefined
+          ? rental.pickupDetails
+          : payload.pickupDetails?.trim() || null,
+      returnPlace:
+        payload.returnPlace === undefined
+          ? rental.returnPlace
+          : payload.returnPlace?.trim() || null,
+      returnDetails:
+        payload.returnDetails === undefined
+          ? rental.returnDetails
+          : payload.returnDetails?.trim() || null,
       cancelReason:
         status === 'Annulée' ? (payload.cancelReason ?? rental.cancelReason) : rental.cancelReason,
       cancelledAt: status === 'Annulée' ? (rental.cancelledAt ?? DateTime.now()) : null,
