@@ -1,4 +1,4 @@
-import { mkdir, unlink } from 'node:fs/promises'
+import { mkdir, unlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import app from '@adonisjs/core/services/app'
 import { Exception } from '@adonisjs/core/exceptions'
@@ -33,22 +33,43 @@ export function validateReviewPhotos(files: MultipartFile[]) {
   return files
 }
 
+/** Poids visé pour une photo d’avis stockée : rapide à charger sur mobile. */
+export const REVIEW_PHOTO_TARGET_BYTES = 200 * 1024
+/** Essais successifs (largeur max, qualité JPEG) jusqu’à passer sous le poids visé. */
+const COMPRESSION_STEPS: Array<[number, number]> = [
+  [1280, 72],
+  [1280, 62],
+  [1080, 60],
+  [960, 55],
+  [800, 50],
+]
+
 /**
- * Réencode la photo en JPEG 1600 px max. Sharp retire les métadonnées
- * (position GPS du téléphone, modèle…) : rien de privé n’est republié.
+ * Réencode la photo en JPEG compressé (1280 px max, 200 Ko visés). Sharp
+ * retire les métadonnées (position GPS du téléphone, modèle…) : rien de
+ * privé n’est republié.
  */
+export async function compressReviewPhoto(sourcePath: string) {
+  const sharp = await loadSharp()
+  let output: Buffer | null = null
+  for (const [width, quality] of COMPRESSION_STEPS) {
+    output = await sharp(sourcePath, { failOn: 'none' })
+      .rotate()
+      .resize({ width, height: width, fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality, mozjpeg: true })
+      .toBuffer()
+    if (output.length <= REVIEW_PHOTO_TARGET_BYTES) break
+  }
+  return output!
+}
+
 export async function storeReviewPhoto(file: MultipartFile, reviewId: number, position: number) {
   const dir = app.makePath(STORAGE)
   await mkdir(dir, { recursive: true })
   const fileName = `review-${reviewId}-${position}-${Date.now()}.jpg`
   const destination = join(dir, fileName)
   try {
-    const sharp = await loadSharp()
-    await sharp(file.tmpPath!, { failOn: 'none' })
-      .rotate()
-      .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
-      .jpeg({ quality: 80, mozjpeg: true })
-      .toFile(destination)
+    await writeFile(destination, await compressReviewPhoto(file.tmpPath!))
   } catch {
     await unlink(destination).catch(() => {})
     throw new Exception('Impossible d’enregistrer une des photos.', {
