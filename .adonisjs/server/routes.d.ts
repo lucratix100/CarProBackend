@@ -11,6 +11,7 @@ export type ScannedRoutes = {
     'invitations.invitations.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'invitations.invitations.accept': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
+    'profile.profile.features': { paramsTuple?: []; params?: {} }
     'profile.profile.change_password': { paramsTuple?: []; params?: {} }
     'profile.access_tokens.destroy': { paramsTuple?: []; params?: {} }
     'push.push_subscriptions.vapid_public_key': { paramsTuple?: []; params?: {} }
@@ -83,6 +84,7 @@ export type ScannedRoutes = {
     'vehicles.vehicles.store': { paramsTuple?: []; params?: {} }
     'vehicles.vehicles.expenses': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vehicles.vehicles.summary': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'vehicles.vehicles.position': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vehicles.vehicles.upload_photos': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vehicles.vehicles.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'vehicles.vehicles.destroy_photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
@@ -187,6 +189,7 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicles': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.vehicle_expenses': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle_summary': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'owner_portal.owner_portal.vehicle_position': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
@@ -237,6 +240,7 @@ export type ScannedRoutes = {
     'auth.password_resets.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'invitations.invitations.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
+    'profile.profile.features': { paramsTuple?: []; params?: {} }
     'push.push_subscriptions.vapid_public_key': { paramsTuple?: []; params?: {} }
     'push.push_subscriptions.status': { paramsTuple?: []; params?: {} }
     'agencies.agencies.index': { paramsTuple?: []; params?: {} }
@@ -271,6 +275,7 @@ export type ScannedRoutes = {
     'vehicles.vehicles.index': { paramsTuple?: []; params?: {} }
     'vehicles.vehicles.expenses': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vehicles.vehicles.summary': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'vehicles.vehicles.position': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vehicles.vehicles.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'vehicles.vehicles.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vehicle_expenses.vehicle_expenses.index': { paramsTuple?: []; params?: {} }
@@ -317,6 +322,7 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicles': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.vehicle_expenses': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle_summary': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'owner_portal.owner_portal.vehicle_position': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
@@ -351,6 +357,7 @@ export type ScannedRoutes = {
     'auth.password_resets.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'invitations.invitations.show': { paramsTuple: [ParamValue]; params: {'token': ParamValue} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
+    'profile.profile.features': { paramsTuple?: []; params?: {} }
     'push.push_subscriptions.vapid_public_key': { paramsTuple?: []; params?: {} }
     'push.push_subscriptions.status': { paramsTuple?: []; params?: {} }
     'agencies.agencies.index': { paramsTuple?: []; params?: {} }
@@ -385,6 +392,7 @@ export type ScannedRoutes = {
     'vehicles.vehicles.index': { paramsTuple?: []; params?: {} }
     'vehicles.vehicles.expenses': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vehicles.vehicles.summary': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'vehicles.vehicles.position': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vehicles.vehicles.photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'vehicles.vehicles.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vehicle_expenses.vehicle_expenses.index': { paramsTuple?: []; params?: {} }
@@ -431,6 +439,7 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicles': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.vehicle_expenses': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle_summary': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'owner_portal.owner_portal.vehicle_position': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }

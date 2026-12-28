@@ -91,6 +91,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['show']>>>
     }
   }
+  'profile.profile.features': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/account/features'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['features']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['features']>>>
+    }
+  }
   'profile.profile.change_password': {
     methods: ["POST"]
     pattern: '/api/v1/account/change-password'
@@ -953,6 +965,18 @@ export interface Registry {
       query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/vehicles_controller').default['summary']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vehicles_controller').default['summary']>>>
+    }
+  }
+  'vehicles.vehicles.position': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/vehicles/:id/position'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/vehicles_controller').default['position']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/vehicles_controller').default['position']>>>
     }
   }
   'vehicles.vehicles.upload_photos': {
@@ -2201,6 +2225,18 @@ export interface Registry {
       query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['vehicleSummary']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['vehicleSummary']>>>
+    }
+  }
+  'owner_portal.owner_portal.vehicle_position': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/owner/vehicles/:id/position'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['vehiclePosition']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['vehiclePosition']>>>
     }
   }
   'owner_portal.owner_portal.vehicle_photo': {

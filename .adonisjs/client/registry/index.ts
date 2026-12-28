@@ -48,6 +48,12 @@ const routes = {
     tokens: [{"old":"/api/v1/account/profile","type":0,"val":"api","end":""},{"old":"/api/v1/account/profile","type":0,"val":"v1","end":""},{"old":"/api/v1/account/profile","type":0,"val":"account","end":""},{"old":"/api/v1/account/profile","type":0,"val":"profile","end":""}],
     types: placeholder as Registry['profile.profile.show']['types'],
   },
+  'profile.profile.features': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/account/features',
+    tokens: [{"old":"/api/v1/account/features","type":0,"val":"api","end":""},{"old":"/api/v1/account/features","type":0,"val":"v1","end":""},{"old":"/api/v1/account/features","type":0,"val":"account","end":""},{"old":"/api/v1/account/features","type":0,"val":"features","end":""}],
+    types: placeholder as Registry['profile.profile.features']['types'],
+  },
   'profile.profile.change_password': {
     methods: ["POST"],
     pattern: '/api/v1/account/change-password',
@@ -479,6 +485,12 @@ const routes = {
     pattern: '/api/v1/vehicles/:id/summary',
     tokens: [{"old":"/api/v1/vehicles/:id/summary","type":0,"val":"api","end":""},{"old":"/api/v1/vehicles/:id/summary","type":0,"val":"v1","end":""},{"old":"/api/v1/vehicles/:id/summary","type":0,"val":"vehicles","end":""},{"old":"/api/v1/vehicles/:id/summary","type":1,"val":"id","end":""},{"old":"/api/v1/vehicles/:id/summary","type":0,"val":"summary","end":""}],
     types: placeholder as Registry['vehicles.vehicles.summary']['types'],
+  },
+  'vehicles.vehicles.position': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/vehicles/:id/position',
+    tokens: [{"old":"/api/v1/vehicles/:id/position","type":0,"val":"api","end":""},{"old":"/api/v1/vehicles/:id/position","type":0,"val":"v1","end":""},{"old":"/api/v1/vehicles/:id/position","type":0,"val":"vehicles","end":""},{"old":"/api/v1/vehicles/:id/position","type":1,"val":"id","end":""},{"old":"/api/v1/vehicles/:id/position","type":0,"val":"position","end":""}],
+    types: placeholder as Registry['vehicles.vehicles.position']['types'],
   },
   'vehicles.vehicles.upload_photos': {
     methods: ["POST"],
@@ -1103,6 +1115,12 @@ const routes = {
     pattern: '/api/v1/owner/vehicles/:id/summary',
     tokens: [{"old":"/api/v1/owner/vehicles/:id/summary","type":0,"val":"api","end":""},{"old":"/api/v1/owner/vehicles/:id/summary","type":0,"val":"v1","end":""},{"old":"/api/v1/owner/vehicles/:id/summary","type":0,"val":"owner","end":""},{"old":"/api/v1/owner/vehicles/:id/summary","type":0,"val":"vehicles","end":""},{"old":"/api/v1/owner/vehicles/:id/summary","type":1,"val":"id","end":""},{"old":"/api/v1/owner/vehicles/:id/summary","type":0,"val":"summary","end":""}],
     types: placeholder as Registry['owner_portal.owner_portal.vehicle_summary']['types'],
+  },
+  'owner_portal.owner_portal.vehicle_position': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/owner/vehicles/:id/position',
+    tokens: [{"old":"/api/v1/owner/vehicles/:id/position","type":0,"val":"api","end":""},{"old":"/api/v1/owner/vehicles/:id/position","type":0,"val":"v1","end":""},{"old":"/api/v1/owner/vehicles/:id/position","type":0,"val":"owner","end":""},{"old":"/api/v1/owner/vehicles/:id/position","type":0,"val":"vehicles","end":""},{"old":"/api/v1/owner/vehicles/:id/position","type":1,"val":"id","end":""},{"old":"/api/v1/owner/vehicles/:id/position","type":0,"val":"position","end":""}],
+    types: placeholder as Registry['owner_portal.owner_portal.vehicle_position']['types'],
   },
   'owner_portal.owner_portal.vehicle_photo': {
     methods: ["GET","HEAD"],

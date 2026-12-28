@@ -21,6 +21,7 @@ export interface ApiDefinition {
   profile: {
     profile: {
       show: typeof routes['profile.profile.show']
+      features: typeof routes['profile.profile.features']
       changePassword: typeof routes['profile.profile.change_password']
     }
     accessTokens: {
@@ -143,6 +144,7 @@ export interface ApiDefinition {
       store: typeof routes['vehicles.vehicles.store']
       expenses: typeof routes['vehicles.vehicles.expenses']
       summary: typeof routes['vehicles.vehicles.summary']
+      position: typeof routes['vehicles.vehicles.position']
       uploadPhotos: typeof routes['vehicles.vehicles.upload_photos']
       photoFile: typeof routes['vehicles.vehicles.photo_file']
       destroyPhoto: typeof routes['vehicles.vehicles.destroy_photo']
@@ -309,6 +311,7 @@ export interface ApiDefinition {
       vehicles: typeof routes['owner_portal.owner_portal.vehicles']
       vehicleExpenses: typeof routes['owner_portal.owner_portal.vehicle_expenses']
       vehicleSummary: typeof routes['owner_portal.owner_portal.vehicle_summary']
+      vehiclePosition: typeof routes['owner_portal.owner_portal.vehicle_position']
       vehiclePhoto: typeof routes['owner_portal.owner_portal.vehicle_photo']
       vehicle: typeof routes['owner_portal.owner_portal.vehicle']
       rentals: typeof routes['owner_portal.owner_portal.rentals']
