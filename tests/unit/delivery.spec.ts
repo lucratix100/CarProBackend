@@ -2,6 +2,7 @@ import { test } from '@japa/runner'
 import { DateTime } from 'luxon'
 import { normalizeDeliveryOptions, resolveDelivery } from '#services/delivery_service'
 import { rentalFinancials } from '#services/finance_service'
+import { bookingWhatsappText } from '#services/agency_whatsapp_service'
 
 const options = normalizeDeliveryOptions({
   places: [
@@ -79,5 +80,33 @@ test.group('Livraison', () => {
     assert.equal(withDelivery.grossTotal, without.grossTotal + 25000)
     assert.equal(withDelivery.deliveryTotal, 25000)
     assert.equal(withDelivery.netTotal, without.netTotal)
+  })
+
+  test('le message WhatsApp à l’agence donne les lieux et le total avec livraison', ({
+    assert,
+  }) => {
+    const delivery = resolveDelivery(
+      options,
+      { place: 'aeroport-aibd', details: 'Vol AF718' },
+      { place: 'agency' }
+    )
+    const text = bookingWhatsappText({
+      agencyName: 'Thiès Express',
+      rentalId: 9,
+      vehicleLabel: 'Dacia Sandero',
+      plate: null,
+      startDate: '2027-03-01',
+      endDate: '2027-03-04',
+      days: 3,
+      dailyPrice: 22000,
+      chauffeurDailyPrice: null,
+      delivery,
+      clientName: 'Awa',
+      phone: '+221',
+      link: 'https://x',
+    })
+    assert.include(text, '• Livraison : Aéroport AIBD — Vol AF718')
+    assert.include(text, '• Retour : à l’agence')
+    assert.match(text, /Total estimé : 81\s000/)
   })
 })
