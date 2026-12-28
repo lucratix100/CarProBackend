@@ -52,6 +52,7 @@ export type ScannedRoutes = {
     'marketplace_reviews.marketplace_review.index': { paramsTuple?: []; params?: {} }
     'marketplace_reviews.marketplace_review.hide': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_reviews.marketplace_review.publish': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace_reviews.marketplace_review.moderation_photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'partner_applications.partner_applications.index': { paramsTuple?: []; params?: {} }
     'partner_applications.partner_applications.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'partner_applications.partner_applications.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -261,6 +262,7 @@ export type ScannedRoutes = {
     'marketplace_publications.marketplace_publications.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_reports.marketplace_report.index': { paramsTuple?: []; params?: {} }
     'marketplace_reviews.marketplace_review.index': { paramsTuple?: []; params?: {} }
+    'marketplace_reviews.marketplace_review.moderation_photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'partner_applications.partner_applications.index': { paramsTuple?: []; params?: {} }
     'homepage_banners.homepage_banners.admin_index': { paramsTuple?: []; params?: {} }
     'homepage_banners.homepage_banners.admin_image_file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -380,6 +382,7 @@ export type ScannedRoutes = {
     'marketplace_publications.marketplace_publications.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_reports.marketplace_report.index': { paramsTuple?: []; params?: {} }
     'marketplace_reviews.marketplace_review.index': { paramsTuple?: []; params?: {} }
+    'marketplace_reviews.marketplace_review.moderation_photo_file': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
     'partner_applications.partner_applications.index': { paramsTuple?: []; params?: {} }
     'homepage_banners.homepage_banners.admin_index': { paramsTuple?: []; params?: {} }
     'homepage_banners.homepage_banners.admin_image_file': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

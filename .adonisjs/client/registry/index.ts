@@ -294,6 +294,12 @@ const routes = {
     tokens: [{"old":"/api/v1/marketplace-reviews/:id/publish","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace-reviews/:id/publish","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace-reviews/:id/publish","type":0,"val":"marketplace-reviews","end":""},{"old":"/api/v1/marketplace-reviews/:id/publish","type":1,"val":"id","end":""},{"old":"/api/v1/marketplace-reviews/:id/publish","type":0,"val":"publish","end":""}],
     types: placeholder as Registry['marketplace_reviews.marketplace_review.publish']['types'],
   },
+  'marketplace_reviews.marketplace_review.moderation_photo_file': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/marketplace-reviews/:id/photos/:photoId',
+    tokens: [{"old":"/api/v1/marketplace-reviews/:id/photos/:photoId","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace-reviews/:id/photos/:photoId","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace-reviews/:id/photos/:photoId","type":0,"val":"marketplace-reviews","end":""},{"old":"/api/v1/marketplace-reviews/:id/photos/:photoId","type":1,"val":"id","end":""},{"old":"/api/v1/marketplace-reviews/:id/photos/:photoId","type":0,"val":"photos","end":""},{"old":"/api/v1/marketplace-reviews/:id/photos/:photoId","type":1,"val":"photoId","end":""}],
+    types: placeholder as Registry['marketplace_reviews.marketplace_review.moderation_photo_file']['types'],
+  },
   'partner_applications.partner_applications.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/partner-applications',

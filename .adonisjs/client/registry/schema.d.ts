@@ -583,6 +583,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['publish']>>>
     }
   }
+  'marketplace_reviews.marketplace_review.moderation_photo_file': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/marketplace-reviews/:id/photos/:photoId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['moderationPhotoFile']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_review_controller').default['moderationPhotoFile']>>>
+    }
+  }
   'partner_applications.partner_applications.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/partner-applications'

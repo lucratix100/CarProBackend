@@ -146,6 +146,7 @@ router
         router.get('/', [controllers.MarketplaceReview, 'index'])
         router.post('/:id/hide', [controllers.MarketplaceReview, 'hide'])
         router.post('/:id/publish', [controllers.MarketplaceReview, 'publish'])
+        router.get('/:id/photos/:photoId', [controllers.MarketplaceReview, 'moderationPhotoFile'])
       })
       .prefix('marketplace-reviews')
       .as('marketplace_reviews')

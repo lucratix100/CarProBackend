@@ -84,7 +84,19 @@ export default class MarketplaceReviewController {
       .where('reviewId', params.id)
       .whereIn('reviewId', db.from('marketplace_reviews').select('id').where('status', 'published'))
       .firstOrFail()
+    return this.#stream(photo, response, 'public, max-age=3600, stale-while-revalidate=86400')
+  }
 
+  /** Super admin : toutes les photos, y compris celles d’un avis masqué. */
+  async moderationPhotoFile({ params, response }: HttpContext) {
+    const photo = await MarketplaceReviewPhoto.query()
+      .where('id', params.photoId)
+      .where('reviewId', params.id)
+      .firstOrFail()
+    return this.#stream(photo, response, 'private, no-store')
+  }
+
+  async #stream(photo: MarketplaceReviewPhoto, response: HttpContext['response'], cache: string) {
     const absolutePath = app.makePath(photo.path)
     try {
       await access(absolutePath)
@@ -92,7 +104,7 @@ export default class MarketplaceReviewController {
       throw new Exception('Photo introuvable.', { status: 404, code: 'E_PHOTO_MISSING' })
     }
     response.header('Content-Type', 'image/jpeg')
-    response.header('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400')
+    response.header('Cache-Control', cache)
     return response.stream(createReadStream(absolutePath))
   }
 
@@ -112,7 +124,14 @@ export default class MarketplaceReviewController {
     const result = await query.paginate(page, perPage)
     const rows = await this.#reviews.serializeMany(result.all())
     return response.ok({
-      data: rows.map((row, i) => ({ ...row, agencyName: result.all()[i].agency?.name ?? null })),
+      data: rows.map((row) => ({
+        ...row,
+        agencyName: result.all().find((r) => r.id === row.id)?.agency?.name ?? null,
+        photos: row.photos.map((photo) => ({
+          id: photo.id,
+          url: `/marketplace-reviews/${row.id}/photos/${photo.id}`,
+        })),
+      })),
       meta: {
         total: result.total,
         perPage: result.perPage,

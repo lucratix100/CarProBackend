@@ -84,6 +84,7 @@ export interface ApiDefinition {
       index: typeof routes['marketplace_reviews.marketplace_review.index']
       hide: typeof routes['marketplace_reviews.marketplace_review.hide']
       publish: typeof routes['marketplace_reviews.marketplace_review.publish']
+      moderationPhotoFile: typeof routes['marketplace_reviews.marketplace_review.moderation_photo_file']
     }
   }
   partnerApplications: {
