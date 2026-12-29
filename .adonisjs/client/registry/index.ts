@@ -1422,6 +1422,24 @@ const routes = {
     tokens: [{"old":"/api/v1/marketplace/interests/ids","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/interests/ids","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/interests/ids","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/interests/ids","type":0,"val":"interests","end":""},{"old":"/api/v1/marketplace/interests/ids","type":0,"val":"ids","end":""}],
     types: placeholder as Registry['marketplace.marketplace_interest.ids']['types'],
   },
+  'marketplace.marketplace_referrals.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/marketplace/referral',
+    tokens: [{"old":"/api/v1/marketplace/referral","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/referral","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/referral","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/referral","type":0,"val":"referral","end":""}],
+    types: placeholder as Registry['marketplace.marketplace_referrals.show']['types'],
+  },
+  'marketplace.marketplace_referrals.claim': {
+    methods: ["POST"],
+    pattern: '/api/v1/marketplace/referral/claim',
+    tokens: [{"old":"/api/v1/marketplace/referral/claim","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/referral/claim","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/referral/claim","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/referral/claim","type":0,"val":"referral","end":""},{"old":"/api/v1/marketplace/referral/claim","type":0,"val":"claim","end":""}],
+    types: placeholder as Registry['marketplace.marketplace_referrals.claim']['types'],
+  },
+  'marketplace.marketplace_referrals.discount': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/marketplace/vehicles/:id/discount',
+    tokens: [{"old":"/api/v1/marketplace/vehicles/:id/discount","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/vehicles/:id/discount","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/vehicles/:id/discount","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/vehicles/:id/discount","type":0,"val":"vehicles","end":""},{"old":"/api/v1/marketplace/vehicles/:id/discount","type":1,"val":"id","end":""},{"old":"/api/v1/marketplace/vehicles/:id/discount","type":0,"val":"discount","end":""}],
+    types: placeholder as Registry['marketplace.marketplace_referrals.discount']['types'],
+  },
   'marketplace.marketplace_interest.store': {
     methods: ["POST"],
     pattern: '/api/v1/marketplace/interests',

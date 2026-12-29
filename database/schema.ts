@@ -186,7 +186,7 @@ export class CitySchema extends BaseModel {
 }
 
 export class ClientAccountSchema extends BaseModel {
-  static $columns = ['betterAuthUserId', 'clientId', 'createdAt', 'email', 'fullName', 'googleId', 'id', 'password', 'phone', 'status', 'updatedAt'] as const
+  static $columns = ['betterAuthUserId', 'clientId', 'createdAt', 'email', 'fullName', 'googleId', 'id', 'password', 'phone', 'referralCode', 'referredAt', 'referredByAccountId', 'status', 'updatedAt'] as const
   $columns = ClientAccountSchema.$columns
   @column()
   declare betterAuthUserId: string | null
@@ -206,6 +206,12 @@ export class ClientAccountSchema extends BaseModel {
   declare password: string | null
   @column()
   declare phone: string | null
+  @column()
+  declare referralCode: string | null
+  @column.dateTime()
+  declare referredAt: DateTime | null
+  @column()
+  declare referredByAccountId: number | null
   @column()
   declare status: string
   @column.dateTime({ autoCreate: true, autoUpdate: true })
@@ -737,7 +743,7 @@ export class RentalExtensionSchema extends BaseModel {
 }
 
 export class RentalSchema extends BaseModel {
-  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'deliveryFee', 'depositAmount', 'depositReceivedAt', 'depositReturnedAt', 'depositStatus', 'endDate', 'id', 'notes', 'pickupDetails', 'pickupLat', 'pickupLng', 'pickupPlace', 'returnDetails', 'returnLat', 'returnLng', 'returnPlace', 'reviewInvitedAt', 'reviewRemindedAt', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
+  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'deliveryFee', 'depositAmount', 'depositReceivedAt', 'depositReturnedAt', 'depositStatus', 'discountAmount', 'discountKind', 'discountPercent', 'endDate', 'id', 'notes', 'pickupDetails', 'pickupLat', 'pickupLng', 'pickupPlace', 'returnDetails', 'returnLat', 'returnLng', 'returnPlace', 'reviewInvitedAt', 'reviewRemindedAt', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
   $columns = RentalSchema.$columns
   @column()
   declare agencyId: number
@@ -771,6 +777,12 @@ export class RentalSchema extends BaseModel {
   declare depositReturnedAt: DateTime | null
   @column()
   declare depositStatus: string | null
+  @column()
+  declare discountAmount: number
+  @column()
+  declare discountKind: string | null
+  @column()
+  declare discountPercent: number | null
   @column.date()
   declare endDate: DateTime
   @column({ isPrimary: true })
@@ -812,7 +824,7 @@ export class RentalSchema extends BaseModel {
 }
 
 export class SettingSchema extends BaseModel {
-  static $columns = ['agencyId', 'commissionPerDay', 'companyName', 'createdAt', 'deliveryOptions', 'depositAmount', 'depositMinimum', 'depositMode', 'depositPercent', 'documentHeaderColor', 'id', 'logoPath', 'logoPendingPath', 'logoRejectionReason', 'pricingRules', 'rentalConditions', 'signaturePath', 'signaturePendingPath', 'signatureRejectionReason', 'tvaRate', 'updatedAt', 'whatsappPhone'] as const
+  static $columns = ['agencyId', 'commissionPerDay', 'companyName', 'createdAt', 'deliveryOptions', 'depositAmount', 'depositMinimum', 'depositMode', 'depositPercent', 'documentHeaderColor', 'id', 'logoPath', 'logoPendingPath', 'logoRejectionReason', 'loyaltyOptions', 'pricingRules', 'rentalConditions', 'signaturePath', 'signaturePendingPath', 'signatureRejectionReason', 'tvaRate', 'updatedAt', 'whatsappPhone'] as const
   $columns = SettingSchema.$columns
   @column()
   declare agencyId: number
@@ -842,6 +854,8 @@ export class SettingSchema extends BaseModel {
   declare logoPendingPath: string | null
   @column()
   declare logoRejectionReason: string | null
+  @column()
+  declare loyaltyOptions: any | null
   @column()
   declare pricingRules: any | null
   @column()

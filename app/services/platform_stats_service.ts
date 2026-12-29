@@ -66,9 +66,9 @@ export function toStatusBreakdown(rows: { status: string; total: string | number
 
 const marketplaceRentals = () => db.from('rentals').where('source', 'marketplace')
 
-/** Montant HT d’une location : jours (au moins 1) × (prix jour + chauffeur), plus la livraison. */
+/** Montant HT d’une location : jours (au moins 1) × (prix jour + chauffeur), plus la livraison, moins la remise. */
 const VOLUME_SQL =
-  'COALESCE(SUM(GREATEST(1, end_date - start_date) * (daily_price + chauffeur_daily_price) + delivery_fee), 0)'
+  'COALESCE(SUM(GREATEST(1, end_date - start_date) * (daily_price + chauffeur_daily_price) + delivery_fee - discount_amount), 0)'
 
 async function monthly(query: ReturnType<typeof db.from>, since: string): Promise<MonthRow[]> {
   return query

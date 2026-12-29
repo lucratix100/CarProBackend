@@ -97,6 +97,8 @@ export function bookingWhatsappText(input: {
     returnLat?: number | null
     returnLng?: number | null
   } | null
+  /** Remise fidélité / parrainage appliquée, prise sur la commission de l’agence. */
+  discount?: { label: string; amount: number } | null
   clientName: string
   phone: string
   email?: string | null
@@ -133,7 +135,10 @@ export function bookingWhatsappText(input: {
       ? `  📍 ${mapsLink(input.delivery.returnLat, input.delivery.returnLng)}`
       : null,
     `• Prix : ${fcfa(input.dailyPrice)}/jour`,
-    `• Total estimé : ${fcfa(input.dailyPrice * input.days + (input.delivery?.deliveryFee ?? 0))}`,
+    input.discount && input.discount.amount > 0
+      ? `• ${input.discount.label} : −${fcfa(input.discount.amount)}`
+      : null,
+    `• Total estimé : ${fcfa(input.dailyPrice * input.days + (input.delivery?.deliveryFee ?? 0) - (input.discount?.amount ?? 0))}`,
     '',
     '*Client*',
     `• Nom : ${input.clientName}`,

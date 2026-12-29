@@ -53,6 +53,14 @@ export const updateSettingsValidator = vine.create({
     })
     .nullable()
     .optional(),
+  loyaltyOptions: vine
+    .object({
+      enabled: vine.boolean(),
+      loyaltyPercent: vine.number().withoutDecimals().min(0).max(50),
+      referralPercent: vine.number().withoutDecimals().min(0).max(50),
+    })
+    .nullable()
+    .optional(),
   documentHeaderColor: vine
     .string()
     .trim()

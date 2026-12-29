@@ -11,6 +11,8 @@ export type RentalFinancials = {
   chauffeurTotal: number
   /** Livraison / récupération (montant fixe) : revient à l’agence. */
   deliveryTotal: number
+  /** Remise fidélité / parrainage : déduite du total et de la commission de l’agence. */
+  discountTotal: number
   netTotal: number
   netDailyPrice: number
   tvaRate: number
@@ -80,6 +82,8 @@ export async function rentalFinancials(
     chauffeurDailyPrice?: number | null
     /** Frais de livraison fixes, ajoutés au total, hors part du propriétaire. */
     deliveryFee?: number | null
+    /** Remise figée (FCFA), prise sur la commission : la part du propriétaire ne bouge pas. */
+    discountAmount?: number | null
   },
   commissionPerDay?: number,
   tvaRate?: number
@@ -108,8 +112,14 @@ export async function rentalFinancials(
 
   const days = daysBetween(rental.startDate, rental.endDate)
   const deliveryTotal = Math.max(0, Math.round(Number(rental.deliveryFee ?? 0)))
-  const grossTotal = rental.dailyPrice * days + deliveryTotal
-  const commission = Number(commissionDay) * days
+  const fullCommission = Number(commissionDay) * days
+  // La remise ne dépasse jamais la commission de l’agence.
+  const discountTotal = Math.min(
+    Math.max(0, Math.round(Number(rental.discountAmount ?? 0))),
+    Math.max(0, fullCommission)
+  )
+  const grossTotal = rental.dailyPrice * days + deliveryTotal - discountTotal
+  const commission = fullCommission - discountTotal
   const chauffeurDay = Number(rental.chauffeurDailyPrice ?? 0)
   const chauffeurTotal = chauffeurDay * days
   // Le propriétaire touche le loyer hors chauffeur et livraison, moins la commission.
@@ -123,6 +133,7 @@ export async function rentalFinancials(
     commission,
     chauffeurTotal,
     deliveryTotal,
+    discountTotal,
     netTotal,
     netDailyPrice,
     tvaRate: tax.tvaRate,

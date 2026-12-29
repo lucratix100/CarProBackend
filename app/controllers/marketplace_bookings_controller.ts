@@ -9,6 +9,7 @@ import Rental from '#models/rental'
 import type ClientAccount from '#models/client_account'
 import RentalService from '#services/rental_service'
 import MarketplaceClientService from '#services/marketplace_client_service'
+import LoyaltyService from '#services/loyalty_service'
 import MarketplaceReviewService from '#services/marketplace_review_service'
 import AdminNotificationService from '#services/admin_notification_service'
 import { ADMIN_NOTIFICATION_TYPES } from '#constants/admin_notification_types'
@@ -48,6 +49,7 @@ function nextStepsForStatus(status: string, canReview: boolean): string {
 export default class MarketplaceBookingsController {
   #rentals = new RentalService()
   #clients = new MarketplaceClientService()
+  #loyalty = new LoyaltyService()
   #notifications = new AdminNotificationService()
   #reviews = new MarketplaceReviewService()
 
@@ -129,6 +131,13 @@ export default class MarketplaceBookingsController {
         lng: payload.returnLng,
       }
     )
+    // Fidélité / parrainage : une seule remise, prise sur la commission de l’agence.
+    const discount = await this.#loyalty.quote(account, {
+      agencyId: vehicle.agencyId,
+      dailyPrice,
+      days: daysBetween(payload.startDate, payload.endDate),
+      commissionPerDay: Number(vehicle.commissionPerDay ?? 0),
+    })
     const chauffeurNote = withChauffeur
       ? `Avec chauffeur (+${vehicle.chauffeurDailyPrice} FCFA/jour)`
       : null
@@ -157,6 +166,9 @@ export default class MarketplaceBookingsController {
       pickupLng: delivery.pickupLng,
       returnLat: delivery.returnLat,
       returnLng: delivery.returnLng,
+      discountAmount: discount?.amount ?? 0,
+      discountKind: discount?.kind ?? null,
+      discountPercent: discount?.percent ?? null,
     })
 
     const days = daysBetween(payload.startDate, payload.endDate)
@@ -167,7 +179,7 @@ export default class MarketplaceBookingsController {
     await this.#notifications.notifyAgencyAdmins(vehicle.agencyId, {
       type: ADMIN_NOTIFICATION_TYPES.MARKETPLACE_BOOKING_REQUEST,
       title: 'Nouvelle demande de réservation',
-      body: `${account.client.fullName} demande ${vehicle.label} du ${payload.startDate} au ${payload.endDate}${timeHint} (${days} j)${withChauffeur ? ', avec chauffeur' : ''}${delivery.pickupPlace ? `, livraison : ${delivery.pickupPlace}` : ''}${delivery.returnPlace ? `, récupération : ${delivery.returnPlace}` : ''}.`,
+      body: `${account.client.fullName} demande ${vehicle.label} du ${payload.startDate} au ${payload.endDate}${timeHint} (${days} j)${withChauffeur ? ', avec chauffeur' : ''}${delivery.pickupPlace ? `, livraison : ${delivery.pickupPlace}` : ''}${delivery.returnPlace ? `, récupération : ${delivery.returnPlace}` : ''}${discount ? `, ${discount.label.toLowerCase()}` : ''}.`,
       href: '/admin/rentals',
       meta: { rentalId: rental.id, vehicleId: vehicle.id, source: 'marketplace' },
     })
@@ -188,6 +200,7 @@ export default class MarketplaceBookingsController {
       dailyPrice,
       chauffeurDailyPrice: withChauffeur ? Number(vehicle.chauffeurDailyPrice ?? 0) : null,
       delivery,
+      discount: discount ? { label: discount.label, amount: discount.amount } : null,
       clientName: client.fullName,
       phone: client.phone,
       email: client.email ?? account.email,
@@ -204,6 +217,9 @@ export default class MarketplaceBookingsController {
       startDate: payload.startDate,
       endDate: payload.endDate,
       dailyPrice: rental.dailyPrice,
+      discount: discount
+        ? { kind: discount.kind, percent: discount.percent, amount: discount.amount, label: discount.label }
+        : null,
       vehicle: {
         id: vehicle.id,
         label: vehicle.label,
@@ -275,6 +291,8 @@ export default class MarketplaceBookingsController {
         review: existing ? this.#reviews.serialize(existing) : null,
         nextSteps: nextStepsForStatus(rental.status, canReview),
         finance: { days: finance.days, grossTotal: finance.grossTotal, ttc: finance.ttc },
+        discountAmount: finance.discountTotal,
+        discountKind: finance.discountTotal > 0 ? rental.discountKind : null,
         pickupTime: schedule.pickupTime,
         returnTime: schedule.returnTime,
         withChauffeur: chauffeurDailyPrice > 0,

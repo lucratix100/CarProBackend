@@ -753,6 +753,11 @@ router
             router.delete('favorites/:vehicleId', [controllers.MarketplaceFavorite, 'destroy'])
             router.get('interests', [controllers.MarketplaceInterest, 'index'])
             router.get('interests/ids', [controllers.MarketplaceInterest, 'ids'])
+            router.get('referral', [controllers.MarketplaceReferrals, 'show'])
+            router
+              .post('referral/claim', [controllers.MarketplaceReferrals, 'claim'])
+              .use(middleware.throttle({ rule: 'referralClaim' }))
+            router.get('vehicles/:id/discount', [controllers.MarketplaceReferrals, 'discount'])
             router.post('interests', [controllers.MarketplaceInterest, 'store'])
           })
           .use(middleware.marketplaceAuth())

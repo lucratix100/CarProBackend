@@ -297,7 +297,11 @@ export default class RentalService {
     const finance = await rentalFinancials(rental)
     await rental.load('vehicle')
 
-    const description = `Location ${rental.vehicle.label} — ${finance.days} jour(s).`
+    const discountNote =
+      finance.discountTotal > 0
+        ? ` Remise ${rental.discountKind === 'loyalty' ? 'fidélité' : 'parrainage'} : −${finance.discountTotal.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA.`
+        : ''
+    const description = `Location ${rental.vehicle.label} — ${finance.days} jour(s).${discountNote}`
     let invoice = await Invoice.query().where('rentalId', rental.id).first()
     const paymentService = new InvoicePaymentService()
 
@@ -364,6 +368,10 @@ export default class RentalService {
     pickupLng?: number | null
     returnLat?: number | null
     returnLng?: number | null
+    /** Remise fidélité / parrainage (FCFA), prise sur la commission. */
+    discountAmount?: number
+    discountKind?: string | null
+    discountPercent?: number | null
   }) {
     await this.assertNoConflict(payload.vehicleId, payload.startDate, payload.endDate)
 
@@ -429,6 +437,9 @@ export default class RentalService {
       pickupLng: payload.pickupLng ?? null,
       returnLat: payload.returnLat ?? null,
       returnLng: payload.returnLng ?? null,
+      discountAmount: Math.max(0, Math.round(payload.discountAmount ?? 0)),
+      discountKind: payload.discountAmount ? (payload.discountKind ?? null) : null,
+      discountPercent: payload.discountAmount ? (payload.discountPercent ?? null) : null,
     })
 
     await this.syncVehicleStatus(rental.vehicleId)

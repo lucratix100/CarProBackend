@@ -4,6 +4,7 @@ import { agencyLogoStatus } from '#services/agency_logo_upload_service'
 import { agencySignatureStatus } from '#services/agency_signature_upload_service'
 import { normalizePricingRules } from '#services/pricing_service'
 import { normalizeDeliveryOptions } from '#services/delivery_service'
+import { normalizeLoyaltyOptions } from '#services/loyalty_service'
 
 export default class SettingTransformer extends BaseTransformer<Setting> {
   toObject() {
@@ -32,6 +33,7 @@ export default class SettingTransformer extends BaseTransformer<Setting> {
       ]),
       pricingRules: normalizePricingRules(this.resource.pricingRules),
       deliveryOptions: normalizeDeliveryOptions(this.resource.deliveryOptions),
+      loyaltyOptions: normalizeLoyaltyOptions(this.resource.loyaltyOptions),
       canUseCustomLogo,
       canUseCustomSignature,
       logoStatus: status,

@@ -64,6 +64,8 @@ export const RATE_RULES = {
   identityScan: { max: 60, windowMs: 60 * 60 * 1000 },
   /** Recherche d’adresses (service OpenStreetMap public) par adresse IP */
   addressSearch: { max: 60, windowMs: 60 * 1000 },
+  /** Saisie d’un code de parrainage : évite de deviner les codes */
+  referralClaim: { max: 10, windowMs: 60 * 60 * 1000 },
 } satisfies Record<string, RateRule>
 
 /**

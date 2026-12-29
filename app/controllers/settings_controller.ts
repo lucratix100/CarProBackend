@@ -10,6 +10,7 @@ import { toWhatsappDigits } from '#services/agency_whatsapp_service'
 import AuditService from '#services/audit_service'
 import { hasPricingRules, normalizePricingRules } from '#services/pricing_service'
 import { hasDeliveryOptions, normalizeDeliveryOptions } from '#services/delivery_service'
+import { hasLoyaltyOptions, normalizeLoyaltyOptions } from '#services/loyalty_service'
 
 export default class SettingsController {
   #logos = new AgencyLogoUploadService()
@@ -66,6 +67,15 @@ export default class SettingsController {
       settings.deliveryOptions = hasDeliveryOptions(nextDelivery) ? nextDelivery : null
     }
     const deliveryChanged = JSON.stringify(previousDelivery) !== JSON.stringify(nextDelivery)
+
+    // Fidélité et parrainage : remises prises sur la commission de l’agence.
+    const previousLoyalty = normalizeLoyaltyOptions(settings.loyaltyOptions)
+    let nextLoyalty = previousLoyalty
+    if (payload.loyaltyOptions !== undefined) {
+      nextLoyalty = normalizeLoyaltyOptions(payload.loyaltyOptions)
+      settings.loyaltyOptions = hasLoyaltyOptions(nextLoyalty) ? nextLoyalty : null
+    }
+    const loyaltyChanged = JSON.stringify(previousLoyalty) !== JSON.stringify(nextLoyalty)
 
     settings.merge({
       companyName: payload.companyName ?? settings.companyName,
@@ -125,6 +135,20 @@ export default class SettingsController {
         oldValues: { deliveryOptions: previousDelivery },
         newValues: { deliveryOptions: nextDelivery },
         summary: 'Lieux et tarifs de livraison modifiés',
+        ip: request.ip(),
+      })
+    }
+    if (loyaltyChanged) {
+      await new AuditService().log({
+        actor: auth.use('api').getUserOrFail(),
+        agencyId: agencyId!,
+        action: 'settings.loyalty.update',
+        module: 'settings',
+        entityType: 'setting',
+        entityId: settings.id,
+        oldValues: { loyaltyOptions: previousLoyalty },
+        newValues: { loyaltyOptions: nextLoyalty },
+        summary: 'Remises fidélité et parrainage modifiées',
         ip: request.ip(),
       })
     }

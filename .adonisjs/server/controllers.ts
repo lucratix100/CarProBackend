@@ -24,6 +24,7 @@ export const controllers = {
   MarketplaceInterest: () => import('#controllers/marketplace_interest_controller'),
   MarketplacePlaces: () => import('#controllers/marketplace_places_controller'),
   MarketplacePublications: () => import('#controllers/marketplace_publications_controller'),
+  MarketplaceReferrals: () => import('#controllers/marketplace_referrals_controller'),
   MarketplaceReport: () => import('#controllers/marketplace_report_controller'),
   MarketplaceReview: () => import('#controllers/marketplace_review_controller'),
   MarketplaceSales: () => import('#controllers/marketplace_sales_controller'),

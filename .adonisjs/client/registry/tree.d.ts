@@ -392,6 +392,11 @@ export interface ApiDefinition {
       ids: typeof routes['marketplace.marketplace_interest.ids']
       store: typeof routes['marketplace.marketplace_interest.store']
     }
+    marketplaceReferrals: {
+      show: typeof routes['marketplace.marketplace_referrals.show']
+      claim: typeof routes['marketplace.marketplace_referrals.claim']
+      discount: typeof routes['marketplace.marketplace_referrals.discount']
+    }
   }
   marketplaceInterests: {
     marketplaceInterest: {

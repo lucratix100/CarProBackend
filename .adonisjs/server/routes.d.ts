@@ -240,6 +240,9 @@ export type ScannedRoutes = {
     'marketplace.marketplace_favorite.destroy': { paramsTuple: [ParamValue]; params: {'vehicleId': ParamValue} }
     'marketplace.marketplace_interest.index': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_interest.ids': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_referrals.show': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_referrals.claim': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_referrals.discount': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_interest.store': { paramsTuple?: []; params?: {} }
     'marketplace_interests.marketplace_interest.agency_index': { paramsTuple?: []; params?: {} }
     'cities.index': { paramsTuple?: []; params?: {} }
@@ -365,6 +368,8 @@ export type ScannedRoutes = {
     'marketplace.marketplace_favorite.ids': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_interest.index': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_interest.ids': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_referrals.show': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_referrals.discount': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_interests.marketplace_interest.agency_index': { paramsTuple?: []; params?: {} }
     'cities.index': { paramsTuple?: []; params?: {} }
     'vehicle_types.index': { paramsTuple?: []; params?: {} }
@@ -489,6 +494,8 @@ export type ScannedRoutes = {
     'marketplace.marketplace_favorite.ids': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_interest.index': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_interest.ids': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_referrals.show': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_referrals.discount': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace_interests.marketplace_interest.agency_index': { paramsTuple?: []; params?: {} }
     'cities.index': { paramsTuple?: []; params?: {} }
     'vehicle_types.index': { paramsTuple?: []; params?: {} }
@@ -572,6 +579,7 @@ export type ScannedRoutes = {
     'marketplace.marketplace_sales.store': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_sales.cancel': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_favorite.store': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_referrals.claim': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_interest.store': { paramsTuple?: []; params?: {} }
   }
   DELETE: {

@@ -2839,6 +2839,42 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_interest_controller').default['ids']>>>
     }
   }
+  'marketplace.marketplace_referrals.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/marketplace/referral'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_referrals_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_referrals_controller').default['show']>>>
+    }
+  }
+  'marketplace.marketplace_referrals.claim': {
+    methods: ["POST"]
+    pattern: '/api/v1/marketplace/referral/claim'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/marketplace').referralClaimValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/marketplace').referralClaimValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_referrals_controller').default['claim']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_referrals_controller').default['claim']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'marketplace.marketplace_referrals.discount': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/marketplace/vehicles/:id/discount'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/marketplace').quoteValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_referrals_controller').default['discount']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_referrals_controller').default['discount']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'marketplace.marketplace_interest.store': {
     methods: ["POST"]
     pattern: '/api/v1/marketplace/interests'
