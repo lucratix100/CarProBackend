@@ -1,3 +1,4 @@
+import { sendBookingSummaryEmail } from '#services/booking_summary'
 import { DateTime } from 'luxon'
 import { Exception } from '@adonisjs/core/exceptions'
 import logger from '@adonisjs/core/services/logger'
@@ -747,7 +748,8 @@ export default class RentalService {
       { rentalId: rental.id, source: rental.source }
     )
 
-    await this.#notifyMarketplaceClientDecision(rental, 'approved')
+    // Récapitulatif complet (horaires, lieux, total) avec les boutons WhatsApp.
+    await sendBookingSummaryEmail(rental, 'confirmed')
 
     return rental
   }

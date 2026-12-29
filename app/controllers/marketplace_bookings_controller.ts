@@ -8,6 +8,7 @@ import Vehicle from '#models/vehicle'
 import Rental from '#models/rental'
 import type ClientAccount from '#models/client_account'
 import RentalService from '#services/rental_service'
+import { sendBookingSummaryEmail } from '#services/booking_summary'
 import MarketplaceClientService from '#services/marketplace_client_service'
 import LoyaltyService from '#services/loyalty_service'
 import MarketplaceReviewService from '#services/marketplace_review_service'
@@ -27,7 +28,7 @@ import { cancelMarketplaceBookingValidator, marketplaceBookingValidator } from '
 
 function nextStepsForStatus(status: string, canReview: boolean): string {
   if (status === 'En attente') {
-    return 'L’agence étudie votre demande. Vous serez notifié après validation ou refus.'
+    return 'L’agence étudie votre demande. Le récapitulatif vous a été envoyé par e-mail : vous en recevrez un autre dès qu’elle aura répondu.'
   }
   if (status === 'Réservée') {
     return 'Réservation confirmée. Présentez-vous à l’agence le jour du départ avec vos documents.'
@@ -211,6 +212,9 @@ export default class MarketplaceBookingsController {
       link: `${webClientBase()}/vehicles/${vehicle.id}`,
     })
 
+    // Récapitulatif par e-mail, sans faire attendre la réponse sur le serveur SMTP.
+    void sendBookingSummaryEmail(rental, 'received', account)
+
     return response.created({
       id: rental.id,
       status: rental.status,
@@ -218,7 +222,12 @@ export default class MarketplaceBookingsController {
       endDate: payload.endDate,
       dailyPrice: rental.dailyPrice,
       discount: discount
-        ? { kind: discount.kind, percent: discount.percent, amount: discount.amount, label: discount.label }
+        ? {
+            kind: discount.kind,
+            percent: discount.percent,
+            amount: discount.amount,
+            label: discount.label,
+          }
         : null,
       vehicle: {
         id: vehicle.id,
