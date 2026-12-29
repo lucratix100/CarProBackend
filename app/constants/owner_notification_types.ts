@@ -22,6 +22,7 @@ export const OWNER_NOTIFICATION_TYPES = {
   TECHNICAL_VISIT_EXPIRED: 'technical_visit_expired',
   ACCOUNT_ACTIVATED: 'account_activated',
   ACCOUNT_DEACTIVATED: 'account_deactivated',
+  MONTHLY_STATEMENT: 'monthly_statement',
 } as const
 
 export type OwnerNotificationType =

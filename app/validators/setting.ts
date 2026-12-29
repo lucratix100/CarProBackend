@@ -61,6 +61,7 @@ export const updateSettingsValidator = vine.create({
     })
     .nullable()
     .optional(),
+  monthlyOwnerStatements: vine.boolean().optional(),
   documentHeaderColor: vine
     .string()
     .trim()

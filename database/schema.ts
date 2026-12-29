@@ -584,6 +584,25 @@ export class OwnerNotificationSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class OwnerStatementSendSchema extends BaseModel {
+  static $columns = ['agencyId', 'balance', 'email', 'id', 'ownerId', 'period', 'sentAt'] as const
+  $columns = OwnerStatementSendSchema.$columns
+  @column()
+  declare agencyId: number
+  @column()
+  declare balance: number
+  @column()
+  declare email: string
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare ownerId: number
+  @column()
+  declare period: string
+  @column.dateTime()
+  declare sentAt: DateTime
+}
+
 export class OwnerSchema extends BaseModel {
   static $columns = ['agencyId', 'city', 'createdAt', 'gpsAccess', 'id', 'isActive', 'notes', 'phone', 'updatedAt', 'userId'] as const
   $columns = OwnerSchema.$columns
@@ -824,7 +843,7 @@ export class RentalSchema extends BaseModel {
 }
 
 export class SettingSchema extends BaseModel {
-  static $columns = ['agencyId', 'commissionPerDay', 'companyName', 'createdAt', 'deliveryOptions', 'depositAmount', 'depositMinimum', 'depositMode', 'depositPercent', 'documentHeaderColor', 'id', 'logoPath', 'logoPendingPath', 'logoRejectionReason', 'loyaltyOptions', 'pricingRules', 'rentalConditions', 'signaturePath', 'signaturePendingPath', 'signatureRejectionReason', 'tvaRate', 'updatedAt', 'whatsappPhone'] as const
+  static $columns = ['agencyId', 'commissionPerDay', 'companyName', 'createdAt', 'deliveryOptions', 'depositAmount', 'depositMinimum', 'depositMode', 'depositPercent', 'documentHeaderColor', 'id', 'logoPath', 'logoPendingPath', 'logoRejectionReason', 'loyaltyOptions', 'monthlyOwnerStatements', 'pricingRules', 'rentalConditions', 'signaturePath', 'signaturePendingPath', 'signatureRejectionReason', 'tvaRate', 'updatedAt', 'whatsappPhone'] as const
   $columns = SettingSchema.$columns
   @column()
   declare agencyId: number
@@ -856,6 +875,8 @@ export class SettingSchema extends BaseModel {
   declare logoRejectionReason: string | null
   @column()
   declare loyaltyOptions: any | null
+  @column()
+  declare monthlyOwnerStatements: boolean
   @column()
   declare pricingRules: any | null
   @column()

@@ -8,6 +8,7 @@ import AgencySignatureUploadService from '#services/agency_signature_upload_serv
 import { updateSettingsValidator } from '#validators/setting'
 import { toWhatsappDigits } from '#services/agency_whatsapp_service'
 import AuditService from '#services/audit_service'
+import OwnerMonthlyStatementService from '#services/owner_monthly_statement_service'
 import { hasPricingRules, normalizePricingRules } from '#services/pricing_service'
 import { hasDeliveryOptions, normalizeDeliveryOptions } from '#services/delivery_service'
 import { hasLoyaltyOptions, normalizeLoyaltyOptions } from '#services/loyalty_service'
@@ -77,7 +78,13 @@ export default class SettingsController {
     }
     const loyaltyChanged = JSON.stringify(previousLoyalty) !== JSON.stringify(nextLoyalty)
 
+    const previousMonthly = settings.monthlyOwnerStatements
+    const monthlyChanged =
+      payload.monthlyOwnerStatements !== undefined &&
+      payload.monthlyOwnerStatements !== previousMonthly
+
     settings.merge({
+      monthlyOwnerStatements: payload.monthlyOwnerStatements ?? settings.monthlyOwnerStatements,
       companyName: payload.companyName ?? settings.companyName,
       commissionPerDay: payload.commissionPerDay ?? settings.commissionPerDay,
       tvaRate: payload.tvaRate === undefined ? settings.tvaRate : String(payload.tvaRate),
@@ -152,8 +159,29 @@ export default class SettingsController {
         ip: request.ip(),
       })
     }
+    if (monthlyChanged) {
+      await new AuditService().log({
+        actor: auth.use('api').getUserOrFail(),
+        agencyId: agencyId!,
+        action: 'settings.monthly_statements.update',
+        module: 'settings',
+        entityType: 'setting',
+        entityId: settings.id,
+        oldValues: { monthlyOwnerStatements: previousMonthly },
+        newValues: { monthlyOwnerStatements: settings.monthlyOwnerStatements },
+        summary: settings.monthlyOwnerStatements
+          ? 'Relevé mensuel automatique aux propriétaires activé'
+          : 'Relevé mensuel automatique aux propriétaires désactivé',
+        ip: request.ip(),
+      })
+    }
     await settings.load('agency')
     return serialize(SettingTransformer.transform(settings))
+  }
+
+  /** Dernier relevé mensuel envoyé automatiquement par l’agence. */
+  async monthlyStatements({ agencyId }: HttpContext) {
+    return { lastSend: await new OwnerMonthlyStatementService().lastSend(agencyId!) }
   }
 
   async uploadLogo({ request, response, serialize, agencyId }: HttpContext) {

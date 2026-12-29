@@ -26,6 +26,15 @@ import RentalTransformer from '#transformers/rental_transformer'
 import { gpsAccessFor } from '#services/gps_access'
 import { gpsPositionFor, GPS_CLOSED } from '#services/gps_position'
 import OwnerNotificationTransformer from '#transformers/owner_notification_transformer'
+import OwnerStatementSend from '#models/owner_statement_send'
+import OwnerStatementService from '#services/owner_statement_service'
+import {
+  isPeriod,
+  periodLabel,
+  periodRange,
+  portalPeriods,
+  statementFilename,
+} from '#services/owner_monthly_statement_service'
 
 type VehicleMoneyRow = {
   vehicleId: number
@@ -506,5 +515,61 @@ export default class OwnerPortalController {
     const ownerId = this.#ownerId(auth)
     await this.#notifications().markAllRead(ownerId)
     return response.ok({ message: 'Toutes les notifications ont été marquées comme lues.' })
+  }
+
+  #ownerAgencyId(auth: HttpContext['auth']) {
+    const agencyId = auth.use('api').getUserOrFail().owner?.agencyId
+    if (!agencyId) {
+      throw new Exception('Aucune agence associée à ce compte.', {
+        status: 403,
+        code: 'E_NO_AGENCY',
+      })
+    }
+    return agencyId
+  }
+
+  /** Mois en cours et 12 derniers mois, avec la date d’envoi automatique quand il y en a eu un. */
+  async statements({ auth }: HttpContext) {
+    const ownerId = this.#ownerId(auth)
+    const periods = portalPeriods(todayISO())
+    const sends = await OwnerStatementSend.query()
+      .where('ownerId', ownerId)
+      .whereIn('period', periods)
+    const sentAt = new Map(sends.map((s) => [s.period, s.sentAt.toISO()]))
+    const current = periods[0]
+
+    return {
+      data: periods.map((period) => ({
+        period,
+        label: periodLabel(period),
+        ...periodRange(period),
+        inProgress: period === current,
+        sentAt: sentAt.get(period) ?? null,
+      })),
+    }
+  }
+
+  /** PDF du relevé d’un mois (« 2026-12 »), limité aux mois proposés dans la liste. */
+  async statementPdf({ auth, params, response }: HttpContext) {
+    const ownerId = this.#ownerId(auth)
+    const period = String(params.period)
+    if (!isPeriod(period) || !portalPeriods(todayISO()).includes(period)) {
+      throw new Exception('Relevé introuvable.', { status: 404, code: 'E_NOT_FOUND' })
+    }
+    const statements = new OwnerStatementService()
+    const range = periodRange(period)
+    const to = range.to > todayISO() ? todayISO() : range.to
+    const data = await statements.build(ownerId, this.#ownerAgencyId(auth), {
+      from: range.from,
+      to,
+      byStartDate: true,
+    })
+    const pdf = await statements.generatePdf(data)
+    response.header('Content-Type', 'application/pdf')
+    response.header(
+      'Content-Disposition',
+      `inline; filename="${statementFilename(ownerId, period)}"`
+    )
+    return response.send(pdf)
   }
 }

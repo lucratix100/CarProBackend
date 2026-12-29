@@ -1795,6 +1795,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'settings.settings.monthly_statements': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/settings/monthly-statements'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['monthlyStatements']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/settings_controller').default['monthlyStatements']>>>
+    }
+  }
   'settings.settings.upload_logo': {
     methods: ["POST"]
     pattern: '/api/v1/settings/logo'
@@ -2345,6 +2357,30 @@ export interface Registry {
       query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['revenues']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['revenues']>>>
+    }
+  }
+  'owner_portal.owner_portal.statements': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/owner/statements'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['statements']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['statements']>>>
+    }
+  }
+  'owner_portal.owner_portal.statement_pdf': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/owner/statements/:period'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { period: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['statementPdf']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['statementPdf']>>>
     }
   }
   'owner_portal.owner_portal.notifications': {

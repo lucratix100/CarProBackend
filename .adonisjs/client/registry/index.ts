@@ -900,6 +900,12 @@ const routes = {
     tokens: [{"old":"/api/v1/settings","type":0,"val":"api","end":""},{"old":"/api/v1/settings","type":0,"val":"v1","end":""},{"old":"/api/v1/settings","type":0,"val":"settings","end":""}],
     types: placeholder as Registry['settings.settings.update']['types'],
   },
+  'settings.settings.monthly_statements': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/settings/monthly-statements',
+    tokens: [{"old":"/api/v1/settings/monthly-statements","type":0,"val":"api","end":""},{"old":"/api/v1/settings/monthly-statements","type":0,"val":"v1","end":""},{"old":"/api/v1/settings/monthly-statements","type":0,"val":"settings","end":""},{"old":"/api/v1/settings/monthly-statements","type":0,"val":"monthly-statements","end":""}],
+    types: placeholder as Registry['settings.settings.monthly_statements']['types'],
+  },
   'settings.settings.upload_logo': {
     methods: ["POST"],
     pattern: '/api/v1/settings/logo',
@@ -1175,6 +1181,18 @@ const routes = {
     pattern: '/api/v1/owner/revenues',
     tokens: [{"old":"/api/v1/owner/revenues","type":0,"val":"api","end":""},{"old":"/api/v1/owner/revenues","type":0,"val":"v1","end":""},{"old":"/api/v1/owner/revenues","type":0,"val":"owner","end":""},{"old":"/api/v1/owner/revenues","type":0,"val":"revenues","end":""}],
     types: placeholder as Registry['owner_portal.owner_portal.revenues']['types'],
+  },
+  'owner_portal.owner_portal.statements': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/owner/statements',
+    tokens: [{"old":"/api/v1/owner/statements","type":0,"val":"api","end":""},{"old":"/api/v1/owner/statements","type":0,"val":"v1","end":""},{"old":"/api/v1/owner/statements","type":0,"val":"owner","end":""},{"old":"/api/v1/owner/statements","type":0,"val":"statements","end":""}],
+    types: placeholder as Registry['owner_portal.owner_portal.statements']['types'],
+  },
+  'owner_portal.owner_portal.statement_pdf': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/owner/statements/:period',
+    tokens: [{"old":"/api/v1/owner/statements/:period","type":0,"val":"api","end":""},{"old":"/api/v1/owner/statements/:period","type":0,"val":"v1","end":""},{"old":"/api/v1/owner/statements/:period","type":0,"val":"owner","end":""},{"old":"/api/v1/owner/statements/:period","type":0,"val":"statements","end":""},{"old":"/api/v1/owner/statements/:period","type":1,"val":"period","end":""}],
+    types: placeholder as Registry['owner_portal.owner_portal.statement_pdf']['types'],
   },
   'owner_portal.owner_portal.notifications': {
     methods: ["GET","HEAD"],

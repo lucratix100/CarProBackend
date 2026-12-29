@@ -544,6 +544,9 @@ router
           .patch('/', [controllers.Settings, 'update'])
           .use(middleware.permission({ permission: 'settings.update' }))
         router
+          .get('/monthly-statements', [controllers.Settings, 'monthlyStatements'])
+          .use(middleware.permission({ permission: 'settings.view' }))
+        router
           .post('/logo', [controllers.Settings, 'uploadLogo'])
           .use(middleware.permission({ permission: 'settings.update' }))
         router
@@ -687,6 +690,8 @@ router
         router.get('vehicles/:id', [controllers.OwnerPortal, 'vehicle'])
         router.get('rentals', [controllers.OwnerPortal, 'rentals'])
         router.get('revenues', [controllers.OwnerPortal, 'revenues'])
+        router.get('statements', [controllers.OwnerPortal, 'statements'])
+        router.get('statements/:period', [controllers.OwnerPortal, 'statementPdf'])
         router.get('notifications', [controllers.OwnerPortal, 'notifications'])
         router.get('notifications/unread-count', [
           controllers.OwnerPortal,

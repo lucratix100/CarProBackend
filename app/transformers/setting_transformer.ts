@@ -25,6 +25,7 @@ export default class SettingTransformer extends BaseTransformer<Setting> {
         'depositPercent',
         'depositMinimum',
         'whatsappPhone',
+        'monthlyOwnerStatements',
         'documentHeaderColor',
         'logoRejectionReason',
         'signatureRejectionReason',

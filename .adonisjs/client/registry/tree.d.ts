@@ -251,6 +251,7 @@ export interface ApiDefinition {
     settings: {
       show: typeof routes['settings.settings.show']
       update: typeof routes['settings.settings.update']
+      monthlyStatements: typeof routes['settings.settings.monthly_statements']
       uploadLogo: typeof routes['settings.settings.upload_logo']
       destroyLogo: typeof routes['settings.settings.destroy_logo']
       logoFile: typeof routes['settings.settings.logo_file']
@@ -325,6 +326,8 @@ export interface ApiDefinition {
       vehicle: typeof routes['owner_portal.owner_portal.vehicle']
       rentals: typeof routes['owner_portal.owner_portal.rentals']
       revenues: typeof routes['owner_portal.owner_portal.revenues']
+      statements: typeof routes['owner_portal.owner_portal.statements']
+      statementPdf: typeof routes['owner_portal.owner_portal.statement_pdf']
       notifications: typeof routes['owner_portal.owner_portal.notifications']
       notificationsUnreadCount: typeof routes['owner_portal.owner_portal.notifications_unread_count']
       markNotificationRead: typeof routes['owner_portal.owner_portal.mark_notification_read']

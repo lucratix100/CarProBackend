@@ -43,6 +43,11 @@ type Doc = InstanceType<typeof PDFDocument>
 export type OwnerStatementFilters = {
   from?: string | null
   to?: string | null
+  /**
+   * Relevés mensuels : une location compte dans le seul mois où elle commence,
+   * pour qu’une location à cheval sur deux mois ne soit pas versée deux fois.
+   */
+  byStartDate?: boolean
 }
 
 export type OwnerStatementLine = {
@@ -141,6 +146,19 @@ function parseOptionalDate(value: string | null | undefined, label: string) {
     })
   }
   return dt.toISODate()
+}
+
+export function rentalInStatement(
+  start: string,
+  end: string,
+  from: string | null,
+  to: string | null,
+  byStartDate = false
+) {
+  if (!byStartDate) return rentalOverlapsRange(start, end, from, to)
+  if (from && start < from) return false
+  if (to && start > to) return false
+  return true
 }
 
 function rentalOverlapsRange(start: string, end: string, from: string | null, to: string | null) {
@@ -332,7 +350,7 @@ function drawRentals(doc: Doc, data: OwnerStatementData, y: number, theme: Docum
   for (const line of data.lines) {
     cy = ensureSpace(doc, cy, 28)
     const vehicle = `${line.label}${plateSuffix(line.plate, 'dot')}`
-    const period = `${formatDateShort(line.startDate)} → ${formatDateShort(line.endDate)}`
+    const period = `${formatDateShort(line.startDate)} – ${formatDateShort(line.endDate)}`
 
     doc.font('Helvetica').fontSize(7.5).fillColor(C.ink)
     text(doc, vehicle, cols[0].x, cy, { width: cols[0].w })
@@ -386,7 +404,7 @@ function drawExpenses(doc: Doc, data: OwnerStatementData, y: number, theme: Docu
     text(doc, typeDate, cols[1].x, cy, { width: cols[1].w })
     text(doc, detail, cols[2].x, cy, { width: cols[2].w })
     doc.font('Helvetica-Bold').fontSize(7.5).fillColor(C.danger)
-    text(doc, `−${formatCfa(row.cost)}`, cols[3].x, cy, {
+    text(doc, `-${formatCfa(row.cost)}`, cols[3].x, cy, {
       width: cols[3].w,
       align: 'right',
     })
@@ -529,7 +547,7 @@ export default class OwnerStatementService {
     for (const rental of rentals) {
       const start = isoDay(rental.startDate)
       const end = isoDay(rental.endDate)
-      if (!rentalOverlapsRange(start, end, from, to)) continue
+      if (!rentalInStatement(start, end, from, to, filters.byStartDate)) continue
 
       const finance = await rentalFinancials(rental)
       totalNet += finance.netTotal

@@ -467,7 +467,7 @@ export default class RentalContractService {
     const financeRows: Array<{ label: string; value: string; emphasize?: boolean }> = [
       { label: 'Prix / jour HT', value: formatCfa(rental.dailyPrice) },
       ...(finance.discountTotal > 0
-        ? [{ label: 'Remise', value: `−${formatCfa(finance.discountTotal)}` }]
+        ? [{ label: 'Remise', value: `-${formatCfa(finance.discountTotal)}` }]
         : []),
       { label: 'Total HT', value: formatCfa(finance.grossTotal) },
       { label: `TVA (${tvaPct} %)`, value: formatCfa(finance.tva) },

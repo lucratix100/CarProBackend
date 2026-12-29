@@ -300,7 +300,7 @@ export default class RentalService {
 
     const discountNote =
       finance.discountTotal > 0
-        ? ` Remise ${rental.discountKind === 'loyalty' ? 'fidélité' : 'parrainage'} : −${finance.discountTotal.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA.`
+        ? ` Remise ${rental.discountKind === 'loyalty' ? 'fidélité' : 'parrainage'} : -${finance.discountTotal.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA.`
         : ''
     const description = `Location ${rental.vehicle.label} — ${finance.days} jour(s).${discountNote}`
     let invoice = await Invoice.query().where('rentalId', rental.id).first()

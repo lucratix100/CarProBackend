@@ -153,6 +153,7 @@ export type ScannedRoutes = {
     'complianceDocuments.compliance_documents.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'settings.settings.show': { paramsTuple?: []; params?: {} }
     'settings.settings.update': { paramsTuple?: []; params?: {} }
+    'settings.settings.monthly_statements': { paramsTuple?: []; params?: {} }
     'settings.settings.upload_logo': { paramsTuple?: []; params?: {} }
     'settings.settings.destroy_logo': { paramsTuple?: []; params?: {} }
     'settings.settings.logo_file': { paramsTuple?: []; params?: {} }
@@ -199,6 +200,8 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.revenues': { paramsTuple?: []; params?: {} }
+    'owner_portal.owner_portal.statements': { paramsTuple?: []; params?: {} }
+    'owner_portal.owner_portal.statement_pdf': { paramsTuple: [ParamValue]; params: {'period': ParamValue} }
     'owner_portal.owner_portal.notifications': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.notifications_unread_count': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.mark_notification_read': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -314,6 +317,7 @@ export type ScannedRoutes = {
     'complianceDocuments.compliance_documents.index': { paramsTuple?: []; params?: {} }
     'complianceDocuments.compliance_documents.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'settings.settings.show': { paramsTuple?: []; params?: {} }
+    'settings.settings.monthly_statements': { paramsTuple?: []; params?: {} }
     'settings.settings.logo_file': { paramsTuple?: []; params?: {} }
     'settings.settings.pending_logo_file': { paramsTuple?: []; params?: {} }
     'settings.settings.signature_file': { paramsTuple?: []; params?: {} }
@@ -342,6 +346,8 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.revenues': { paramsTuple?: []; params?: {} }
+    'owner_portal.owner_portal.statements': { paramsTuple?: []; params?: {} }
+    'owner_portal.owner_portal.statement_pdf': { paramsTuple: [ParamValue]; params: {'period': ParamValue} }
     'owner_portal.owner_portal.notifications': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.notifications_unread_count': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_catalog.cities': { paramsTuple?: []; params?: {} }
@@ -440,6 +446,7 @@ export type ScannedRoutes = {
     'complianceDocuments.compliance_documents.index': { paramsTuple?: []; params?: {} }
     'complianceDocuments.compliance_documents.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'settings.settings.show': { paramsTuple?: []; params?: {} }
+    'settings.settings.monthly_statements': { paramsTuple?: []; params?: {} }
     'settings.settings.logo_file': { paramsTuple?: []; params?: {} }
     'settings.settings.pending_logo_file': { paramsTuple?: []; params?: {} }
     'settings.settings.signature_file': { paramsTuple?: []; params?: {} }
@@ -468,6 +475,8 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.revenues': { paramsTuple?: []; params?: {} }
+    'owner_portal.owner_portal.statements': { paramsTuple?: []; params?: {} }
+    'owner_portal.owner_portal.statement_pdf': { paramsTuple: [ParamValue]; params: {'period': ParamValue} }
     'owner_portal.owner_portal.notifications': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.notifications_unread_count': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_catalog.cities': { paramsTuple?: []; params?: {} }

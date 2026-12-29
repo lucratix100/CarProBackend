@@ -4,11 +4,12 @@ import RentalService from '#services/rental_service'
 import MarketplaceFavoriteNotifyService from '#services/marketplace_favorite_notify_service'
 import MarketplaceReviewInviteService from '#services/marketplace_review_invite_service'
 import { notifyEndedBoosts } from '#services/marketplace_boost_service'
+import OwnerMonthlyStatementService from '#services/owner_monthly_statement_service'
 
 export default class SyncRentalStatuses extends BaseCommand {
   static commandName = 'rentals:sync-statuses'
   static description =
-    'Met à jour les statuts des locations, invite les clients à noter, envoie les alertes favoris et fin de boost'
+    'Met à jour les statuts des locations, invite les clients à noter, envoie les alertes favoris, fin de boost et relevés mensuels'
 
   static options: CommandOptions = {
     startApp: true,
@@ -29,5 +30,13 @@ export default class SyncRentalStatuses extends BaseCommand {
 
     const boosts = await notifyEndedBoosts()
     this.logger.info(`Boosts terminés : ${boosts.sent} agence(s) prévenue(s)`)
+
+    // Du 1er au 7 du mois : relevé du mois précédent aux propriétaires (agences qui l’ont activé).
+    const statements = await new OwnerMonthlyStatementService().sendDue()
+    if (statements.period) {
+      this.logger.info(
+        `Relevés ${statements.period} : ${statements.sent} envoyé(s), ${statements.skipped} sans objet, ${statements.failed} échec(s)`
+      )
+    }
   }
 }

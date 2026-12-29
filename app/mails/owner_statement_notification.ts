@@ -11,6 +11,8 @@ type OwnerStatementMailInput = {
   balance: number
   filename: string
   pdf: Buffer
+  /** Objet personnalisé (relevé mensuel automatique). */
+  subject?: string
 }
 
 function formatDateFr(iso: string | null) {
@@ -46,6 +48,7 @@ export default class OwnerStatementNotification extends BaseMail {
 
   constructor(private payload: OwnerStatementMailInput) {
     super()
+    if (payload.subject) this.subject = payload.subject
   }
 
   prepare() {
