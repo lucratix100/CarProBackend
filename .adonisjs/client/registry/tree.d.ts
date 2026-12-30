@@ -203,6 +203,14 @@ export interface ApiDefinition {
       update: typeof routes['rentals.rentals.update']
       destroy: typeof routes['rentals.rentals.destroy']
     }
+    rentalInspections: {
+      show: typeof routes['rentals.rental_inspections.show']
+      store: typeof routes['rentals.rental_inspections.store']
+      pdf: typeof routes['rentals.rental_inspections.pdf']
+      photo: typeof routes['rentals.rental_inspections.photo']
+      signature: typeof routes['rentals.rental_inspections.signature']
+      destroy: typeof routes['rentals.rental_inspections.destroy']
+    }
   }
   sales: {
     vehicleSales: {
@@ -325,6 +333,7 @@ export interface ApiDefinition {
       vehiclePhoto: typeof routes['owner_portal.owner_portal.vehicle_photo']
       vehicle: typeof routes['owner_portal.owner_portal.vehicle']
       rentals: typeof routes['owner_portal.owner_portal.rentals']
+      rentalInspectionPdf: typeof routes['owner_portal.owner_portal.rental_inspection_pdf']
       revenues: typeof routes['owner_portal.owner_portal.revenues']
       statements: typeof routes['owner_portal.owner_portal.statements']
       statementPdf: typeof routes['owner_portal.owner_portal.statement_pdf']
@@ -375,6 +384,7 @@ export interface ApiDefinition {
       index: typeof routes['marketplace.marketplace_bookings.index']
       store: typeof routes['marketplace.marketplace_bookings.store']
       show: typeof routes['marketplace.marketplace_bookings.show']
+      inspectionPdf: typeof routes['marketplace.marketplace_bookings.inspection_pdf']
       cancel: typeof routes['marketplace.marketplace_bookings.cancel']
     }
     marketplaceSales: {

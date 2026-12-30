@@ -38,6 +38,7 @@ export const controllers = {
   PlatformAnalytics: () => import('#controllers/platform_analytics_controller'),
   Profile: () => import('#controllers/profile_controller'),
   PushSubscriptions: () => import('#controllers/push_subscriptions_controller'),
+  RentalInspections: () => import('#controllers/rental_inspections_controller'),
   Rentals: () => import('#controllers/rentals_controller'),
   Settings: () => import('#controllers/settings_controller'),
   StaffCollaborators: () => import('#controllers/staff_collaborators_controller'),

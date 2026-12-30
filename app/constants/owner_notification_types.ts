@@ -23,6 +23,7 @@ export const OWNER_NOTIFICATION_TYPES = {
   ACCOUNT_ACTIVATED: 'account_activated',
   ACCOUNT_DEACTIVATED: 'account_deactivated',
   MONTHLY_STATEMENT: 'monthly_statement',
+  INSPECTION_DAMAGE: 'inspection_damage',
 } as const
 
 export type OwnerNotificationType =

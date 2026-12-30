@@ -94,3 +94,39 @@ export const cancelRentalValidator = vine.create({
 export const rentalDepositStatusValidator = vine.create({
   status: vine.enum(['pending', 'received', 'returned'] as const),
 })
+
+export const INSPECTION_PHOTO_SLOTS = [
+  'front',
+  'back',
+  'left',
+  'right',
+  'interior',
+  'dashboard',
+  'damage',
+  'other',
+] as const
+
+/** État des lieux : la partie « data » (JSON) de l’envoi multipart. */
+export const rentalInspectionValidator = vine.create({
+  kind: vine.enum(['departure', 'return'] as const),
+  mileage: vine.number().withoutDecimals().min(0).max(3_000_000),
+  fuelLevel: vine.number().withoutDecimals().min(0).max(4),
+  equipment: vine.object({
+    spareWheel: vine.boolean(),
+    jack: vine.boolean(),
+    papers: vine.boolean(),
+    keys: vine.number().withoutDecimals().min(0).max(10),
+  }),
+  notes: vine.string().trim().maxLength(2000).optional(),
+  signerName: vine.string().trim().minLength(2).maxLength(150),
+  depositRetained: vine.number().withoutDecimals().min(0).optional(),
+  retentionReason: vine.string().trim().maxLength(1000).optional(),
+  photos: vine
+    .array(
+      vine.object({
+        slot: vine.enum(INSPECTION_PHOTO_SLOTS),
+        note: vine.string().trim().maxLength(500).optional(),
+      })
+    )
+    .maxLength(30),
+})

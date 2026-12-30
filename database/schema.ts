@@ -761,6 +761,60 @@ export class RentalExtensionSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class RentalInspectionPhotoSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'inspectionId', 'note', 'path', 'position', 'slot'] as const
+  $columns = RentalInspectionPhotoSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare inspectionId: number
+  @column()
+  declare note: string | null
+  @column()
+  declare path: string
+  @column()
+  declare position: number
+  @column()
+  declare slot: string
+}
+
+export class RentalInspectionSchema extends BaseModel {
+  static $columns = ['agencyId', 'createdAt', 'createdByUserId', 'depositRetained', 'equipment', 'fuelLevel', 'id', 'kind', 'mileage', 'notes', 'rentalId', 'retentionReason', 'signaturePath', 'signerName', 'updatedAt'] as const
+  $columns = RentalInspectionSchema.$columns
+  @column()
+  declare agencyId: number
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdByUserId: number | null
+  @column()
+  declare depositRetained: number
+  @column()
+  declare equipment: any
+  @column()
+  declare fuelLevel: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare kind: string
+  @column()
+  declare mileage: number
+  @column()
+  declare notes: string | null
+  @column()
+  declare rentalId: number
+  @column()
+  declare retentionReason: string | null
+  @column()
+  declare signaturePath: string
+  @column()
+  declare signerName: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class RentalSchema extends BaseModel {
   static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'deliveryFee', 'depositAmount', 'depositReceivedAt', 'depositReturnedAt', 'depositStatus', 'discountAmount', 'discountKind', 'discountPercent', 'endDate', 'id', 'notes', 'pickupDetails', 'pickupLat', 'pickupLng', 'pickupPlace', 'returnDetails', 'returnLat', 'returnLng', 'returnPlace', 'reviewInvitedAt', 'reviewRemindedAt', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
   $columns = RentalSchema.$columns

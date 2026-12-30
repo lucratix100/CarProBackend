@@ -720,6 +720,42 @@ const routes = {
     tokens: [{"old":"/api/v1/rentals/:id/deposit","type":0,"val":"api","end":""},{"old":"/api/v1/rentals/:id/deposit","type":0,"val":"v1","end":""},{"old":"/api/v1/rentals/:id/deposit","type":0,"val":"rentals","end":""},{"old":"/api/v1/rentals/:id/deposit","type":1,"val":"id","end":""},{"old":"/api/v1/rentals/:id/deposit","type":0,"val":"deposit","end":""}],
     types: placeholder as Registry['rentals.rentals.deposit']['types'],
   },
+  'rentals.rental_inspections.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/rentals/:id/inspections',
+    tokens: [{"old":"/api/v1/rentals/:id/inspections","type":0,"val":"api","end":""},{"old":"/api/v1/rentals/:id/inspections","type":0,"val":"v1","end":""},{"old":"/api/v1/rentals/:id/inspections","type":0,"val":"rentals","end":""},{"old":"/api/v1/rentals/:id/inspections","type":1,"val":"id","end":""},{"old":"/api/v1/rentals/:id/inspections","type":0,"val":"inspections","end":""}],
+    types: placeholder as Registry['rentals.rental_inspections.show']['types'],
+  },
+  'rentals.rental_inspections.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/rentals/:id/inspections',
+    tokens: [{"old":"/api/v1/rentals/:id/inspections","type":0,"val":"api","end":""},{"old":"/api/v1/rentals/:id/inspections","type":0,"val":"v1","end":""},{"old":"/api/v1/rentals/:id/inspections","type":0,"val":"rentals","end":""},{"old":"/api/v1/rentals/:id/inspections","type":1,"val":"id","end":""},{"old":"/api/v1/rentals/:id/inspections","type":0,"val":"inspections","end":""}],
+    types: placeholder as Registry['rentals.rental_inspections.store']['types'],
+  },
+  'rentals.rental_inspections.pdf': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/rentals/:id/inspections/pdf',
+    tokens: [{"old":"/api/v1/rentals/:id/inspections/pdf","type":0,"val":"api","end":""},{"old":"/api/v1/rentals/:id/inspections/pdf","type":0,"val":"v1","end":""},{"old":"/api/v1/rentals/:id/inspections/pdf","type":0,"val":"rentals","end":""},{"old":"/api/v1/rentals/:id/inspections/pdf","type":1,"val":"id","end":""},{"old":"/api/v1/rentals/:id/inspections/pdf","type":0,"val":"inspections","end":""},{"old":"/api/v1/rentals/:id/inspections/pdf","type":0,"val":"pdf","end":""}],
+    types: placeholder as Registry['rentals.rental_inspections.pdf']['types'],
+  },
+  'rentals.rental_inspections.photo': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/rentals/:id/inspections/photos/:photoId',
+    tokens: [{"old":"/api/v1/rentals/:id/inspections/photos/:photoId","type":0,"val":"api","end":""},{"old":"/api/v1/rentals/:id/inspections/photos/:photoId","type":0,"val":"v1","end":""},{"old":"/api/v1/rentals/:id/inspections/photos/:photoId","type":0,"val":"rentals","end":""},{"old":"/api/v1/rentals/:id/inspections/photos/:photoId","type":1,"val":"id","end":""},{"old":"/api/v1/rentals/:id/inspections/photos/:photoId","type":0,"val":"inspections","end":""},{"old":"/api/v1/rentals/:id/inspections/photos/:photoId","type":0,"val":"photos","end":""},{"old":"/api/v1/rentals/:id/inspections/photos/:photoId","type":1,"val":"photoId","end":""}],
+    types: placeholder as Registry['rentals.rental_inspections.photo']['types'],
+  },
+  'rentals.rental_inspections.signature': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/rentals/:id/inspections/:inspectionId/signature',
+    tokens: [{"old":"/api/v1/rentals/:id/inspections/:inspectionId/signature","type":0,"val":"api","end":""},{"old":"/api/v1/rentals/:id/inspections/:inspectionId/signature","type":0,"val":"v1","end":""},{"old":"/api/v1/rentals/:id/inspections/:inspectionId/signature","type":0,"val":"rentals","end":""},{"old":"/api/v1/rentals/:id/inspections/:inspectionId/signature","type":1,"val":"id","end":""},{"old":"/api/v1/rentals/:id/inspections/:inspectionId/signature","type":0,"val":"inspections","end":""},{"old":"/api/v1/rentals/:id/inspections/:inspectionId/signature","type":1,"val":"inspectionId","end":""},{"old":"/api/v1/rentals/:id/inspections/:inspectionId/signature","type":0,"val":"signature","end":""}],
+    types: placeholder as Registry['rentals.rental_inspections.signature']['types'],
+  },
+  'rentals.rental_inspections.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/rentals/:id/inspections/:kind',
+    tokens: [{"old":"/api/v1/rentals/:id/inspections/:kind","type":0,"val":"api","end":""},{"old":"/api/v1/rentals/:id/inspections/:kind","type":0,"val":"v1","end":""},{"old":"/api/v1/rentals/:id/inspections/:kind","type":0,"val":"rentals","end":""},{"old":"/api/v1/rentals/:id/inspections/:kind","type":1,"val":"id","end":""},{"old":"/api/v1/rentals/:id/inspections/:kind","type":0,"val":"inspections","end":""},{"old":"/api/v1/rentals/:id/inspections/:kind","type":1,"val":"kind","end":""}],
+    types: placeholder as Registry['rentals.rental_inspections.destroy']['types'],
+  },
   'rentals.rentals.show': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/rentals/:id',
@@ -1176,6 +1212,12 @@ const routes = {
     tokens: [{"old":"/api/v1/owner/rentals","type":0,"val":"api","end":""},{"old":"/api/v1/owner/rentals","type":0,"val":"v1","end":""},{"old":"/api/v1/owner/rentals","type":0,"val":"owner","end":""},{"old":"/api/v1/owner/rentals","type":0,"val":"rentals","end":""}],
     types: placeholder as Registry['owner_portal.owner_portal.rentals']['types'],
   },
+  'owner_portal.owner_portal.rental_inspection_pdf': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/owner/rentals/:id/inspection',
+    tokens: [{"old":"/api/v1/owner/rentals/:id/inspection","type":0,"val":"api","end":""},{"old":"/api/v1/owner/rentals/:id/inspection","type":0,"val":"v1","end":""},{"old":"/api/v1/owner/rentals/:id/inspection","type":0,"val":"owner","end":""},{"old":"/api/v1/owner/rentals/:id/inspection","type":0,"val":"rentals","end":""},{"old":"/api/v1/owner/rentals/:id/inspection","type":1,"val":"id","end":""},{"old":"/api/v1/owner/rentals/:id/inspection","type":0,"val":"inspection","end":""}],
+    types: placeholder as Registry['owner_portal.owner_portal.rental_inspection_pdf']['types'],
+  },
   'owner_portal.owner_portal.revenues': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/owner/revenues',
@@ -1361,6 +1403,12 @@ const routes = {
     pattern: '/api/v1/marketplace/bookings/:id',
     tokens: [{"old":"/api/v1/marketplace/bookings/:id","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/bookings/:id","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/bookings/:id","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/bookings/:id","type":0,"val":"bookings","end":""},{"old":"/api/v1/marketplace/bookings/:id","type":1,"val":"id","end":""}],
     types: placeholder as Registry['marketplace.marketplace_bookings.show']['types'],
+  },
+  'marketplace.marketplace_bookings.inspection_pdf': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/marketplace/bookings/:id/inspection',
+    tokens: [{"old":"/api/v1/marketplace/bookings/:id/inspection","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/bookings/:id/inspection","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/bookings/:id/inspection","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/bookings/:id/inspection","type":0,"val":"bookings","end":""},{"old":"/api/v1/marketplace/bookings/:id/inspection","type":1,"val":"id","end":""},{"old":"/api/v1/marketplace/bookings/:id/inspection","type":0,"val":"inspection","end":""}],
+    types: placeholder as Registry['marketplace.marketplace_bookings.inspection_pdf']['types'],
   },
   'marketplace.marketplace_bookings.cancel': {
     methods: ["POST"],

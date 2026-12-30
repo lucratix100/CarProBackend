@@ -123,6 +123,12 @@ export type ScannedRoutes = {
     'rentals.rentals.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.deposit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'rentals.rental_inspections.signature': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inspectionId': ParamValue} }
+    'rentals.rental_inspections.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
     'rentals.rentals.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -199,6 +205,7 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicle_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
+    'owner_portal.owner_portal.rental_inspection_pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.revenues': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.statements': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.statement_pdf': { paramsTuple: [ParamValue]; params: {'period': ParamValue} }
@@ -230,6 +237,7 @@ export type ScannedRoutes = {
     'marketplace.marketplace_bookings.index': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_bookings.store': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_bookings.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace.marketplace_bookings.inspection_pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_bookings.cancel': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_review.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_sales.index': { paramsTuple?: []; params?: {} }
@@ -305,6 +313,10 @@ export type ScannedRoutes = {
     'clients.clients.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.index': { paramsTuple?: []; params?: {} }
     'rentals.rentals.contract': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'rentals.rental_inspections.signature': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inspectionId': ParamValue} }
     'rentals.rentals.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.vehicle_sales.index': { paramsTuple?: []; params?: {} }
     'sales.vehicle_sales.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -345,6 +357,7 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicle_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
+    'owner_portal.owner_portal.rental_inspection_pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.revenues': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.statements': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.statement_pdf': { paramsTuple: [ParamValue]; params: {'period': ParamValue} }
@@ -368,6 +381,7 @@ export type ScannedRoutes = {
     'marketplace.partner_applications.mine': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_bookings.index': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_bookings.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace.marketplace_bookings.inspection_pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_sales.index': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_sales.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_favorite.index': { paramsTuple?: []; params?: {} }
@@ -434,6 +448,10 @@ export type ScannedRoutes = {
     'clients.clients.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.index': { paramsTuple?: []; params?: {} }
     'rentals.rentals.contract': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.photo': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'photoId': ParamValue} }
+    'rentals.rental_inspections.signature': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'inspectionId': ParamValue} }
     'rentals.rentals.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.vehicle_sales.index': { paramsTuple?: []; params?: {} }
     'sales.vehicle_sales.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -474,6 +492,7 @@ export type ScannedRoutes = {
     'owner_portal.owner_portal.vehicle_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.vehicle': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.rentals': { paramsTuple?: []; params?: {} }
+    'owner_portal.owner_portal.rental_inspection_pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'owner_portal.owner_portal.revenues': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.statements': { paramsTuple?: []; params?: {} }
     'owner_portal.owner_portal.statement_pdf': { paramsTuple: [ParamValue]; params: {'period': ParamValue} }
@@ -497,6 +516,7 @@ export type ScannedRoutes = {
     'marketplace.partner_applications.mine': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_bookings.index': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_bookings.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'marketplace.marketplace_bookings.inspection_pdf': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_sales.index': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_sales.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'marketplace.marketplace_favorite.index': { paramsTuple?: []; params?: {} }
@@ -559,6 +579,7 @@ export type ScannedRoutes = {
     'rentals.rentals.approve': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'rentals.rentals.deposit': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.vehicle_sales.store': { paramsTuple?: []; params?: {} }
     'sales.vehicle_sales.accept': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sales.vehicle_sales.reject': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -602,6 +623,7 @@ export type ScannedRoutes = {
     'vehicles.vehicles.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'vehicle_expenses.vehicle_expenses.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'clients.clients.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'rentals.rental_inspections.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'id': ParamValue,'kind': ParamValue} }
     'rentals.rentals.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'invoices.invoice_payments.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'invoiceId': ParamValue,'paymentId': ParamValue} }
     'invoices.invoices.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

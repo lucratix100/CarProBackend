@@ -25,6 +25,8 @@ import {
   webClientBase,
 } from '#services/agency_whatsapp_service'
 import { cancelMarketplaceBookingValidator, marketplaceBookingValidator } from '#validators/rental'
+import RentalInspection from '#models/rental_inspection'
+import { sendInspectionPdf } from '#controllers/rental_inspections_controller'
 
 function nextStepsForStatus(status: string, canReview: boolean): string {
   if (status === 'En attente') {
@@ -256,6 +258,15 @@ export default class MarketplaceBookingsController {
     }
 
     const reviewMap = await this.#reviews.findByRentalIds(rentals.map((r) => r.id))
+    const inspected = rentals.length
+      ? await RentalInspection.query()
+          .whereIn(
+            'rentalId',
+            rentals.map((r) => r.id)
+          )
+          .select('rentalId')
+      : []
+    const inspectedIds = new Set(inspected.map((row) => row.rentalId))
 
     // Un numéro par agence, pas une requête par réservation.
     const agencyPhones = new Map<number, string | null>()
@@ -320,6 +331,7 @@ export default class MarketplaceBookingsController {
             ? mapsLink(rental.returnLat, rental.returnLng)
             : null,
         agencyWhatsappUrl,
+        hasInspection: inspectedIds.has(rental.id),
         createdAt: rental.createdAt?.toISO() ?? null,
         vehicle: rental.vehicle
           ? {
@@ -389,6 +401,17 @@ export default class MarketplaceBookingsController {
           }
         : null,
     })
+  }
+
+  /** État des lieux signé (PDF), dès que l’agence l’a fait. */
+  async inspectionPdf({ auth, params, response }: HttpContext) {
+    const account = await this.#account(auth)
+    const rental = await Rental.query()
+      .where('id', params.id)
+      .where('clientId', account.clientId)
+      .where('source', 'marketplace')
+      .firstOrFail()
+    return sendInspectionPdf(rental, response)
   }
 
   async cancel({ auth, params, request, response }: HttpContext) {

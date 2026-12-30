@@ -27,6 +27,8 @@ import { gpsAccessFor } from '#services/gps_access'
 import { gpsPositionFor, GPS_CLOSED } from '#services/gps_position'
 import OwnerNotificationTransformer from '#transformers/owner_notification_transformer'
 import OwnerStatementSend from '#models/owner_statement_send'
+import RentalInspection from '#models/rental_inspection'
+import { sendInspectionPdf } from '#controllers/rental_inspections_controller'
 import OwnerStatementService from '#services/owner_statement_service'
 import {
   isPeriod,
@@ -333,11 +335,20 @@ export default class OwnerPortalController {
     }
 
     const rentals = await query
+    const inspections = rentals.length
+      ? await RentalInspection.query()
+          .whereIn(
+            'rentalId',
+            rentals.map((rental) => rental.id)
+          )
+          .select('rentalId', 'kind')
+      : []
     const result = []
     for (const rental of rentals) {
       const finance = await rentalFinancials(rental)
       const serialized = await serialize(RentalTransformer.transform(rental).useVariant('ownerView'))
       const base = (serialized as { data?: Record<string, unknown> }).data ?? serialized
+      const kinds = inspections.filter((row) => row.rentalId === rental.id).map((row) => row.kind)
       result.push({
         ...base,
         dailyPrice: finance.netDailyPrice,
@@ -346,9 +357,21 @@ export default class OwnerPortalController {
           netTotal: finance.netTotal,
           netDailyPrice: finance.netDailyPrice,
         },
+        inspections: { departure: kinds.includes('departure'), return: kinds.includes('return') },
       })
     }
     return result
+  }
+
+  /** PDF de l’état des lieux d’une location sur un véhicule du propriétaire. */
+  async rentalInspectionPdf({ auth, params, response }: HttpContext) {
+    const ownerId = this.#ownerId(auth)
+    const rental = await Rental.query()
+      .where('id', params.id)
+      .whereIn('vehicleId', Vehicle.query().where('ownerId', ownerId).select('id'))
+      .first()
+    if (!rental) throw new Exception('Location introuvable.', { status: 404, code: 'E_NOT_FOUND' })
+    return sendInspectionPdf(rental, response)
   }
 
   async revenues({ auth, request, serialize }: HttpContext) {

@@ -419,6 +419,27 @@ router
           .post('/:id/deposit', [controllers.Rentals, 'deposit'])
           .use(middleware.permission({ permission: 'rentals.update' }))
         router
+          .get('/:id/inspections', [controllers.RentalInspections, 'show'])
+          .use(middleware.permission({ permission: 'rentals.view' }))
+        router
+          .post('/:id/inspections', [controllers.RentalInspections, 'store'])
+          .use(middleware.permission({ permission: 'rentals.update' }))
+        router
+          .get('/:id/inspections/pdf', [controllers.RentalInspections, 'pdf'])
+          .use(middleware.permission({ permission: 'rentals.view' }))
+        router
+          .get('/:id/inspections/photos/:photoId', [controllers.RentalInspections, 'photo'])
+          .use(middleware.permission({ permission: 'rentals.view' }))
+        router
+          .get('/:id/inspections/:inspectionId/signature', [
+            controllers.RentalInspections,
+            'signature',
+          ])
+          .use(middleware.permission({ permission: 'rentals.view' }))
+        router
+          .delete('/:id/inspections/:kind', [controllers.RentalInspections, 'destroy'])
+          .use(middleware.permission({ permission: 'rentals.cancel' }))
+        router
           .get('/:id', [controllers.Rentals, 'show'])
           .use(middleware.permission({ permission: 'rentals.view' }))
         router
@@ -689,6 +710,7 @@ router
         router.get('vehicles/:id/photo', [controllers.OwnerPortal, 'vehiclePhoto'])
         router.get('vehicles/:id', [controllers.OwnerPortal, 'vehicle'])
         router.get('rentals', [controllers.OwnerPortal, 'rentals'])
+        router.get('rentals/:id/inspection', [controllers.OwnerPortal, 'rentalInspectionPdf'])
         router.get('revenues', [controllers.OwnerPortal, 'revenues'])
         router.get('statements', [controllers.OwnerPortal, 'statements'])
         router.get('statements/:period', [controllers.OwnerPortal, 'statementPdf'])
@@ -745,6 +767,10 @@ router
             router.get('bookings', [controllers.MarketplaceBookings, 'index'])
             router.post('bookings', [controllers.MarketplaceBookings, 'store'])
             router.get('bookings/:id', [controllers.MarketplaceBookings, 'show'])
+            router.get('bookings/:id/inspection', [
+              controllers.MarketplaceBookings,
+              'inspectionPdf',
+            ])
             router.post('bookings/:id/cancel', [controllers.MarketplaceBookings, 'cancel'])
             router.post('bookings/:id/reviews', [controllers.MarketplaceReview, 'store'])
             router.get('sales', [controllers.MarketplaceSales, 'index'])

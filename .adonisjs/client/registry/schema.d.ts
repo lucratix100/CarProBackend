@@ -1435,6 +1435,78 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/rentals_controller').default['deposit']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'rentals.rental_inspections.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/rentals/:id/inspections'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['show']>>>
+    }
+  }
+  'rentals.rental_inspections.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/rentals/:id/inspections'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/rental').rentalInspectionValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/rental').rentalInspectionValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'rentals.rental_inspections.pdf': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/rentals/:id/inspections/pdf'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['pdf']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['pdf']>>>
+    }
+  }
+  'rentals.rental_inspections.photo': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/rentals/:id/inspections/photos/:photoId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; photoId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['photo']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['photo']>>>
+    }
+  }
+  'rentals.rental_inspections.signature': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/rentals/:id/inspections/:inspectionId/signature'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; inspectionId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['signature']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['signature']>>>
+    }
+  }
+  'rentals.rental_inspections.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/rentals/:id/inspections/:kind'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { id: ParamValue; kind: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/rental_inspections_controller').default['destroy']>>>
+    }
+  }
   'rentals.rentals.show': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/rentals/:id'
@@ -2347,6 +2419,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['rentals']>>>
     }
   }
+  'owner_portal.owner_portal.rental_inspection_pdf': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/owner/rentals/:id/inspection'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['rentalInspectionPdf']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/owner_portal_controller').default['rentalInspectionPdf']>>>
+    }
+  }
   'owner_portal.owner_portal.revenues': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/owner/revenues'
@@ -2717,6 +2801,18 @@ export interface Registry {
       query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_bookings_controller').default['show']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_bookings_controller').default['show']>>>
+    }
+  }
+  'marketplace.marketplace_bookings.inspection_pdf': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/marketplace/bookings/:id/inspection'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_bookings_controller').default['inspectionPdf']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_bookings_controller').default['inspectionPdf']>>>
     }
   }
   'marketplace.marketplace_bookings.cancel': {
