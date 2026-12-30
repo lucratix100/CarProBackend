@@ -347,6 +347,7 @@ export interface ApiDefinition {
       sync: typeof routes['marketplace.marketplace_auth.sync']
       me: typeof routes['marketplace.marketplace_auth.me']
       updateProfile: typeof routes['marketplace.marketplace_auth.update_profile']
+      destroy: typeof routes['marketplace.marketplace_auth.destroy']
       logout: typeof routes['marketplace.marketplace_auth.logout']
     }
     marketplaceBookings: {

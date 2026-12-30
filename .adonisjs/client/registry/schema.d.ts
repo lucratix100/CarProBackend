@@ -2455,6 +2455,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_auth_controller').default['updateProfile']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'marketplace.marketplace_auth.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/marketplace/me'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_auth_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_auth_controller').default['destroy']>>>
+    }
+  }
   'marketplace.marketplace_auth.logout': {
     methods: ["POST"]
     pattern: '/api/v1/marketplace/logout'

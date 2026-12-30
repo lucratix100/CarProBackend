@@ -706,6 +706,7 @@ router
           .group(() => {
             router.get('me', [controllers.MarketplaceAuth, 'me'])
             router.patch('me', [controllers.MarketplaceAuth, 'updateProfile'])
+            router.delete('me', [controllers.MarketplaceAuth, 'destroy'])
             router.post('logout', [controllers.MarketplaceAuth, 'logout'])
             router.post('partner-applications', [controllers.PartnerApplications, 'store'])
             router.get('partner-applications/mine', [controllers.PartnerApplications, 'mine'])

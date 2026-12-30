@@ -208,6 +208,7 @@ export type ScannedRoutes = {
     'marketplace.marketplace_auth.sync': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_auth.me': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_auth.update_profile': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_auth.destroy': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_auth.logout': { paramsTuple?: []; params?: {} }
     'marketplace.partner_applications.store': { paramsTuple?: []; params?: {} }
     'marketplace.partner_applications.mine': { paramsTuple?: []; params?: {} }
@@ -555,6 +556,7 @@ export type ScannedRoutes = {
     'complianceDocuments.compliance_documents.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'settings.settings.destroy_logo': { paramsTuple?: []; params?: {} }
     'settings.settings.destroy_signature': { paramsTuple?: []; params?: {} }
+    'marketplace.marketplace_auth.destroy': { paramsTuple?: []; params?: {} }
     'marketplace.marketplace_favorite.destroy': { paramsTuple: [ParamValue]; params: {'vehicleId': ParamValue} }
   }
   PATCH: {

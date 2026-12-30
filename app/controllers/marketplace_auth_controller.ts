@@ -4,6 +4,7 @@ import env from '#start/env'
 import db from '@adonisjs/lucid/services/db'
 import { DateTime } from 'luxon'
 import MarketplaceClientService from '#services/marketplace_client_service'
+import { anonymizedAccountValues, detachedClientValues } from '#services/marketplace_account_deletion'
 import Client from '#models/client'
 import ClientAccount from '#models/client_account'
 import { marketplaceProfileValidator, marketplaceSyncValidator } from '#validators/marketplace'
@@ -105,5 +106,22 @@ export default class MarketplaceAuthController {
       await ClientAccount.accessTokens.delete(account, account.currentAccessToken.identifier)
     }
     return { message: 'Déconnecté' }
+  }
+
+  /**
+   * Suppression du compte par le client lui-même (exigée par Apple).
+   * Le compte est désactivé et anonymisé ; ses jetons sont supprimés.
+   */
+  async destroy({ auth, response }: HttpContext) {
+    const account = auth.use('marketplace').getUserOrFail() as ClientAccount
+    await db.transaction(async (trx) => {
+      account.useTransaction(trx)
+      account.merge(anonymizedAccountValues(account.id))
+      await account.save()
+      await trx.from('clients').where('id', account.clientId).update(detachedClientValues())
+      await trx.from('marketplace_favorites').where('client_account_id', account.id).delete()
+      await trx.from('client_auth_access_tokens').where('tokenable_id', account.id).delete()
+    })
+    return response.ok({ message: 'Compte supprimé' })
   }
 }
