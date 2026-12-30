@@ -9,6 +9,8 @@ type RentalInspectionMailInput = {
   vehicleLabel: string
   filename: string
   pdf: Buffer
+  /** Contrat signé électroniquement avec l’état des lieux de départ. */
+  contract?: { filename: string; pdf: Buffer } | null
 }
 
 function escapeHtml(value: string) {
@@ -51,6 +53,7 @@ export default class RentalInspectionNotification extends BaseMail {
     <p>${this.payload.fullName ? `Bonjour ${escapeHtml(name)},` : 'Bonjour,'}</p>
     <p>${this.#intro()}</p>
     <p>Le document signé est en pièce jointe : kilométrage, carburant, photos et dégâts relevés.</p>
+    ${this.payload.contract ? '<p>Vous avez aussi signé électroniquement le <strong>contrat de location</strong> : il est joint à cet e-mail.</p>' : ''}
     <p style="font-size: 13px; color: #64748b;">Une question sur ce document ? Contactez directement ${escapeHtml(this.payload.companyName)}.</p>
   </div>
 </body>
@@ -62,6 +65,9 @@ export default class RentalInspectionNotification extends BaseMail {
           '',
           this.#intro().replace(/<[^>]+>/g, ''),
           'Le document signé est en pièce jointe.',
+          ...(this.payload.contract
+            ? ['Le contrat de location, signé électroniquement, est aussi joint.']
+            : []),
           '',
           this.payload.companyName,
         ].join('\n')
@@ -70,5 +76,11 @@ export default class RentalInspectionNotification extends BaseMail {
         filename: this.payload.filename,
         contentType: 'application/pdf',
       })
+    if (this.payload.contract) {
+      this.message.attachData(this.payload.contract.pdf, {
+        filename: this.payload.contract.filename,
+        contentType: 'application/pdf',
+      })
+    }
   }
 }

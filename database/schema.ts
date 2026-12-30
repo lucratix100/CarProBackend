@@ -816,7 +816,7 @@ export class RentalInspectionSchema extends BaseModel {
 }
 
 export class RentalSchema extends BaseModel {
-  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'createdAt', 'createdByUserId', 'dailyPrice', 'deliveryFee', 'depositAmount', 'depositReceivedAt', 'depositReturnedAt', 'depositStatus', 'discountAmount', 'discountKind', 'discountPercent', 'endDate', 'id', 'notes', 'pickupDetails', 'pickupLat', 'pickupLng', 'pickupPlace', 'returnDetails', 'returnLat', 'returnLng', 'returnPlace', 'reviewInvitedAt', 'reviewRemindedAt', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
+  static $columns = ['agencyId', 'amountPaid', 'cancelReason', 'cancelledAt', 'cancelledBy', 'chauffeurDailyPrice', 'clientId', 'commissionPerDay', 'contractFingerprint', 'contractInspectionId', 'contractSignedAt', 'createdAt', 'createdByUserId', 'dailyPrice', 'deliveryFee', 'depositAmount', 'depositReceivedAt', 'depositReturnedAt', 'depositStatus', 'discountAmount', 'discountKind', 'discountPercent', 'endDate', 'id', 'notes', 'pickupDetails', 'pickupLat', 'pickupLng', 'pickupPlace', 'returnDetails', 'returnLat', 'returnLng', 'returnPlace', 'reviewInvitedAt', 'reviewRemindedAt', 'source', 'startDate', 'status', 'updatedAt', 'updatedByUserId', 'vehicleId'] as const
   $columns = RentalSchema.$columns
   @column()
   declare agencyId: number
@@ -834,6 +834,12 @@ export class RentalSchema extends BaseModel {
   declare clientId: number
   @column()
   declare commissionPerDay: number
+  @column()
+  declare contractFingerprint: string | null
+  @column()
+  declare contractInspectionId: number | null
+  @column.dateTime()
+  declare contractSignedAt: DateTime | null
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
   @column()

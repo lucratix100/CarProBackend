@@ -51,6 +51,7 @@ export default class RentalTransformer extends BaseTransformer<Rental> {
         'depositStatus',
         'depositReceivedAt',
         'depositReturnedAt',
+        'contractSignedAt',
         'status',
         'notes',
         'source',

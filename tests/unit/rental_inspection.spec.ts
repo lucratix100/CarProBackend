@@ -1,5 +1,8 @@
 import { test } from '@japa/runner'
+import { DateTime } from 'luxon'
 import {
+  contractFingerprint,
+  contractSignatureState,
   fuelDeltaLabel,
   inspectionComparison,
   inspectionFilename,
@@ -135,5 +138,93 @@ test.group('État des lieux : e-mail', () => {
     }
     assert.include(message.html, 'Agence &lt;Test&gt;')
     assert.equal(message.attachments[0].filename, 'etat-des-lieux-location-81.pdf')
+  })
+})
+
+const rentalTerms = (over: Record<string, unknown> = {}) => ({
+  id: 81,
+  vehicleId: 12,
+  clientId: 7,
+  startDate: DateTime.fromISO('2026-12-30'),
+  endDate: DateTime.fromISO('2027-01-02'),
+  dailyPrice: 25000,
+  chauffeurDailyPrice: 0,
+  deliveryFee: 0,
+  discountAmount: 0,
+  discountPercent: null,
+  depositAmount: 100000,
+  ...over,
+})
+
+test.group('Contrat signé électroniquement', () => {
+  test('le contrat se signe au départ, pas au retour', ({ assert }) => {
+    assert.isNull(check(base({ contractAccepted: true })))
+    assert.match(check(base({ kind: 'return', contractAccepted: true }))!, /départ/)
+  })
+
+  test('empreinte stable, sensible aux dates, prix et caution', ({ assert }) => {
+    const signed = contractFingerprint(rentalTerms())
+    assert.lengthOf(signed, 64)
+    assert.equal(contractFingerprint(rentalTerms()), signed)
+    assert.notEqual(
+      contractFingerprint(rentalTerms({ endDate: DateTime.fromISO('2027-01-03') })),
+      signed
+    )
+    assert.notEqual(contractFingerprint(rentalTerms({ dailyPrice: 20000 })), signed)
+    assert.notEqual(contractFingerprint(rentalTerms({ depositAmount: 50000 })), signed)
+  })
+
+  test('un paiement ne modifie pas le contrat signé', ({ assert }) => {
+    const signed = contractFingerprint(rentalTerms())
+    assert.equal(contractFingerprint({ ...rentalTerms(), amountPaid: 75000 } as never), signed)
+  })
+
+  test('état : non signé, signé, modifié après signature', ({ assert }) => {
+    const signedAt = DateTime.fromISO('2026-12-30T09:41:00Z')
+    const fingerprint = contractFingerprint(rentalTerms())
+    assert.isFalse(
+      contractSignatureState({
+        ...rentalTerms(),
+        contractSignedAt: null,
+        contractFingerprint: null,
+      }).signed
+    )
+    const ok = contractSignatureState({
+      ...rentalTerms(),
+      contractSignedAt: signedAt,
+      contractFingerprint: fingerprint,
+    })
+    assert.isTrue(ok.signed)
+    assert.isFalse(ok.modifiedSinceSignature)
+    const changed = contractSignatureState({
+      ...rentalTerms({ endDate: DateTime.fromISO('2027-01-05') }),
+      contractSignedAt: signedAt,
+      contractFingerprint: fingerprint,
+    })
+    assert.isTrue(changed.modifiedSinceSignature)
+  })
+
+  test('e-mail de départ : contrat joint en plus de l’état des lieux', ({ assert }) => {
+    const mail = new RentalInspectionNotification({
+      email: 'client@example.test',
+      fullName: null,
+      companyName: 'Agence',
+      kind: 'departure',
+      rentalId: 81,
+      vehicleLabel: 'Toyota Corolla',
+      filename: 'etat-des-lieux-location-81.pdf',
+      pdf: Buffer.from('%PDF'),
+      contract: { filename: 'contrat-location-81.pdf', pdf: Buffer.from('%PDF') },
+    })
+    mail.prepare()
+    const message = mail.message.toJSON().message as {
+      html: string
+      attachments: Array<{ filename: string }>
+    }
+    assert.deepEqual(
+      message.attachments.map((a) => a.filename),
+      ['etat-des-lieux-location-81.pdf', 'contrat-location-81.pdf']
+    )
+    assert.include(message.html, 'contrat de location')
   })
 })

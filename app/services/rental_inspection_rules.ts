@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import type RentalInspection from '#models/rental_inspection'
 import type { InspectionEquipment } from '#models/rental_inspection'
 
@@ -37,6 +38,7 @@ export type InspectionPayload = {
   signerName: string
   depositRetained?: number
   retentionReason?: string
+  contractAccepted?: boolean
   photos: Array<{ slot: InspectionSlot; note?: string }>
 }
 
@@ -60,6 +62,9 @@ export function inspectionRuleError(input: {
     payload.mileage < input.departureMileage
   ) {
     return `Le kilométrage du retour (${payload.mileage}) est inférieur à celui du départ (${input.departureMileage}).`
+  }
+  if (payload.contractAccepted && payload.kind !== 'departure') {
+    return 'Le contrat se signe avec l’état des lieux de départ.'
   }
   const retained = payload.depositRetained ?? 0
   if (retained > 0) {
@@ -102,4 +107,63 @@ export function fuelDeltaLabel(delta: number | null) {
 
 export function inspectionFilename(rentalId: number) {
   return `etat-des-lieux-location-${rentalId}.pdf`
+}
+
+type ContractTermsSource = {
+  id: number
+  vehicleId: number
+  clientId: number
+  startDate: { toISODate(): string | null }
+  endDate: { toISODate(): string | null }
+  dailyPrice: number
+  chauffeurDailyPrice: number | null
+  deliveryFee: number | null
+  discountAmount: number | null
+  discountPercent: number | null
+  depositAmount: number | null
+}
+
+/**
+ * Conditions du contrat couvertes par la signature : véhicule, client,
+ * dates, prix, remise et caution. Le montant réglé n’en fait pas partie
+ * (un paiement ne modifie pas le contrat).
+ */
+export function contractTerms(rental: ContractTermsSource) {
+  return {
+    rentalId: rental.id,
+    vehicleId: rental.vehicleId,
+    clientId: rental.clientId,
+    startDate: rental.startDate.toISODate(),
+    endDate: rental.endDate.toISODate(),
+    dailyPrice: Number(rental.dailyPrice ?? 0),
+    chauffeurDailyPrice: Number(rental.chauffeurDailyPrice ?? 0),
+    deliveryFee: Number(rental.deliveryFee ?? 0),
+    discountAmount: Number(rental.discountAmount ?? 0),
+    discountPercent: rental.discountPercent === null ? null : Number(rental.discountPercent),
+    depositAmount: rental.depositAmount === null ? null : Number(rental.depositAmount),
+  }
+}
+
+/** Empreinte SHA-256 des conditions du contrat. */
+export function contractFingerprint(rental: ContractTermsSource) {
+  return createHash('sha256')
+    .update(JSON.stringify(contractTerms(rental)))
+    .digest('hex')
+}
+
+/** État de la signature électronique du contrat, pour l’écran et le PDF. */
+export function contractSignatureState(
+  rental: ContractTermsSource & {
+    contractSignedAt: { toISO(): string | null } | null
+    contractFingerprint: string | null
+  }
+) {
+  if (!rental.contractSignedAt || !rental.contractFingerprint) {
+    return { signed: false as const, signedAt: null, modifiedSinceSignature: false }
+  }
+  return {
+    signed: true as const,
+    signedAt: rental.contractSignedAt.toISO(),
+    modifiedSinceSignature: contractFingerprint(rental) !== rental.contractFingerprint,
+  }
 }

@@ -10,6 +10,15 @@ import { resolvePublicSignaturePath } from '#services/agency_signature_upload_se
 import { headerTheme, type DocumentTheme } from '#services/document_header_color'
 import { resolvePdfLogoBuffer } from '#services/brand_assets'
 import { preparePdfSignature } from '#services/image_compress_service'
+import RentalInspection from '#models/rental_inspection'
+import { contractSignatureState } from '#services/rental_inspection_rules'
+
+/** Signature électronique du locataire, recueillie avec l’état des lieux de départ. */
+type ClientSignature = {
+  image: Buffer | null
+  mention: string
+  modified: string | null
+}
 
 const C = {
   ink: '#0f172a',
@@ -353,7 +362,8 @@ function drawSignatures(
   clientName: string,
   company: string,
   theme: DocumentTheme,
-  signature: Buffer | null
+  signature: Buffer | null,
+  clientSignature: ClientSignature | null = null
 ) {
   let cy = sectionTitle(doc, '06 — Signatures', M.left, y, CONTENT_W, theme)
 
@@ -362,7 +372,7 @@ function drawSignatures(
   cy += 16
 
   const boxW = (CONTENT_W - 24) / 2
-  const boxH = signature ? 96 : 72
+  const boxH = signature || clientSignature ? 96 : 72
 
   // Locataire
   doc.save()
@@ -372,9 +382,23 @@ function drawSignatures(
   text(doc, 'Le Locataire', M.left + 10, cy + 8)
   doc.font('Helvetica').fontSize(7.5).fillColor(C.muted)
   text(doc, clientName, M.left + 10, cy + 20, { width: boxW - 20 })
-  hline(doc, M.left + 10, cy + boxH - 18, boxW - 20, C.line)
+  if (clientSignature?.image) {
+    try {
+      doc.image(clientSignature.image, M.left + 14, cy + 30, {
+        fit: [boxW - 28, boxH - 48],
+        align: 'center',
+        valign: 'center',
+      })
+    } catch {
+      hline(doc, M.left + 10, cy + boxH - 18, boxW - 20, C.line)
+    }
+  } else {
+    hline(doc, M.left + 10, cy + boxH - 18, boxW - 20, C.line)
+  }
   doc.font('Helvetica').fontSize(6.5).fillColor(C.muted)
-  text(doc, 'Signature', M.left + 10, cy + boxH - 14)
+  text(doc, clientSignature ? clientSignature.mention : 'Signature', M.left + 10, cy + boxH - 14, {
+    width: boxW - 20,
+  })
 
   // Loueur
   const rx = M.left + boxW + 24
@@ -405,7 +429,28 @@ function drawSignatures(
   doc.font('Helvetica').fontSize(6.5).fillColor(C.muted)
   text(doc, 'Signature & cachet', rx + 10, cy + boxH - 14)
 
+  if (clientSignature?.modified) {
+    doc.font('Helvetica-Bold').fontSize(7).fillColor(C.danger)
+    text(doc, clientSignature.modified, M.left, cy + boxH + 4, { width: CONTENT_W })
+    return cy + boxH + 14
+  }
   return cy + boxH
+}
+
+async function loadClientSignature(rental: Rental): Promise<ClientSignature | null> {
+  const state = contractSignatureState(rental)
+  if (!state.signed || !rental.contractInspectionId) return null
+  const inspection = await RentalInspection.find(rental.contractInspectionId)
+  if (!inspection) return null
+  const image = await preparePdfSignature(app.makePath(inspection.signaturePath))
+  const when = rental.contractSignedAt!.setZone('Africa/Dakar').setLocale('fr')
+  return {
+    image,
+    mention: `Signé électroniquement par ${inspection.signerName} le ${when.toFormat("dd/MM/yyyy 'à' HH'h'mm")}`,
+    modified: state.modifiedSinceSignature
+      ? `Attention : la location a été modifiée après la signature du ${when.toFormat('dd/MM/yyyy')} (dates, prix ou caution). Faites signer à nouveau.`
+      : null,
+  }
 }
 
 function drawFooter(doc: Doc, settings: Setting) {
@@ -443,7 +488,10 @@ export default class RentalContractService {
     const balance = Math.max(0, finance.ttc - paid)
     const overpaid = Math.max(0, paid - finance.ttc)
     const contractRef = `PCS-LOC-${String(rental.id).padStart(5, '0')}`
-    const issuedOn = DateTime.now()
+    // Contrat signé : il reste daté du jour de la signature.
+    const issuedOn = rental.contractSignedAt
+      ? rental.contractSignedAt.setZone('Africa/Dakar')
+      : DateTime.now()
 
     const clientRows = [
       { label: 'Nom', value: displayValue(client.fullName) },
@@ -503,6 +551,7 @@ export default class RentalContractService {
       agency && settings ? resolvePublicSignaturePath(agency, settings) : null
     const signatureAbsolutePath = publicSignaturePath ? app.makePath(publicSignaturePath) : null
     const signature = await preparePdfSignature(signatureAbsolutePath)
+    const clientSignature = await loadClientSignature(rental)
     return new Promise<Buffer>((resolve, reject) => {
       const doc = new PDFDocument({
         size: 'A4',
@@ -561,7 +610,8 @@ export default class RentalContractService {
         displayValue(client.fullName),
         settings.companyName,
         theme,
-        signature
+        signature,
+        clientSignature
       )
       drawFooter(doc, settings)
 

@@ -10,6 +10,7 @@ import type User from '#models/user'
 import RentalInspection from '#models/rental_inspection'
 import RentalInspectionPhoto from '#models/rental_inspection_photo'
 import Vehicle from '#models/vehicle'
+import RentalModel from '#models/rental'
 import ClientAccount from '#models/client_account'
 import Setting from '#models/setting'
 import { compressReviewPhoto } from '#services/review_photo_service'
@@ -19,9 +20,11 @@ import OwnerNotificationService from '#services/owner_notification_service'
 import { OWNER_NOTIFICATION_TYPES } from '#constants/owner_notification_types'
 import RentalInspectionNotification from '#mails/rental_inspection_notification'
 import RentalInspectionPdfService from '#services/rental_inspection_pdf_service'
+import RentalContractService from '#services/rental_contract_service'
 import {
   INSPECTION_KIND_LABELS,
   inspectionFilename,
+  contractFingerprint,
   inspectionRuleError,
   type InspectionKind,
   type InspectionPayload,
@@ -39,6 +42,7 @@ function invalidFileMessage(file: MultipartFile, what: string) {
 export default class RentalInspectionService {
   #notifications = new OwnerNotificationService()
   #pdf = new RentalInspectionPdfService()
+  #contracts = new RentalContractService()
 
   async forRental(rentalId: number) {
     return RentalInspection.query()
@@ -168,6 +172,14 @@ export default class RentalInspectionService {
       })
     }
 
+    // La signature de l’état des lieux de départ vaut aussi pour le contrat.
+    if (payload.kind === 'departure' && payload.contractAccepted) {
+      rental.contractSignedAt = inspection.createdAt
+      rental.contractInspectionId = inspection.id
+      rental.contractFingerprint = contractFingerprint(rental)
+      await rental.save()
+    }
+
     // Le compteur du véhicule ne recule jamais.
     const vehicle = await Vehicle.find(rental.vehicleId)
     if (vehicle && payload.mileage > (vehicle.mileage ?? 0)) {
@@ -182,6 +194,17 @@ export default class RentalInspectionService {
   /** Supprime un état des lieux (saisie à refaire) et ses fichiers. */
   async remove(inspection: RentalInspection) {
     await inspection.load('photos')
+    // Sans l’état des lieux de départ, le contrat n’est plus signé.
+    const rental = await RentalModel.query()
+      .where('id', inspection.rentalId)
+      .where('contractInspectionId', inspection.id)
+      .first()
+    if (rental) {
+      rental.contractSignedAt = null
+      rental.contractInspectionId = null
+      rental.contractFingerprint = null
+      await rental.save()
+    }
     const paths = [inspection.signaturePath, ...inspection.photos.map((photo) => photo.path)]
     await inspection.delete()
     await Promise.all(paths.map((path) => unlink(app.makePath(path)).catch(() => undefined)))
@@ -223,6 +246,14 @@ export default class RentalInspectionService {
       if (!email) return
       const settings = await Setting.current(rental.agencyId)
       const pdf = await this.pdf(rental)
+      const withContract =
+        inspection.kind === 'departure' && rental.contractInspectionId === inspection.id
+      const contract = withContract
+        ? {
+            filename: `contrat-location-${rental.id}.pdf`,
+            pdf: await this.#contracts.generate(rental),
+          }
+        : null
       await mail.send(
         new RentalInspectionNotification({
           email,
@@ -233,6 +264,7 @@ export default class RentalInspectionService {
           vehicleLabel: rental.vehicle.label,
           filename: inspectionFilename(rental.id),
           pdf,
+          contract,
         })
       )
     } catch (error) {

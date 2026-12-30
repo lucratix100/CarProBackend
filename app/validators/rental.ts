@@ -121,6 +121,8 @@ export const rentalInspectionValidator = vine.create({
   signerName: vine.string().trim().minLength(2).maxLength(150),
   depositRetained: vine.number().withoutDecimals().min(0).optional(),
   retentionReason: vine.string().trim().maxLength(1000).optional(),
+  /** Départ : le client a lu et accepte le contrat, sa signature vaut pour les deux. */
+  contractAccepted: vine.boolean().optional(),
   photos: vine
     .array(
       vine.object({

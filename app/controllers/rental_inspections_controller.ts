@@ -10,11 +10,13 @@ import RentalInspectionService from '#services/rental_inspection_service'
 import {
   INSPECTION_KIND_LABELS,
   INSPECTION_PHOTO_EXTENSIONS,
+  contractSignatureState,
   inspectionComparison,
   inspectionFilename,
   type InspectionKind,
 } from '#services/rental_inspection_rules'
 import { rentalInspectionValidator } from '#validators/rental'
+import { rentalFinancials } from '#services/finance_service'
 
 export default class RentalInspectionsController {
   #service = new RentalInspectionService()
@@ -38,6 +40,7 @@ export default class RentalInspectionsController {
     const departure = inspections.find((row) => row.kind === 'departure') ?? null
     const ret = inspections.find((row) => row.kind === 'return') ?? null
     const base = this.#photoBase(rental.id)
+    const finance = await rentalFinancials(rental)
     return {
       rental: {
         id: rental.id,
@@ -50,7 +53,11 @@ export default class RentalInspectionsController {
         vehicleMileage: rental.vehicle?.mileage ?? null,
         depositAmount: rental.depositAmount,
         depositStatus: rental.depositStatus,
+        days: finance.days,
+        totalTtc: finance.ttc,
+        dailyPrice: rental.dailyPrice,
       },
+      contract: contractSignatureState(rental),
       departure: departure ? this.#service.serialize(departure, base) : null,
       return: ret ? this.#service.serialize(ret, base) : null,
       comparison: inspectionComparison(
@@ -119,8 +126,12 @@ export default class RentalInspectionsController {
         photos: inspection.photos.length,
         damages,
         depositRetained: inspection.depositRetained,
+        contractSigned: rental.contractInspectionId === inspection.id,
       },
-      summary: `État des lieux de ${INSPECTION_KIND_LABELS[payload.kind]} de la location #${rental.id}`,
+      summary:
+        rental.contractInspectionId === inspection.id
+          ? `État des lieux de départ et signature du contrat de la location #${rental.id}`
+          : `État des lieux de ${INSPECTION_KIND_LABELS[payload.kind]} de la location #${rental.id}`,
       ip: request.ip(),
     })
 
@@ -147,6 +158,8 @@ export default class RentalInspectionsController {
       createdAt: inspection.createdAt?.toISO() ?? null,
     }
     await this.#service.remove(inspection)
+    // La signature du contrat a pu être retirée sur une autre instance.
+    await rental.refresh()
     await this.#audit.log({
       actor: user,
       agencyId: agencyId!,
