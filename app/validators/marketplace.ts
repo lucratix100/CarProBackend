@@ -8,6 +8,12 @@ export const marketplaceSyncValidator = vine.create({
   googleId: vine.string().trim().maxLength(120).optional(),
 })
 
+/** Code de connexion à envoyer par SMS (appel interne du site). */
+export const marketplaceSmsCodeValidator = vine.create({
+  phone: vine.string().trim().maxLength(30),
+  code: vine.string().regex(/^\d{4,8}$/),
+})
+
 export const marketplaceCatalogValidator = vine.create({
   cityId: vine.number().positive().optional(),
   startDate: vine.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),

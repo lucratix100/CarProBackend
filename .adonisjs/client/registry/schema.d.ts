@@ -2431,6 +2431,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_auth_controller').default['sync']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'marketplace.marketplace_auth.sms_code': {
+    methods: ["POST"]
+    pattern: '/api/v1/marketplace/auth/sms-code'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/marketplace').marketplaceSmsCodeValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/marketplace').marketplaceSmsCodeValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/marketplace_auth_controller').default['smsCode']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/marketplace_auth_controller').default['smsCode']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'marketplace.marketplace_auth.me': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/marketplace/me'

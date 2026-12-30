@@ -702,6 +702,7 @@ router
         router.post('reports', [controllers.MarketplaceReport, 'store'])
         router.get('partner-agencies', [controllers.PartnerApplications, 'agencies'])
         router.post('auth/sync', [controllers.MarketplaceAuth, 'sync'])
+        router.post('auth/sms-code', [controllers.MarketplaceAuth, 'smsCode'])
         router
           .group(() => {
             router.get('me', [controllers.MarketplaceAuth, 'me'])

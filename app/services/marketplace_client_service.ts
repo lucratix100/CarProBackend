@@ -2,6 +2,7 @@ import { DateTime } from 'luxon'
 import { Exception } from '@adonisjs/core/exceptions'
 import Client from '#models/client'
 import ClientAccount from '#models/client_account'
+import { authIdentity } from '#services/phone_identity'
 
 function normalizePhone(phone: string) {
   return phone.replace(/[\s.-]/g, '').trim()
@@ -25,9 +26,11 @@ export default class MarketplaceClientService {
   }) {
     if (isFilled(input.phone)) {
       const phone = normalizePhone(input.phone!)
-      const byPhone = await Client.query().whereRaw("replace(replace(replace(phone, ' ', ''), '-', ''), '.', '') = ?", [
-        phone,
-      ]).first()
+      // Les fiches des agences gardent souvent le numéro sans l'indicatif : +221771234567 = 771234567.
+      const local = phone.replace(/^(\+|00)221/, '')
+      const byPhone = await Client.query()
+        .whereRaw("replace(replace(replace(phone, ' ', ''), '-', ''), '.', '') in (?, ?, ?)", [phone, local, `00221${local}`])
+        .first()
       if (byPhone) return byPhone
     }
 
@@ -62,7 +65,9 @@ export default class MarketplaceClientService {
     betterAuthUserId?: string | null
     googleId?: string | null
   }) {
-    const email = payload.email.trim().toLowerCase()
+    // Compte téléphone : adresse technique jamais recopiée dans la fiche client, rattachement par le numéro vérifié.
+    const identity = authIdentity(payload)
+    const email = identity.accountEmail
     let account = await ClientAccount.query().where('email', email).first()
 
     if (!account && payload.betterAuthUserId) {
@@ -78,16 +83,16 @@ export default class MarketplaceClientService {
     let client: Client | null = account
       ? await Client.find(account.clientId)
       : await this.findMatch({
-          email,
+          email: identity.matchEmail,
           phone: payload.phone,
         })
 
     if (!client) {
       client = await Client.create({
         agencyId: null,
-        fullName: payload.fullName?.trim() || email.split('@')[0],
+        fullName: payload.fullName?.trim() || identity.defaultName,
         phone: payload.phone?.trim() || 'À COMPLÉTER',
-        email,
+        email: identity.clientEmail,
         licenseNumber: null,
         licenseExpiresAt: null,
         idCardNumber: null,
@@ -103,7 +108,7 @@ export default class MarketplaceClientService {
       if (payload.phone?.trim() && (!isFilled(client.phone) || client.phone === 'À COMPLÉTER')) {
         client.phone = payload.phone.trim()
       }
-      if (!client.email) client.email = email
+      if (!client.email && identity.clientEmail) client.email = identity.clientEmail
       if (client.source !== 'marketplace' && !client.agencyId) {
         client.source = 'marketplace'
       }

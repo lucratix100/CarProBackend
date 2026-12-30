@@ -345,6 +345,7 @@ export interface ApiDefinition {
     }
     marketplaceAuth: {
       sync: typeof routes['marketplace.marketplace_auth.sync']
+      smsCode: typeof routes['marketplace.marketplace_auth.sms_code']
       me: typeof routes['marketplace.marketplace_auth.me']
       updateProfile: typeof routes['marketplace.marketplace_auth.update_profile']
       destroy: typeof routes['marketplace.marketplace_auth.destroy']

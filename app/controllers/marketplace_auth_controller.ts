@@ -7,7 +7,9 @@ import MarketplaceClientService from '#services/marketplace_client_service'
 import { anonymizedAccountValues, detachedClientValues } from '#services/marketplace_account_deletion'
 import Client from '#models/client'
 import ClientAccount from '#models/client_account'
-import { marketplaceProfileValidator, marketplaceSyncValidator } from '#validators/marketplace'
+import { marketplaceProfileValidator, marketplaceSmsCodeValidator, marketplaceSyncValidator } from '#validators/marketplace'
+import { loginCodeMessage, orangeSms } from '#services/orange_sms'
+import { normalizeSenegalPhone } from '#services/phone_identity'
 
 export default class MarketplaceAuthController {
   #clients = new MarketplaceClientService()
@@ -50,6 +52,26 @@ export default class MarketplaceAuthController {
    * Sync Better Auth session → ClientAccount + token API.
    * Appelé uniquement depuis le BFF Next.js (secret partagé).
    */
+  /**
+   * Envoie par SMS le code de connexion créé par le site (Better Auth).
+   * Appel interne seulement : le texte est fixé ici, l'API ne relaie pas de message libre.
+   */
+  async smsCode({ request, response }: HttpContext) {
+    this.#assertInternalKey(request)
+    const { phone, code } = await request.validateUsing(marketplaceSmsCodeValidator)
+    const to = normalizeSenegalPhone(phone)
+    if (!to) {
+      throw new Exception('Numéro sénégalais invalide.', { status: 422, code: 'E_INVALID_PHONE' })
+    }
+    try {
+      const { sent } = await orangeSms().send(to, loginCodeMessage(code))
+      return response.ok({ sent })
+    } catch (error) {
+      console.error('[sms] échec de l’envoi du code', error)
+      throw new Exception("L'envoi du SMS a échoué.", { status: 502, code: 'E_SMS_FAILED' })
+    }
+  }
+
   async sync({ request, response }: HttpContext) {
     this.#assertInternalKey(request)
     const payload = await request.validateUsing(marketplaceSyncValidator)

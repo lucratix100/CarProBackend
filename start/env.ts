@@ -51,6 +51,10 @@ export default await Env.create(new URL('../', import.meta.url), {
   MARKETPLACE_SYNC_SECRET: Env.schema.string.optional(),
   WEB_CLIENT_URL: Env.schema.string.optional({ format: 'url', tld: false }),
 
+  // SMS (API SMS Senegal d'Orange) — optionnel ; sans clés, les codes sont écrits dans les logs
+  ORANGE_SMS_CLIENT_ID: Env.schema.string.optional(),
+  ORANGE_SMS_CLIENT_SECRET: Env.schema.string.optional(),
+
   // Web Push (PWA) — optionnel ; sans clés, subscribe/send sont désactivés
   VAPID_PUBLIC_KEY: Env.schema.string.optional(),
   VAPID_PRIVATE_KEY: Env.schema.string.optional(),
