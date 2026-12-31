@@ -1356,6 +1356,12 @@ const routes = {
     tokens: [{"old":"/api/v1/marketplace/auth/sync","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/auth/sync","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/auth/sync","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/auth/sync","type":0,"val":"auth","end":""},{"old":"/api/v1/marketplace/auth/sync","type":0,"val":"sync","end":""}],
     types: placeholder as Registry['marketplace.marketplace_auth.sync']['types'],
   },
+  'marketplace.marketplace_auth.sms_code': {
+    methods: ["POST"],
+    pattern: '/api/v1/marketplace/auth/sms-code',
+    tokens: [{"old":"/api/v1/marketplace/auth/sms-code","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/auth/sms-code","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/auth/sms-code","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/auth/sms-code","type":0,"val":"auth","end":""},{"old":"/api/v1/marketplace/auth/sms-code","type":0,"val":"sms-code","end":""}],
+    types: placeholder as Registry['marketplace.marketplace_auth.sms_code']['types'],
+  },
   'marketplace.marketplace_auth.me': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/marketplace/me',
@@ -1367,6 +1373,12 @@ const routes = {
     pattern: '/api/v1/marketplace/me',
     tokens: [{"old":"/api/v1/marketplace/me","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/me","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/me","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/me","type":0,"val":"me","end":""}],
     types: placeholder as Registry['marketplace.marketplace_auth.update_profile']['types'],
+  },
+  'marketplace.marketplace_auth.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/marketplace/me',
+    tokens: [{"old":"/api/v1/marketplace/me","type":0,"val":"api","end":""},{"old":"/api/v1/marketplace/me","type":0,"val":"v1","end":""},{"old":"/api/v1/marketplace/me","type":0,"val":"marketplace","end":""},{"old":"/api/v1/marketplace/me","type":0,"val":"me","end":""}],
+    types: placeholder as Registry['marketplace.marketplace_auth.destroy']['types'],
   },
   'marketplace.marketplace_auth.logout': {
     methods: ["POST"],
